@@ -1,0 +1,94 @@
+"OTU","Kingdom","Phylum","Class","Order","Family","Genus","Species","VMT-57-01","VMT-57-02","VMT-57-03","VMT-57-04","VMT-57-05","VMT-57-06","VMT-57-07","VMT-57-08","VMT-57-09","VMT-57-10","VMT-58-01","VMT-58-02","VMT-58-03","VMT-58-04","VMT-58-05","VMT-58-06","VMT-58-07","VMT-58-08","VMT-58-10"
+"0334f2fc9ef365b988d387a2c6bb56e5","d__Eukaryota","Annelida","Polychaeta","Polychaeta Class","Polychaeta Class","Polychaeta Class","Polychaeta Class",0,0,0,6,0,0,0,0,0,33,0,0,0,0,8,3,0,0,0
+"07917be36454c8703180dd944dc60256","d__Eukaryota","Arthropoda","Maxillopoda","Poecilostomatoida","Poecilostomatoida","Poecilostomatoida","Poecilostomatoida Genus",5,9,65,70,75,83,36,57,56,54,49,42,70,76,33,38,49,60,78
+"0c451a9734568a841e2c96d9644dbd2d","d__Eukaryota","Bryozoa","Gymnolaemata","Ctenostomatida","Ctenostomatida","Ctenostomatida","Flustrellidra hispida",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0
+"11b78b2dcc60bad411f9f9ce3290ad31","d__Eukaryota","Heterokontophyta","Coscinodiscophytina","Coscinodiscophytina","Rhizosolenids","Rhizosolenids","Rhizosolenia shrubsolei",0,0,1,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+"1920cd67df91614f8a4d0aae1ab4e532","d__Eukaryota","Mollusca","Gastropoda","Heterobranchia","Heterobranchia","Heterobranchia","Heterobranchia Genus",0,0,55,90,104,46,6,154,149,128,24,36,70,28,29,64,0,6,17
+"1e97e5535b2e617b456df15ced76431c","d__Eukaryota","Chaetognatha","Sagittoidea","Aphragmophora","Aphragmophora","Aphragmophora","Sagitta sp.",0,0,0,13,17,7,11,35,27,34,20,0,20,20,21,13,25,0,31
+"26e53439d673d3184dfbc5729607000c","d__Eukaryota","Mollusca","Bivalvia","Ostreoida","Ostreoida","Ostreoida","Crassostrea gigas",0,0,0,0,0,0,0,0,0,0,16,0,0,0,0,0,0,0,0
+"273757e1bfa85c130764ab084aedddd4","d__Eukaryota","Annelida","Polychaeta","Echiuroinea","Echiuroinea","Echiuroinea","Ochetostoma sp.",0,12,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+"29844a84ac5b58b6ab45b02daf485783","d__Eukaryota","Echinodermata","Echinoidea","Echinoidea","Echinoidea","Echinoidea","Echinoidea Genus",0,0,0,15,0,3,0,12,0,0,6,0,8,11,6,0,0,0,0
+"2bb1d55b27dd5b6f5a75e9734fb804d8","d__Eukaryota","Platyhelminthes","Rhabditophora","Prolecithophora","Prolecithophora","Prolecithophora","Euxinia baltica",0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0
+"2e4cce3aedb15d20a7dccb565fdf9d55","d__Eukaryota","Arthropoda","Maxillopoda","Calanoida","Calanoida","Calanoida","Paracalanus parvus",94,681,673,1580,1624,1437,901,1041,1532,1241,745,407,992,701,838,1398,839,323,931
+"2fdbc5983b34d1e74f10131df3723797","d__Eukaryota","Mollusca","Gastropoda","Heterobranchia","Heterobranchia","Heterobranchia","Dendrodoris citrina",0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0
+"308b9c103ad0f6d0f5a368cccf62a6d1","d__Eukaryota","Arthropoda","Maxillopoda","Cyclopoida","Cyclopoida","Cyclopoida","Cyclopoida Genus",111,265,1170,890,948,1113,834,1329,1094,1119,1244,776,855,1139,1183,1033,577,884,767
+"33e68507c82efa01f3e36b475a6bf69a","d__Eukaryota","Mollusca","Gastropoda","Heterobranchia","Heterobranchia","Heterobranchia","Aplysiopsis minor",0,0,25,0,19,0,5,48,0,8,0,0,0,0,0,0,6,0,0
+"33effcfcf6a86aed7860da39002b1e63","d__Eukaryota","Chaetognatha","Sagittoidea","Aphragmophora","Aphragmophora","Aphragmophora","Aphragmophora Genus",44,448,766,1882,2257,1074,553,2424,2342,3429,1081,568,2482,1616,1720,1651,2183,518,1309
+"386c5746a8c6f77e3befd95e1f0d9360","d__Eukaryota","Bicosoecida","Bicosoecida","Bicosoecida","Bicosoecida","Bicosoeca","Bicosoeca kenaiensis",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0
+"38a06d840bfcbac279d356fdff027ee5","d__Eukaryota","Arthropoda","Maxillopoda","Sessilia","Sessilia","Sessilia","Amphibalanus amphitrite",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3
+"3c9333da2419ab52c77f608891c42f1d","d__Eukaryota","Arthropoda","Malacostraca","Eucarida","Eucarida","Eucarida","Eucarida Genus",0,383,1917,0,575,33,0,495,0,0,0,131,0,144,0,0,0,388,0
+"3db21fbfb33e7806d0523201aa1b273d","d__Eukaryota","Arthropoda","Maxillopoda","Calanoida","Calanoida","Calanoida","Acartia tonsa",0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+"3e00f1343152ddf73aa636d178f7f294","d__Eukaryota","Heterokontophyta","Mediophyceae","Mediophyceae","Mediophyceae","Chaetoceros","Chaetoceros costatus",0,0,12,41,39,26,0,33,49,84,3,0,13,8,8,9,10,0,0
+"3e1693852e6acbd80be0203823a06322","d__Eukaryota","Arthropoda","Maxillopoda","Maxillopoda Class","Maxillopoda Class","Maxillopoda Class","Maxillopoda Class",13593,11727,7889,6399,6054,8819,10485,5599,6999,4419,9882,11166,7356,8983,8636,7998,8575,11042,9750
+"408e2d533dc049b482a542efd07f9ff6","d__Eukaryota","Annelida","Polychaeta","Capitellida","Capitellida","Capitellida","Capitella capitata",0,0,0,0,0,0,0,0,0,0,0,0,0,0,12,0,0,0,0
+"4454fbce1ef04c497c7a094352f0d313","d__Eukaryota","Annelida","Polychaeta","Spionida","Spionida","Spionida","Spionida Genus",0,0,0,0,10,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+"4504324fb620f9dbb0740a6ea1c3e914","d__Eukaryota","Mollusca","Bivalvia","Bivalvia Class","Bivalvia Class","Bivalvia Class","Bivalvia Class",0,0,8,5,7,0,0,0,0,16,0,0,12,0,0,3,0,0,0
+"4793ae63c7f42210d2bf9b746e23b1b9","d__Eukaryota","Cercozoa","Imbricatea","Marimonadida","Marimonadida","Pseudopirsonia","Pseudopirsonia mucosa",0,0,0,3,0,0,0,1,0,4,0,0,0,0,0,0,0,0,0
+"47eebc212daa24de1282c774cd8febf8","d__Eukaryota","Arthropoda","Arachnida","Opiliones","Opiliones","Opiliones","Phyllochaetopterus sp.",0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+"4868b26011ec2b9bf16749b986fadd95","d__Eukaryota","Cercozoa","Ascetosporea","Ascetosporea","Paradiniidae","Paradinium","Paradinium poucheti",0,0,0,0,2,1,0,0,0,0,0,0,0,0,1,0,0,0,0
+"4e9d9e83daefb1eb8109ec68a53961d1","d__Eukaryota","Annelida","Polychaeta","Phyllodocida","Phyllodocida","Phyllodocida","Paleanotus sp.",0,0,0,0,0,0,0,7,0,11,0,0,0,0,3,0,0,0,0
+"5086a1ad236c2be228f9abd5604bf8e6","d__Eukaryota","Mollusca","Gastropoda","Caenogastropoda","Caenogastropoda","Caenogastropoda","Caenogastropoda Genus",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,34,0,0,0
+"515049ee6eac0892fb80a4177a16fa82","d__Eukaryota","Arthropoda","Maxillopoda","Harpacticoida","Harpacticoida","Harpacticoida","Tachidius triangularis",1,10,20,20,14,22,23,14,33,13,10,5,5,18,9,31,0,15,8
+"59eb821e0fbc45ada0c68b0da186282a","d__Eukaryota","Heterokontophyta","Mediophyceae","Mediophyceae","Mediophyceae","Chaetoceros","Chaetoceros radicans",0,0,6,15,20,5,0,13,15,47,0,0,3,0,0,10,0,0,0
+"5e8791332cbd5bb62abac697e4d8c49d","d__Eukaryota","Heterokontophyta","Mediophyceae","Mediophyceae","Mediophyceae","Chaetoceros","Chaetoceros didymus",0,0,51,170,158,64,16,162,179,251,22,26,93,51,49,81,37,14,29
+"5ef1602871f2e959d713f3ab4ac5c0a4","d__Eukaryota","Entoprocta","Solitaria","Loxosomatidae","Loxosomatidae","Loxosomatidae","Loxosomatidae Genus",0,0,3,0,0,0,0,1,0,0,0,0,0,3,0,0,0,0,0
+"60887cb515c206400abcc788b735b23b","d__Eukaryota","Cnidaria","Hydrozoa","Leptothecata","Leptothecata","Leptothecata","Leptothecata Genus",0,0,43,92,21,62,0,88,80,55,27,0,91,35,46,50,96,37,29
+"64dda7ebe5ef331c8cc342fec7d019e0","d__Eukaryota","Annelida","Polychaeta","Scolecida","Orbiniidae","Orbiniidae","Scoloplos acmeceps",0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,0,0
+"6501e495f1bc28db09642ce5e8ba6281","d__Eukaryota","Bryozoa","Gymnolaemata","Gymnolaemata Class","Gymnolaemata Class","Gymnolaemata Class","Gymnolaemata Class",0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0
+"684827d61ea9538b8d5a012948407471","d__Eukaryota","Cnidaria","Hydrozoa","Hydrozoa Class","Hydrozoa Class","Hydrozoa Class","Hydrozoa Class",0,0,0,0,0,0,0,0,0,0,0,0,0,6,14,0,0,0,6
+"6a796be7bf558fcec5a6c01588606513","d__Eukaryota","Annelida","Polychaeta","Capitellida","Capitellida","Capitellida","Capitellida Genus",0,0,0,0,0,0,0,0,0,6,0,0,0,0,0,0,0,0,0
+"6fae6eea80720d89ea0c097518e096ea","d__Eukaryota","Arthropoda","Malacostraca","Eucarida","Eucarida","Eucarida","Alpheus gracilipes",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,67
+"737c6393014896eae0ab71251f9077a6","d__Eukaryota","Mollusca","Gastropoda","Heterobranchia","Heterobranchia","Heterobranchia","Doris sp.",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,0,0,0
+"77843d785b71dd2b29f4ba0a9e954c5b","d__Eukaryota","Arthropoda","Maxillopoda","Cyclopoida","Cyclopoida","Cyclopoida","Lichomolgus similis",0,0,0,0,6,0,0,0,0,0,0,0,0,0,0,12,0,0,0
+"7786bba937f787daf365cbf51bb62920","d__Eukaryota","Arthropoda","Maxillopoda","Calanoida","Calanoida","Calanoida","Centropages hamatus",0,0,0,45,0,7,0,58,15,17,0,0,0,0,0,0,0,0,0
+"77ea97748bac88b4ea13d588b8f89376","d__Eukaryota","Cnidaria","Anthozoa","Actiniaria","Actiniaria","Actiniaria","Actiniaria Genus",0,0,4,30,0,0,0,71,0,122,34,10,18,8,34,16,47,0,0
+"78373207322542ed0dc9fa56a3fe521f","d__Eukaryota","Annelida","Polychaeta","Phascolosomatiformes","Phascolosomatiformes","Phascolosomatiformes","Phascolosomatiformes Genus",0,0,0,0,6,0,0,0,0,0,0,0,0,0,6,0,0,0,0
+"7b3d222116bf5d09f71dcdaa5e421654","d__Eukaryota","Haptophyta","Prymnesiophyceae","Prymnesiophyceae","Prymnesiophyceae","Phaeocystis","Phaeocystis globosa",0,0,0,7,9,10,0,9,6,14,0,0,0,2,0,2,0,0,0
+"7eb80a7dbfe7c0010270074249248bd9","d__Eukaryota","Annelida","Polychaeta","Phyllodocida","Phyllodocida","Phyllodocida","Phyllodocida Genus",1,0,378,176,110,32,7,191,177,244,87,44,132,107,195,92,77,0,113
+"7f53cecdbc7258354bd9a4522e9ef30e","d__Eukaryota","Arthropoda","Maxillopoda","Sessilia","Sessilia","Sessilia","Sessilia Genus",0,0,3,15,0,37,0,7,0,0,8,6,1,12,1,16,0,0,0
+"7f7660e9d3e4c5fc00cb99778501b309","d__Eukaryota","Nemertea","Anopla","Palaeonemertea","Palaeonemertea","Palaeonemertea","Tubulanus sexlineatus",0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0
+"834de81c62176ab4c68c73a63f744c36","d__Eukaryota","Arthropoda","Maxillopoda","Siphonostomatoida","Siphonostomatoida","Siphonostomatoida","Siphonostomatoida Genus",0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0
+"86a25c4a1ac5796a3ff8e00e6989c7a1","d__Eukaryota","Cnidaria","Hydrozoa","Anthoathecata","Anthoathecata","Anthoathecata","Anthoathecata Genus",0,0,3,0,0,6,0,0,0,0,0,25,0,0,0,0,0,0,0
+"8eda4b1a292f3205e2147e5c128e2d0f","d__Eukaryota","Platyhelminthes","Cestoda","Tetraphyllidea","Tetraphyllidea","Tetraphyllidea","Acanthobothrium santarosaliense",0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0
+"8fc4bfd02a42910abf2ce5f521688df4","d__Eukaryota","Heterokontophyta","Mediophyceae","Mediophyceae","Mediophyceae","Chaetoceros","Chaetoceros brevis",0,0,0,6,5,3,0,1,0,6,0,0,0,0,0,1,0,0,0
+"911639a512a2ba2d94b14a52a5aee1db","d__Eukaryota","Mollusca","Bivalvia","Veneroida","Veneroida","Veneroida","Veneroida Genus",0,0,20,57,29,23,14,74,34,74,29,25,27,20,40,53,31,9,17
+"91cee0f3fd92a63e360a8fbaec39b3b4","d__Eukaryota","Mollusca","Bivalvia","Ostreoida","Ostreoida","Ostreoida","Ostreoida Genus",0,0,62,146,76,43,29,204,176,251,29,65,124,84,147,131,71,34,59
+"920915dff760dfeafc778cd861a7798a","d__Eukaryota","Annelida","Polychaeta","Capitellida","Capitellida","Capitellida","Capitella sp.",0,0,7,37,9,18,1,0,40,18,0,0,4,1,8,0,18,0,10
+"92ec02a949b5b45daf1ea6ee3978cd5d","d__Eukaryota","Arthropoda","Maxillopoda","Calanoida","Calanoida","Calanoida","Calanoida Genus",12,144,178,150,254,279,691,462,26,251,141,345,71,122,179,352,53,125,86
+"93f4e7e952e43e07cf90188803fb3273","d__Eukaryota","Platyhelminthes","Rhabditophora","Prolecithophora","Prolecithophora","Prolecithophora","Cylindrostoma cf.",0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+"9b67bb5ed1b0b345a4033a4450458a4f","d__Eukaryota","Arthropoda","Maxillopoda","Cyclopoida","Cyclopoida","Cyclopoida","Sabelliphilidae sp.",0,0,8,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+"a60b332030c7787808d18ee6ac7a3c9e","d__Eukaryota","Heterokontophyta","Mediophyceae","Mediophyceae","Mediophyceae","Chaetoceros","Chaetoceros Genus",0,0,0,8,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0
+"a74b68ea8a75ccc3ceb0380004b5fb04","d__Eukaryota","Annelida","Polychaeta","Protodrilidae","Protodrilidae","Protodrilus","Protodrilus oculifer",0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0
+"a7c7b452a923e2006190a14ae1527695","d__Eukaryota","Heterokontophyta","Coscinodiscophytina","Coscinodiscophytina","Rhizosolenids","Pseudosolenia","Pseudosolenia calcar-avis",0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0
+"aa755bb5e6dea3f273cfc1f7c60ea019","d__Eukaryota","Echinodermata","Holothuroidea","Holothuroidea","Holothuroidea","Holothuroidea","Holothuroidea Genus",0,0,6,0,8,0,0,10,7,0,0,0,0,0,0,0,0,0,0
+"acee170bff4009a3759e02e3763b4f02","d__Eukaryota","Nematoda","Chromadorea","Rhabditida","Rhabditida","Rhabditida","Pellioditis mediterranea",0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0
+"b173002480c593db407f39575eb2ea61","d__Eukaryota","Annelida","Polychaeta","Sabellida","Sabellida","Sabellida","Sabellida Genus",0,0,10,19,6,14,0,13,9,10,3,1,3,5,16,12,0,0,6
+"bab868ee3b40d89b4ebf76d0cf52e09d","d__Eukaryota","Myzozoa","Dinophyceae","Dinophyceae Class","Dinophyceae Class","Dinophyceae Class","Dinophyceae Class",0,0,0,0,0,13,5,0,1,6,2,5,7,7,11,9,10,15,0
+"bd21b22707fb1f672ffe99e63de36b94","d__Eukaryota","Nemertea","Enopla","Monostilifera","Monostilifera","Monostilifera","Monostilifera Genus",0,0,3,0,0,0,0,2,10,6,0,0,0,0,0,20,0,0,7
+"beb0338d9ee4b929766060aeb4cce2b4","d__Eukaryota","Annelida","Polychaeta","Phyllodocida","Phyllodocida","Phyllodocida","Lepidonotus sublevis",0,0,0,0,24,0,0,0,0,53,1,10,5,20,0,4,0,0,0
+"c43a4650f2e957ca7ce04b8cf524e0af","d__Eukaryota","Arthropoda","Maxillopoda","Monstrilloida","Monstrilloida","Monstrilloida","uncultured eukaryote",0,0,12,0,21,23,15,7,0,17,9,0,4,5,8,5,0,0,8
+"c499993a5a8b48e4166a636c18e085d2","d__Eukaryota","Chordata","Ascidiacea","Enterogona","Enterogona","Enterogona","Enterogona Genus",0,0,0,0,0,0,3,16,0,8,0,0,0,0,0,0,0,0,0
+"c563f092e5cb02ac46bc59b356ffaffa","d__Eukaryota","Platyhelminthes","Rhabditophora","Polycladida","Polycladida","Polycladida","Polycladida Genus",259,300,559,2068,1438,669,298,1379,1010,1788,621,404,1593,846,786,886,1404,491,686
+"ca0951e3e12bcb42ffdd6cbead8907c7","d__Eukaryota","Arthropoda","Malacostraca","Peracarida","Peracarida","Peracarida","Peracarida Genus",0,0,0,0,6,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+"cc519dbd68170bbbc1054cc79aedf7bc","d__Eukaryota","Annelida","Polychaeta","Phyllodocida","Phyllodocida","Phyllodocida","Halosydna brevisetosa",0,14,58,47,42,0,3,0,0,0,0,0,0,14,0,0,0,6,0
+"cf83d7df4e8c4e2997851bb5d2a23e43","d__Eukaryota","Annelida","Polychaeta","Sabellida","Sabellida","Sabellida","Pseudochitinopoma occidentalis",0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0
+"cfe4eb7d139152c31365c4dcb77edd0b","d__Eukaryota","Platyhelminthes","Rhabditophora","Macrostomida","Macrostomida","Macrostomida","Macrostomida Genus",0,0,0,0,0,19,0,0,0,0,0,0,0,0,0,0,0,0,0
+"d63295cf79a5e689fd33e7ce568de974","d__Eukaryota","Heterokontophyta","Mediophyceae","Mediophyceae","Mediophyceae","Mediophyceae","Ditylum brightwellii",0,0,5,3,0,6,0,0,0,3,0,0,1,0,0,1,0,0,1
+"d7934feab2c8df3d0f8af0452e351d0d","d__Eukaryota","Echinodermata","Ophiuroidea","Ophiuroidea","Ophiuroidea","Ophiuroidea","Ophiuroidea Genus",0,0,15,14,24,11,0,33,6,0,0,0,0,0,8,15,15,0,7
+"d9ad6c7989f8ac41e2907b3cd2ef3aa4","d__Eukaryota","Nemertea","Anopla","Palaeonemertea","Palaeonemertea","Palaeonemertea","Palaeonemertea Genus",0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0
+"def15f6487c834c2f3837a3042a755e3","d__Eukaryota","Annelida","Polychaeta","Sabellida","Sabellida","Sabellida","Neosabellaria cementarium",0,0,7,8,7,4,0,16,21,30,1,5,0,10,0,8,15,0,8
+"e07d24d1c43b1dbc91a18f9886ed53e4","d__Eukaryota","Mollusca","Gastropoda","Heterobranchia","Heterobranchia","Heterobranchia","Corambe pacifica",0,0,0,0,0,0,0,5,0,0,0,0,9,0,0,0,0,10,0
+"e954796c927ada7efa78b9b1366fe16f","d__Eukaryota","Heterokontophyta","Coscinodiscophytina","Coscinodiscophytina","Coscinodiscophytina","Coscinodiscus","Coscinodiscus granii",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0
+"ed49e1706daa721f1f369b9247611d84","d__Eukaryota","Nemertea","Anopla","Palaeonemertea","Palaeonemertea","Palaeonemertea","Nemertean sp.",0,0,0,0,0,0,0,9,0,0,0,0,0,0,0,0,0,0,0
+"ee6ce64614418e97fdf808de8a52b2b9","d__Eukaryota","Labyrinthulomycetes","Labyrinthulomycetes","Labyrinthulomycetes","Labyrinthulomycetes Order","Labyrinthulomycetes Order","Labyrinthulomycetes Order",0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0
+"efa9eb4149c5b995f5388bbece7a657c","d__Eukaryota","Arthropoda","Maxillopoda","Calanoida","Calanoida","Calanoida","Parvocalanus crassirostris",0,0,0,0,0,0,0,0,0,7,0,0,0,0,0,0,0,0,0
+"f3ad9b44429e8167c52df0320609ad9f","d__Eukaryota","Cnidaria","Hydrozoa","Siphonophorae","Siphonophorae","Siphonophorae","Siphonophorae Genus",0,0,0,0,99,0,0,6,0,0,0,0,0,0,0,0,0,101,0
+"f3f9979a4cf7c7900d8822c1e5958dc1","d__Eukaryota","Arthropoda","Maxillopoda","Calanoida","Calanoida","Calanoida","Pseudodiaptomus marinus",36,159,101,13,25,129,217,56,60,47,49,52,64,41,94,46,9,73,109
+"f7182b4087da1c50d7bf31695fdcb099","d__Eukaryota","Chordata","Actinopterygii","Teleostei","Teleostei","Teleostei","Teleostei Genus",0,0,0,0,0,0,0,0,0,207,0,0,0,0,0,0,0,0,0
+"f931a7f3e5d672115221a5fd15183752","d__Eukaryota","Arthropoda","Maxillopoda","Cyclopoida","Cyclopoida","Cyclopoida","Critomolgus vicinus",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,36,0,0,0
+"f9a9fa251cd58b99bb2ab699035a23d2","d__Eukaryota","Annelida","Polychaeta","Eunicida","Eunicida","Eunicida","Eunicida Genus",0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0
+"fb1e1e93f40d2ff2b2d77588fd859ced","d__Eukaryota","Arthropoda","Maxillopoda","Poecilostomatoida","Poecilostomatoida","Poecilostomatoida","Clausia sp.",0,0,9,0,4,7,3,4,0,13,7,0,11,2,4,7,9,5,0
+"fe5a6814a7a08bd3ac0bd01a2ae46c7a","d__Eukaryota","Heterokontophyta","Coscinodiscophytina","Fragilariales","Fragilariales","Thalassionema","Thalassionema Genus",0,0,2,2,0,3,0,0,0,4,0,0,7,0,0,1,0,0,0
+"fed61c9949accca4fb8e19bfd4c3c8a6","d__Eukaryota","Mollusca","Gastropoda","Heterobranchia","Heterobranchia","Heterobranchia","Ancula gibbosa",0,0,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0
+"ff1acf702fdd49e4b4050846e6aa018b","d__Eukaryota","Heterokontophyta","Mediophyceae","Mediophyceae","Mediophyceae","Chaetoceros","Chaetoceros affinis",0,0,1,5,4,3,0,0,3,0,0,0,2,0,3,0,0,0,0
+"ff9d34d1e0fae3c8a64dabfd7c2cf2bb","d__Eukaryota","Arthropoda","Maxillopoda","Poecilostomatoida","Poecilostomatoida","Poecilostomatoida","Catinia plana",0,0,0,0,0,0,0,0,0,0,0,0,0,7,0,0,0,0,14

@@ -44,6 +44,11 @@ library(kableExtra)
 library(patchwork)
 library(microViz)
 library(SuperExactTest)
+library(speedyseq)
+library(DECIPHER)
+library(dada2)
+library(microbiome)
+library(Biostrings)
 
 set.seed(163984)
 ```
@@ -60,6 +65,16 @@ all18S_physeq <- qza_to_phyloseq(
   taxonomy="Input files/BW-all18S-taxonomy-rescript-naive-bayes-classified.qza",
   metadata = "Input files/BW-oversampled-QIIME2-metadata-all18S.tsv"
 )
+
+#Add rep seqs to the refseq phyloseq slot; will need this to cluster ASVs into OTUs later
+all18S_reference_seqs <- readDNAStringSet(file = "Input files/BW-all18S-dna-sequences.fasta",
+  format = "fasta", nrec = -1L, skip = 0L, seek.first.rec = FALSE, use.names = TRUE)
+
+#Add to the refseq file slot
+all18S_physeq <- merge_phyloseq(all18S_physeq, all18S_reference_seqs)
+
+#Check the refseqs slot to make sure the sequence data loaded correctly
+refseq(all18S_physeq)
 ```
 
 SSU 18S
@@ -72,18 +87,16 @@ SSU_physeq <- qza_to_phyloseq(
   taxonomy="Input files/BW-SSU-taxonomy-rescript-naive-bayes-classified.qza",
   metadata = "Input files/BW-oversampled-QIIME2-metadata-SSU.tsv"
 )
-```
 
-COI F230R
+#Add rep seqs to the refseq phyloseq slot; will need this to cluster ASVs into OTUs later
+SSU_reference_seqs <- readDNAStringSet(file = "Input files/BW-SSU-dna-sequences.fasta",
+  format = "fasta", nrec = -1L, skip = 0L, seek.first.rec = FALSE, use.names = TRUE)
 
-```{r import F230R, warning = FALSE, messages = FALSE, error = FALSE}
+#Add to the refseq file slot
+SSU_physeq <- merge_phyloseq(SSU_physeq, SSU_reference_seqs)
 
-F230_physeq <- qza_to_phyloseq(
-  features="Input files/BW-CO1-F230R-dada2-table.qza",
-  tree="Input files/BW-CO1-F230R-merged-rooted-tree.qza",
-  taxonomy="Input files/BW-CO1-F230R-taxonomy-rescript-naive-bayes-classified.qza",
-  metadata = "Input files/BW-oversampled-QIIME2-metadata-F230R.tsv"
-)
+#Check the refseqs slot to make sure the sequence data loaded correctly
+refseq(SSU_physeq)
 ```
 
 COI Leray
@@ -96,6 +109,16 @@ Leray_physeq <- qza_to_phyloseq(
   taxonomy="Input files/BW-CO1-Leray-taxonomy-rescript-naive-bayes-classified.qza",
   metadata = "Input files/BW-oversampled-QIIME2-metadata-mlCOIintF.tsv"
 )
+
+#Add rep seqs to the refseq phyloseq slot; will need this to cluster ASVs into OTUs later
+Leray_reference_seqs <- readDNAStringSet(file = "Input files/BW-Leray-dna-sequences.fasta",
+  format = "fasta", nrec = -1L, skip = 0L, seek.first.rec = FALSE, use.names = TRUE)
+
+#Add to the refseq file slot
+Leray_physeq <- merge_phyloseq(Leray_physeq, Leray_reference_seqs)
+
+#Check the refseqs slot to make sure the sequence data loaded correctly
+refseq(Leray_physeq)
 ```
 
 # Prepare the data
@@ -144,26 +167,6 @@ sample_data(SSU_physeq)$Tank <- factor(sample_data(SSU_physeq)$Tank,
                labels = c("Tank 57", "Tank 58"))
 ```
 
-COI F230R
-
-```{r F230 label, warning = FALSE, messages = FALSE, error = FALSE}
-
-#Check the rank names to make sure they are accurate
-rank_names(F230_physeq)
-
-#Check the sample data
-sample_data(F230_physeq)
-
-#Order factors
-sample_data(F230_physeq)$Sample_number <- factor(sample_data(F230_physeq)$Sample_number, 
-               levels = c("1", "2", "3", "4", "5", "6", "7", "8", "9", "10"),
-               labels = c("1", "2", "3", "4", "5", "6", "7", "8", "9", "10"))
-
-sample_data(F230_physeq)$Tank <- factor(sample_data(F230_physeq)$Tank, 
-               levels = c("57", "58"),
-               labels = c("Tank 57", "Tank 58"))
-```
-
 COI Leray
 
 ```{r Leray label, warning = FALSE, messages = FALSE, error = FALSE}
@@ -193,7 +196,6 @@ Check the tax_table for any unwanted ASVs (those representing Archaea or Bacteri
 #View the table and then search Bacteria and Archaea
 View(tax_table(all18S_physeq))
 View(tax_table(SSU_physeq))
-View(tax_table(F230_physeq))
 View(tax_table(Leray_physeq))
 
 ```
@@ -211,26 +213,6 @@ all18S_physeq <- subset_taxa(all18S_physeq, Class != "Insecta")
 ## Clean COI taxonomy
 
 COI taxonomy includes numbers; removing these.
-
-F230
-
-```{r clean F230, warning = FALSE, messages = FALSE, error = FALSE}
-
-#Remove numbers from F230 taxonomy
-tax_table(F230_physeq)[, colnames(tax_table(F230_physeq))] <- gsub(tax_table(F230_physeq)[, colnames(tax_table(F230_physeq))],     pattern = "_[0-9]+", replacement = "")
-
-#View the relabeled F230 tax_table
-knitr::kable(head(tax_table(F230_physeq))) %>% 
-  kableExtra::kable_styling("striped") %>% 
-  kableExtra::scroll_box(width = "100%")
-
-View(tax_table(F230_physeq))
-
-#Cleaning a second time because there were still numbers (after a -) that weren't removed the first time; changing the code slightly to accommadate for this
-tax_table(F230_physeq)[, colnames(tax_table(F230_physeq))] <- gsub(tax_table(F230_physeq)[, colnames(tax_table(F230_physeq))],     pattern = "_[-0-9]+", replacement = "")
-```
-
-Leray
 
 ```{r clean Leray, warning = FALSE, messages = FALSE, error = FALSE}
 
@@ -256,10 +238,10 @@ all18S
 
 ```{r all18S read barplot}
 
-readsumsdf = data.frame(nreads = sort(taxa_sums(Leray_physeq), TRUE), 
-                        sorted = 1:ntaxa(Leray_physeq), type = "ASVs")
-readsumsdf = rbind(readsumsdf, data.frame(nreads = sort(sample_sums(Leray_physeq), 
-                        TRUE), sorted = 1:nsamples(Leray_physeq), type = "Samples"))
+readsumsdf = data.frame(nreads = sort(taxa_sums(all18S_physeq), TRUE), 
+                        sorted = 1:ntaxa(all18S_physeq), type = "ASVs")
+readsumsdf = rbind(readsumsdf, data.frame(nreads = sort(sample_sums(all18S_physeq),
+                        TRUE), sorted = 1:nsamples(all18S_physeq), type = "Samples"))
 title = "Total number of reads"
 p = ggplot(readsumsdf, aes(x = sorted, y = nreads)) + geom_bar(stat = "identity")
 p + ggtitle(title) + scale_y_log10() + facet_wrap(~type, 1, scales = "free")
@@ -297,35 +279,6 @@ p + ggtitle(title) + scale_y_log10() + facet_wrap(~type, 1, scales = "free")
 ```
 
 ```{r SSU examine ASVs}
-
-readsumsdf_ASVs <- readsumsdf %>% 
-    filter(type == "ASVs")  
-
-#How many ASVs appear 0 times?
-length(which(readsumsdf_ASVs$nreads <= 0))
-  
-#How many singletons are present?
-length(which(readsumsdf_ASVs$nreads <= 1))
-
-#How many doubletons are present?
-length(which(readsumsdf_ASVs$nreads == 2))
-```
-
-F230
-
-```{r F230 read barplot}
-
-readsumsdf = data.frame(nreads = sort(taxa_sums(F230_physeq), TRUE), 
-                        sorted = 1:ntaxa(F230_physeq), type = "ASVs")
-readsumsdf = rbind(readsumsdf, data.frame(nreads = sort(sample_sums(F230_physeq), 
-                        TRUE), sorted = 1:nsamples(F230_physeq), type = "Samples"))
-title = "Total number of reads"
-p = ggplot(readsumsdf, aes(x = sorted, y = nreads)) + geom_bar(stat = "identity")
-p + ggtitle(title) + scale_y_log10() + facet_wrap(~type, 1, scales = "free")
-
-```
-
-```{r F230 examine ASVs}
 
 readsumsdf_ASVs <- readsumsdf %>% 
     filter(type == "ASVs")  
@@ -394,19 +347,6 @@ SSU_samples_reads <- sort(sample_sums(SSU_physeq))
 
 #Create table 
 knitr::kable(SSU_samples_reads) %>% 
-  kableExtra::kable_styling("striped") %>% 
-  kableExtra::scroll_box(width = "100%")
-```
-
-F230
-
-```{r F230 reads table}
-
-#Sum reads and sort by samples with least to greatest number of reads
-F230_samples_reads <- sort(sample_sums(F230_physeq))
-
-#Create table 
-knitr::kable(F230_samples_reads) %>% 
   kableExtra::kable_styling("striped") %>% 
   kableExtra::scroll_box(width = "100%")
 ```
@@ -486,29 +426,6 @@ print(SSU_rare2)
 ggsave(filename="R output/SSU_per_sample_rarecurve.png", plot=SSU_rare2, width=9, height=6, device=png)
 ```
 
-F230
-
-```{r F230 rarecurve, warning = FALSE, messages = FALSE, error = FALSE}
-
-#Graph all18S, color coded by Tank
-F230_rare <- ggrare(F230_physeq, step = 100, color = "Tank", label = "ID", se = FALSE) 
- 
-  
-F230_rare2 <- F230_rare + 
-  scale_color_brewer(palette = "Dark2") +
-  theme_bw() +
-  theme(axis.text.x = element_text(angle = 45, hjust = 1),
-        panel.grid.major = element_blank(),
-        panel.grid.minor = element_blank()) +
-  labs(x ="Number of Reads")
-
-
-print(F230_rare2)
-
-#Save as an png file
-ggsave(filename="R output/F230_per_sample_rarecurve.png", plot=F230_rare2, width=9, height=6, device=png)
-```
-
 Leray
 
 ```{r Leray rarecurve, warning = FALSE, messages = FALSE, error = FALSE}
@@ -570,22 +487,6 @@ knitr::kable(head(tax_table(SSU_physeq_fix))) %>%
 View(tax_table(SSU_physeq_fix))
 ```
 
-F230
-
-```{r F230 tax fix, warning = FALSE, messages = FALSE, error = FALSE}
-
-#Fix the labels
-F230_physeq_fix <- tax_fix(F230_physeq)
-
-#View the relabeled tax_table
-knitr::kable(head(tax_table(F230_physeq_fix))) %>% 
-  kableExtra::kable_styling("striped") %>% 
-  kableExtra::scroll_box(width = "100%")
-
-#View the tax_table
-View(tax_table(F230_physeq_fix))
-```
-
 Leray
 
 ```{r Leray tax fix, warning = FALSE, messages = FALSE, error = FALSE}
@@ -600,6 +501,82 @@ knitr::kable(head(tax_table(Leray_physeq_fix))) %>%
 
 #View the tax_table
 View(tax_table(Leray_physeq_fix))
+```
+
+## Convert ASVs to OTUs using speedyseq
+
+OTUs will be used for the iNEXT rarefaction curves - see the section "Rarefaction and extrapolation curves"
+
+all18S
+
+```{r all18S ASVs to OTUs}
+
+dna <- refseq(all18S_physeq_filt)
+nproc <- 1 # Increase to use multiple processors
+aln <- DECIPHER::AlignSeqs(dna, processors = nproc)
+d <- DECIPHER::DistanceMatrix(aln, processors = nproc)
+clusters <- DECIPHER::TreeLine(
+  myDistMatrix = d, 
+  method = "complete",
+  type = "clusters",
+  cutoff = 0.03, # corresponds to 97% OTUs
+  processors = nproc
+)
+
+#Merge taxa to get the merged phyloseq object
+ps_all18S_OTU <- merge_taxa_vec(
+  all18S_physeq_filt, 
+  group = clusters$cluster,
+  tax_adjust = 2
+)
+```
+
+SSU
+
+```{r SSU ASVs to OTUs}
+
+dna <- refseq(SSU_physeq)
+nproc <- 1 # Increase to use multiple processors
+aln <- DECIPHER::AlignSeqs(dna, processors = nproc)
+d <- DECIPHER::DistanceMatrix(aln, processors = nproc)
+clusters <- DECIPHER::TreeLine(
+  myDistMatrix = d, 
+  method = "complete",
+  type = "clusters",
+  cutoff = 0.03, # corresponds to 97% OTUs
+  processors = nproc
+)
+
+#Merge taxa to get the merged phyloseq object
+ps_SSU_OTU <- merge_taxa_vec(
+  SSU_physeq, 
+  group = clusters$cluster,
+  tax_adjust = 2
+)
+```
+
+Leray
+
+```{r Leray ASVs to OTUs}
+
+dna <- refseq(Leray_physeq_filt)
+nproc <- 1 # Increase to use multiple processors
+aln <- DECIPHER::AlignSeqs(dna, processors = nproc)
+d <- DECIPHER::DistanceMatrix(aln, processors = nproc)
+clusters <- DECIPHER::TreeLine(
+  myDistMatrix = d, 
+  method = "complete",
+  type = "clusters",
+  cutoff = 0.03, # corresponds to 97% OTUs
+  processors = nproc
+)
+
+#Merge taxa to get the merged phyloseq object
+ps_Leray_OTU <- merge_taxa_vec(
+  Leray_physeq_filt, 
+  group = clusters$cluster,
+  tax_adjust = 2
+)
 ```
 
 ## Agglomerate by species
@@ -630,19 +607,6 @@ SSU_physeq_sp <- SSU_physeq_fix %>%
 
 #View the tax_table
 View(tax_table(SSU_physeq_sp))
-```
-
-F230
-
-```{r F230 agglomerate, warning = FALSE, messages = FALSE, error = FALSE}
-
-#Examining BCC in each individual sample 
-F230_physeq_sp <- F230_physeq_fix %>%
-  tax_glom(taxrank = "Species")                   #Agglomerate at species level
-
-
-#View the tax_table
-View(tax_table(F230_physeq_sp))
 ```
 
 Leray
@@ -716,28 +680,6 @@ SSU_alphadiv <- merge(s, SSU_richness, by = "ID")
 
 ```
 
-F230
-
-```{r F230 shannon, warning = FALSE, messages = FALSE}
-
-#Change the - in the sample names to _ to prevent the estimate_richness function from changing the - to a . during the calculation of Observed richness
-sample_names(F230_physeq_sp) <- paste(gsub("-", "_", sample_names(F230_physeq_sp)), sep = "_")
-
-#Calculating richness - Shannon diversity and number of observations (Observed) in a new dataframe
-F230_richness <- data.frame(estimate_richness(F230_physeq_sp, measures = c("Shannon", "Observed")))
-
-F230_richness <- setNames(cbind(rownames(F230_richness), 
-                                F230_richness, row.names = NULL), 
-                     c("ID", "Observed", "Shannon"))
-
-#Add the sample metadata to the dataframe
-s <- data.frame(sample_data(F230_physeq_sp))
-s <- setNames(cbind(rownames(s), s, row.names = NULL), 
-              c("ID", "sample_id", "Tank", "Sample_number"))
-
-F230_alphadiv <- merge(s, F230_richness, by = "ID")
-```
-
 Leray
 
 ```{r Leray shannon, warning = FALSE, messages = FALSE}
@@ -767,7 +709,6 @@ Combine dataframes:
 #Add a column identifiying the marker type to each dataframe
 all18S_alphadiv$marker <- "all18S"
 SSU_alphadiv$marker <- "SSU"
-F230_alphadiv$marker <- "F230"
 Leray_alphadiv$marker <- "Leray"
 
 #Combine dataframes
@@ -775,19 +716,14 @@ marker_18S_alpha <- merge(all18S_alphadiv, SSU_alphadiv,
                     by = c("ID", "sample_id", "Tank", "Sample_number", "Observed",
                            "Shannon", "marker"), all=TRUE)
 
-marker_COI_alpha <- merge(F230_alphadiv, Leray_alphadiv,   
-                    by = c("ID", "sample_id", "Tank", "Sample_number", "Observed",
-                           "Shannon", "marker"), all=TRUE)
-
-
-all_marker_alpha <- merge(marker_18S_alpha, marker_COI_alpha,   
+all_marker_alpha <- merge(marker_18S_alpha, Leray_alphadiv,   
                          by = c("ID", "sample_id", "Tank", "Sample_number",
                                 "Observed","Shannon", "marker"), all=TRUE)
 
 #Order factors
 all_marker_alpha$marker <- factor(all_marker_alpha$marker, 
-                      levels = c("all18S", "SSU", "F230", "Leray"),
-                      labels = c("all18S", "SSU", "F230", "Leray")) 
+                      levels = c("all18S", "SSU", "Leray"),
+                      labels = c("all18S", "SSU", "Leray")) 
 
 ```
 
@@ -800,8 +736,7 @@ all_marker_alpha$marker <- factor(all_marker_alpha$marker,
 #Plot
 shannon_box <- ggplot(data=all_marker_alpha, aes(x=marker, y=Shannon), alpha=0.1) +   geom_boxplot(aes(fill=marker)) +
   scale_fill_manual(values = c("all18S" = "#E69F00", 
-                                 "SSU" = "#009E73", 
-                                 "F230" = "#CC79A7", 
+                                 "SSU" = "#009E73",  
                                  "Leray" = "#56B4E9"), "Marker") +
   geom_point(position=position_dodge(width=0.75),aes(group=marker)) +
   facet_wrap(~Tank, scale="free") +
@@ -825,8 +760,7 @@ shannon_box_marker <- ggplot(data=all_marker_alpha, aes(x=marker, y=Shannon),
                              alpha=0.1) +   
   geom_boxplot(aes(fill=marker)) +
   scale_fill_manual(values = c("all18S" = "#E69F00", 
-                                 "SSU" = "#009E73", 
-                                 "F230" = "#CC79A7", 
+                                 "SSU" = "#009E73",  
                                  "Leray" = "#56B4E9"), "Marker") +
   geom_point(position=position_dodge(width=0.75),aes(group=marker)) +
   scale_y_continuous(limits = c(0, 3)) +
@@ -851,7 +785,6 @@ observed_box <- ggplot(data=all_marker_alpha, aes(x=marker, y=Observed),
   geom_boxplot(aes(fill=marker)) +
   scale_fill_manual(values = c("all18S" = "#E69F00", 
                                  "SSU" = "#009E73", 
-                                 "F230" = "#CC79A7", 
                                  "Leray" = "#56B4E9"), "Marker") +
   geom_point(position=position_dodge(width=0.75),aes(group=marker)) +
   facet_wrap(~Tank, scale="free") +
@@ -876,7 +809,6 @@ observed_box_marker <- ggplot(data=all_marker_alpha, aes(x=marker, y=Observed),
   geom_boxplot(aes(fill=marker)) +
   scale_fill_manual(values = c("all18S" = "#E69F00", 
                                  "SSU" = "#009E73", 
-                                 "F230" = "#CC79A7", 
                                  "Leray" = "#56B4E9"), "Marker") +
   geom_point(position=position_dodge(width=0.75),aes(group=marker)) +
   scale_y_continuous(limits = c(0, 100)) +
@@ -898,13 +830,11 @@ ggsave(filename="R output/observed_boxplot_marker_no_rarefy.svg",
 #Sum reads and sort by samples with least to greatest number of reads
 all18S_samples_reads <- sort(sample_sums(all18S_physeq_sp))
 SSU_samples_reads <- sort(sample_sums(SSU_physeq_sp))
-F230_samples_reads <- sort(sample_sums(F230_physeq_sp))
 Leray_samples_reads <- sort(sample_sums(Leray_physeq_sp))
 
 #Create dataframes
 all18S_reads_df <- data.frame(sample_sums(all18S_physeq_sp))
 SSU_reads_df <- data.frame(sample_sums(SSU_physeq_sp))
-F230_reads_df <- data.frame(sample_sums(F230_physeq_sp))
 Leray_reads_df <- data.frame(sample_sums(Leray_physeq_sp))
 
 #Rename columns in read dataframes
@@ -914,9 +844,6 @@ all18S_reads_df <- all18S_reads_df %>%
 SSU_reads_df <- SSU_reads_df %>% 
   rename_at('sample_sums.SSU_physeq_sp.', ~'reads')
 
-F230_reads_df <- F230_reads_df %>% 
-  rename_at('sample_sums.F230_physeq_sp.', ~'reads')
-
 Leray_reads_df <- Leray_reads_df %>% 
   rename_at('sample_sums.Leray_physeq_sp.', ~'reads')
 
@@ -925,16 +852,12 @@ all18S_reads_df <- tibble::rownames_to_column(all18S_reads_df, "ID")
 
 SSU_reads_df <- tibble::rownames_to_column(SSU_reads_df, "ID")
 
-F230_reads_df <- tibble::rownames_to_column(F230_reads_df, "ID")
-
 Leray_reads_df <- tibble::rownames_to_column(Leray_reads_df, "ID")
 
 #Combine with the alphadiv dataframes
 all18S_alpha_reads <- merge(all18S_alphadiv, all18S_reads_df, by = "ID")
 
 SSU_alpha_reads <- merge(SSU_alphadiv, SSU_reads_df, by = "ID")
-
-F230_alpha_reads <- merge(F230_alphadiv, F230_reads_df, by = "ID")
 
 Leray_alpha_reads <- merge(Leray_alphadiv, Leray_reads_df, by = "ID")
 
@@ -944,19 +867,14 @@ marker_18S_w_reads <- merge(all18S_alpha_reads, SSU_alpha_reads,
                     by = c("ID", "sample_id", "Tank", "Sample_number", "Observed",
                            "Shannon", "reads", "marker"), all=TRUE)
 
-marker_COI_w_reads <- merge(F230_alpha_reads, Leray_alpha_reads,   
-                    by = c("ID", "sample_id", "Tank", "Sample_number", "Observed",
-                           "Shannon", "reads", "marker"), all=TRUE)
-
-
-all_marker_w_reads <- merge(marker_18S_w_reads, marker_COI_w_reads,   
+all_marker_w_reads <- merge(marker_18S_w_reads, Leray_alpha_reads,   
                     by = c("ID", "sample_id", "Tank", "Sample_number",
                            "Observed", "Shannon", "reads", "marker"), all=TRUE)
 
 #Order factors
 all_marker_w_reads$marker <- factor(all_marker_w_reads$marker, 
-                      levels = c("all18S", "SSU", "F230", "Leray"),
-                      labels = c("all18S", "SSU", "F230", "Leray")) 
+                      levels = c("all18S", "SSU", "Leray"),
+                      labels = c("all18S", "SSU", "Leray")) 
 
 
 
@@ -974,8 +892,7 @@ reads_tank_box <- ggplot(data=all_marker_w_reads,
   labs(y = "Reads") +
   geom_boxplot(aes(fill=marker)) +
   scale_fill_manual(values = c("all18S" = "#E69F00", 
-                                 "SSU" = "#009E73", 
-                                 "F230" = "#CC79A7", 
+                                 "SSU" = "#009E73",  
                                  "Leray" = "#56B4E9"), "Marker") +
   geom_point(position=position_dodge(width=0.75),aes(group=Tank)) +
   facet_wrap(~Tank, scale="free") +
@@ -1004,7 +921,6 @@ reads_marker_box <- ggplot(data=all_marker_w_reads,
   geom_boxplot(aes(fill=marker)) +
   scale_fill_manual(values = c("all18S" = "#E69F00", 
                                  "SSU" = "#009E73", 
-                                 "F230" = "#CC79A7", 
                                  "Leray" = "#56B4E9"), "Marker") +
   geom_point(position=position_dodge(width=0.75),aes(group=marker)) +
   #scale_y_continuous(limits = c(0, 100)) +
@@ -1020,30 +936,57 @@ ggsave(filename="R output/reads_boxplot_marker_no_rarefy.svg",
        plot=reads_marker_box, width=6, height=4, device=svg)
 ```
 
-# Rarefy
-
-Need to rarefy prior to creating the iNEXT rarefaction and extrapolation curves, otherwise the number of reads will skew the results.
+# Rarefy ASVs
 
 ```{r rarefy, warning = FALSE, messages = FALSE, error = FALSE}
+#Previous analyses were done with rarefaction after agglomerating by species
+#all18S_rare <- rarefy_even_depth(all18S_physeq_sp, rngseed = 1643, sample.size = 14156)
+#SSU_rare <- rarefy_even_depth(SSU_physeq_sp, rngseed = 1643, sample.size = 14156)
+#Leray_rare <- rarefy_even_depth(Leray_physeq_sp, rngseed = 1643, sample.size = 14156)
 
-all18S_rare <- rarefy_even_depth(all18S_physeq_sp, rngseed = 1643, sample.size = 14156)
-SSU_rare <- rarefy_even_depth(SSU_physeq_sp, rngseed = 1643, sample.size = 14156)
-F230_rare <- rarefy_even_depth(F230_physeq_sp, rngseed = 1643, sample.size = 14156)
-Leray_rare <- rarefy_even_depth(Leray_physeq_sp, rngseed = 1643, sample.size = 14156)
+#Rarefy first
+all18S_rare_ASV <- rarefy_even_depth(all18S_physeq_fix, rngseed = 1643, sample.size = 14156)
+SSU_rare_ASV <- rarefy_even_depth(SSU_physeq_fix, rngseed = 1643, sample.size = 14156)
+Leray_rare_ASV <- rarefy_even_depth(Leray_physeq_fix, rngseed = 1643, sample.size = 14156)
+
+#Then agglomerate
+all18S_rare <- all18S_rare_ASV %>%
+  tax_glom(taxrank = "Species")
+
+SSU_rare <- SSU_rare_ASV %>%
+  tax_glom(taxrank = "Species")
+
+Leray_rare <- Leray_rare_ASV %>%
+  tax_glom(taxrank = "Species")
 ```
 
-# Alpha diversity - with rarefaction
+# Rarefy OTUs
 
-## Calculate Shannon diversity and the number of species observed per sample
+Analyses under this section are done using OTUs.
+
+```{r OTU rarefy}
+
+all18S_rare_OTU <- rarefy_even_depth(ps_all18S_OTU, rngseed = 1643, sample.size = 14156)
+SSU_rare_OTU <- rarefy_even_depth(ps_SSU_OTU, rngseed = 1643, sample.size = 14156)
+Leray_rare_OTU <- rarefy_even_depth(ps_Leray_OTU, rngseed = 1643, sample.size = 14156)
+
+#View the tax_tables
+View(tax_table(all18S_rare_OTU))
+View(tax_table(SSU_rare_OTU))
+View(tax_table(Leray_rare_OTU))
+```
+
+## Alpha diversity - with rarefaction
+
+### Calculate Shannon diversity and the number of species observed per sample
 
 First, creating copies of the rarefied physeq objects so that changes applied here don't affect later code.
 
 ```{r rare copy}
 
-all18S_rare_alpha <- all18S_rare
-SSU_rare_alpha <- SSU_rare
-F230_rare_alpha <- F230_rare
-Leray_rare_alpha <- Leray_rare
+all18S_rare_alpha <- all18S_rare_OTU
+SSU_rare_alpha <- SSU_rare_OTU
+Leray_rare_alpha <- Leray_rare_OTU
 ```
 
 all18S
@@ -1088,27 +1031,6 @@ s <- setNames(cbind(rownames(s), s, row.names = NULL),
 SSU_alphadiv_rare <- merge(s, SSU_richness_rare, by = "ID")
 ```
 
-F230
-
-```{r F230 shannon rare, warning = FALSE, messages = FALSE}
-
-#Change the - in the sample names to _ to prevent the estimate_richness function from changing the - to a . during the calculation of Observed richness
-sample_names(F230_rare_alpha) <- paste(gsub("-", "_", sample_names(F230_rare_alpha)), sep = "_")
-
-#Calculating richness - Shannon diversity and number of observations (Observed) in a new dataframe
-F230_richness_rare <- data.frame(estimate_richness(F230_rare_alpha, measures = c("Shannon", "Observed")))
-
-F230_richness_rare <- setNames(cbind(rownames(F230_richness_rare), F230_richness_rare, row.names = NULL), 
-                     c("ID", "Observed", "Shannon"))
-
-#Add the sample metadata to the dataframe
-s <- data.frame(sample_data(F230_rare_alpha))
-s <- setNames(cbind(rownames(s), s, row.names = NULL), 
-              c("ID", "sample_id", "Tank", "Sample_number"))
-
-F230_alphadiv_rare <- merge(s, F230_richness_rare, by = "ID")
-```
-
 Leray
 
 ```{r Leray shannon rare, warning = FALSE, messages = FALSE}
@@ -1137,7 +1059,6 @@ Combine dataframes:
 #Add a column identifiying the marker type to each dataframe
 all18S_alphadiv_rare$marker <- "all18S"
 SSU_alphadiv_rare$marker <- "SSU"
-F230_alphadiv_rare$marker <- "F230"
 Leray_alphadiv_rare$marker <- "Leray"
 
 #Combine dataframes
@@ -1145,24 +1066,19 @@ marker_18S_alpha_rare <- merge(all18S_alphadiv_rare, SSU_alphadiv_rare,
                     by = c("ID", "sample_id", "Tank", "Sample_number", "Observed",
                            "Shannon", "marker"), all=TRUE)
 
-marker_COI_alpha_rare <- merge(F230_alphadiv_rare, Leray_alphadiv_rare,   
-                    by = c("ID", "sample_id", "Tank", "Sample_number", "Observed",
-                           "Shannon", "marker"), all=TRUE)
-
-
-all_marker_alpha_rare <- merge(marker_18S_alpha_rare, marker_COI_alpha_rare,   
+all_marker_alpha_rare <- merge(marker_18S_alpha_rare, Leray_alphadiv_rare,   
                          by = c("ID", "sample_id", "Tank", "Sample_number",
                                 "Observed","Shannon", "marker"), all=TRUE)
 
 #Order factors
 all_marker_alpha_rare$marker <- factor(all_marker_alpha_rare$marker, 
-                      levels = c("all18S", "SSU", "F230", "Leray"),
-                      labels = c("all18S", "SSU", "F230", "Leray"))
+                      levels = c("all18S", "SSU", "Leray"),
+                      labels = c("all18S", "SSU", "Leray"))
 ```
 
-## Create alpha diversity boxplots
+### Create alpha diversity boxplots
 
-### Shannon diversity: tank and marker type
+#### Shannon diversity: tank and marker type
 
 ```{r Shannon rare boxplot tank marker}
 
@@ -1171,8 +1087,7 @@ shannon_box_rare <- ggplot(data=all_marker_alpha_rare,
                            aes(x=marker, y=Shannon), alpha=0.1) +   
   geom_boxplot(aes(fill=marker)) +
   scale_fill_manual(values = c("all18S" = "#E69F00", 
-                                 "SSU" = "#009E73", 
-                                 "F230" = "#CC79A7", 
+                                 "SSU" = "#009E73",  
                                  "Leray" = "#56B4E9"), "Marker") +
   geom_point(position=position_dodge(width=0.75),aes(group=marker)) +
   facet_wrap(~Tank, scale="free") +
@@ -1187,7 +1102,7 @@ ggsave(filename="R output/shannon_boxplot_tank_marker_rarefy.svg",
        plot=shannon_box_rare, width=6, height=4, device=svg)
 ```
 
-### Shannon diversity: marker type
+#### Shannon diversity: marker type
 
 ```{r shannon boxplot marker rare}
 
@@ -1197,11 +1112,10 @@ shannon_box_marker_rare <- ggplot(data=all_marker_alpha_rare,
                              alpha=0.1) +   
   geom_boxplot(aes(fill=marker)) +
   scale_fill_manual(values = c("all18S" = "#E69F00", 
-                                 "SSU" = "#009E73", 
-                                 "F230" = "#CC79A7", 
+                                 "SSU" = "#009E73",
                                  "Leray" = "#56B4E9"), "Marker") +
   geom_point(position=position_dodge(width=0.75),aes(group=marker)) +
-  scale_y_continuous(limits = c(0, 3)) +
+  scale_y_continuous(limits = c(0, 4)) +
   theme(legend.position="right",
         panel.border = element_rect(colour = "black", fill = NA, size = 0.5), 
         panel.background = element_blank(), 
@@ -1219,7 +1133,7 @@ boxplot_shannon_marker_stats <- as.data.frame(layer_data(shannon_box_marker_rare
 boxplot_shannon_marker_stats
 ```
 
-### Richness: tank and marker type
+#### Richness: tank and marker type
 
 ```{r richness boxplot tank marker rare}
 
@@ -1229,7 +1143,6 @@ observed_box_rare <- ggplot(data=all_marker_alpha_rare, aes(x=marker, y=Observed
   geom_boxplot(aes(fill=marker)) +
   scale_fill_manual(values = c("all18S" = "#E69F00", 
                                  "SSU" = "#009E73", 
-                                 "F230" = "#CC79A7", 
                                  "Leray" = "#56B4E9"), "Marker") +
   geom_point(position=position_dodge(width=0.75),aes(group=marker)) +
   facet_wrap(~Tank, scale="free") +
@@ -1244,7 +1157,7 @@ ggsave(filename="R output/observed_boxplot_tank_marker_rarefy.svg",
        plot=observed_box_rare, width=6, height=4, device=svg)
 ```
 
-### Richness: marker type
+#### Richness: marker type
 
 ```{r richness boxplot marker rare}
 
@@ -1255,10 +1168,9 @@ observed_box_marker_rare <- ggplot(data=all_marker_alpha_rare,
   geom_boxplot(aes(fill=marker)) +
   scale_fill_manual(values = c("all18S" = "#E69F00", 
                                  "SSU" = "#009E73", 
-                                 "F230" = "#CC79A7", 
                                  "Leray" = "#56B4E9"), "Marker") +
   geom_point(position=position_dodge(width=0.75),aes(group=marker)) +
-  scale_y_continuous(limits = c(0, 100)) +
+  scale_y_continuous(limits = c(0, 200)) +
   theme(legend.position="right",
         panel.border = element_rect(colour = "black", fill = NA, size = 0.5), 
         panel.background = element_blank(), 
@@ -1276,13 +1188,13 @@ boxplot_richness_marker_stats <- as.data.frame(layer_data(observed_box_marker_ra
 boxplot_richness_marker_stats
 ```
 
-# Alpha diversity statistics
+## Alpha diversity statistics
 
 Use section 7.2 <https://microbiome.github.io/course_2021_radboud/alpha-diversity.html>
 
 Some information from the tutorial linked above: “To further investigate if patient status could explain the variation of Shannon index, let’s do a Wilcoxon test. This is a non-parametric test that doesn’t make specific assumptions about the distribution, unlike popular parametric tests, such as the t test, which assumes normally distributed observations. Wilcoxon test can be used to estimate whether the differences between two groups is statistically significant.”
 
-## Pairwise Shannon diversity
+### Pairwise Shannon diversity
 
 ```{r alpha div stats shannon}
 
@@ -1300,7 +1212,7 @@ knitr::kable(marker.shan.wil) %>%
   kableExtra::scroll_box(width = "100%")
 ```
 
-## Pairwise richness
+### Pairwise richness
 
 ```{r alpha div stats richness}
 
@@ -1318,7 +1230,7 @@ knitr::kable(marker.rich.wil) %>%
   kableExtra::scroll_box(width = "100%")
 ```
 
-## Shannon - Tank
+### Shannon - Tank
 
 ```{r alpha div tank shannon}
 
@@ -1328,9 +1240,6 @@ marker_all18S_alpha <- all_marker_alpha_rare %>%
 
 marker_SSU_alpha <- all_marker_alpha_rare %>% 
   filter(marker %in% c("SSU"))
-
-marker_F230_alpha <- all_marker_alpha_rare %>% 
-  filter(marker %in% c("F230"))
 
 marker_Leray_alpha <- all_marker_alpha_rare %>% 
   filter(marker %in% c("Leray"))
@@ -1344,17 +1253,13 @@ wilcoxon_shannon_tank_all18S
 wilcoxon_shannon_tank_SSU <- wilcox.test(Shannon ~ Tank, data = marker_SSU_alpha)
 wilcoxon_shannon_tank_SSU
 
-#Test for differences between tanks - F230R
-wilcoxon_shannon_tank_F230 <- wilcox.test(Shannon ~ Tank, data = marker_F230_alpha)
-wilcoxon_shannon_tank_F230
-
 #Test for differences between tanks - Leray
 wilcoxon_shannon_tank_Leray <- wilcox.test(Shannon ~ Tank, data = marker_Leray_alpha)
 wilcoxon_shannon_tank_Leray
 
 ```
 
-## Richness - Tank
+### Richness - Tank
 
 ```{r alpha div tank richness}
 
@@ -1368,18 +1273,14 @@ wilcoxon_observed_tank_all18S
 wilcoxon_observed_tank_SSU <- wilcox.test(Observed ~ Tank, data = marker_SSU_alpha)
 wilcoxon_observed_tank_SSU
 
-#Test for differences between tanks - F230R
-wilcoxon_observed_tank_F230 <- wilcox.test(Observed ~ Tank, data = marker_F230_alpha)
-wilcoxon_observed_tank_F230
-
 #Test for differences between tanks - Leray
 wilcoxon_observed_tank_Leray <- wilcox.test(Observed ~ Tank, data = marker_Leray_alpha)
 wilcoxon_observed_tank_Leray
 ```
 
-# Rarefaction and extrapolation curves
+## Rarefaction and extrapolation curves
 
-## Combined R+E curves
+### Combined R+E curves
 
 Using the rarefied data sets here to ensure that the number of reads doesn't influence the R&E curves.
 
@@ -1390,115 +1291,89 @@ library(iNEXT)
 #Need species as row, number of samples each species occurs in as data
 
 #calculate average abundance of each species in each sample and remove unessessary columns
-all18S_rare_sample_occurrance <- all18S_rare %>%
+all18S_rare_sample_occurrance_OTU <- all18S_rare_OTU %>%
   psmelt() %>% #Melt to long format
-  select(!c(Kingdom, Phylum, Class, Order, Family, Genus)) %>%
+  select(!c(Kingdom, Phylum, Class, Order, Family, Genus, Species)) %>%
   group_by(ID,
-           Species) %>%
+           OTU) %>%
   dplyr::summarize(Mean = mean(Abundance, na.rm=TRUE), 
                    .groups = "keep") #Calculate average
 
-SSU_rare_sample_occurrance <- SSU_rare %>%
+SSU_rare_sample_occurrance_OTU <- SSU_rare_OTU %>%
   psmelt() %>% #Melt to long format
-  select(!c(Kingdom, Phylum, Class, Order, Family, Genus)) %>%
+  select(!c(Kingdom, Phylum, Class, Order, Family, Genus, Species)) %>%
   group_by(ID,
-           Species) %>%
+           OTU) %>%
   dplyr::summarize(Mean = mean(Abundance, na.rm=TRUE), 
                    .groups = "keep") #Calculate average
 
-F230_rare_sample_occurrance <- F230_rare %>%
+Leray_rare_sample_occurrance_OTU <- Leray_rare_OTU %>%
   psmelt() %>% #Melt to long format
-  select(!c(Kingdom, Phylum, Class, Order, Family, Genus)) %>%
+  select(!c(Kingdom, Phylum, Class, Order, Family, Genus, Species)) %>%
   group_by(ID,
-           Species) %>%
-  dplyr::summarize(Mean = mean(Abundance, na.rm=TRUE), 
-                   .groups = "keep") #Calculate average
-
-Leray_rare_sample_occurrance <- Leray_rare %>%
-  psmelt() %>% #Melt to long format
-  select(!c(Kingdom, Phylum, Class, Order, Family, Genus)) %>%
-  group_by(ID,
-           Species) %>%
+           OTU) %>%
   dplyr::summarize(Mean = mean(Abundance, na.rm=TRUE), 
                    .groups = "keep") #Calculate average
 
 
 #Remove any species with a Mean value of 0 
-all18S_rare_sample_occurrance_clean <- filter(all18S_rare_sample_occurrance, 
+all18S_rare_sample_occurrance_clean_OTU <- filter(all18S_rare_sample_occurrance_OTU, 
                                               Mean > 0)
 
-SSU_rare_sample_occurrance_clean <- filter(SSU_rare_sample_occurrance, 
+SSU_rare_sample_occurrance_clean_OTU <- filter(SSU_rare_sample_occurrance_OTU, 
                                               Mean > 0)
 
-F230_rare_sample_occurrance_clean <- filter(F230_rare_sample_occurrance, 
-                                              Mean > 0)
-
-Leray_rare_sample_occurrance_clean <- filter(Leray_rare_sample_occurrance, 
+Leray_rare_sample_occurrance_clean_OTU <- filter(Leray_rare_sample_occurrance_OTU, 
                                               Mean > 0)
 
 
 #Calculate the frequency of species occurance across samples
-all18S_rare_species_occ <- all18S_rare_sample_occurrance_clean %>%
-  group_by(Species) %>%
+all18S_rare_occ_OTU <- all18S_rare_sample_occurrance_clean_OTU %>%
+  group_by(OTU) %>%
   #Count samples by species
   dplyr::summarize(all18S=n_distinct(ID, na.rm=TRUE), 
                    .groups = "keep") %>%
-  column_to_rownames("Species")
+  column_to_rownames("OTU")
 
-SSU_rare_species_occ <- SSU_rare_sample_occurrance_clean %>%
-  group_by(Species) %>%
+SSU_rare_occ_OTU <- SSU_rare_sample_occurrance_clean_OTU %>%
+  group_by(OTU) %>%
   #Count samples by species
   dplyr::summarize(SSU=n_distinct(ID, na.rm=TRUE), 
                    .groups = "keep") %>%
-  column_to_rownames("Species")
+  column_to_rownames("OTU")
 
-F230_rare_species_occ <- F230_rare_sample_occurrance_clean %>%
-  group_by(Species) %>%
-  #Count samples by species
-  dplyr::summarize(F230=n_distinct(ID, na.rm=TRUE), 
-                   .groups = "keep") %>%
-  column_to_rownames("Species")
-
-Leray_rare_species_occ <- Leray_rare_sample_occurrance_clean %>%
-  group_by(Species) %>%
+Leray_rare_occ_OTU <- Leray_rare_sample_occurrance_clean_OTU %>%
+  group_by(OTU) %>%
   #Count samples by species
   dplyr::summarize(Leray=n_distinct(ID, na.rm=TRUE), 
                    .groups = "keep") %>%
-  column_to_rownames("Species")
+  column_to_rownames("OTU")
 
 
 
 #The first entry of each column should be the total number of sampling units
 #Step 1: Calculate the abundance of each species, averaging between duplicate samples
-iNEXT_s1 <- all18S_rare %>%
+iNEXT_s1 <- all18S_rare_OTU %>%
   psmelt() %>% #Melt to long format
-  select(!c(Phylum, Class, Order, Family, Genus)) %>%
+  select(!c(Phylum, Class, Order, Family, Genus, Species)) %>%
   group_by(ID,
-           Kingdom, Species) %>%
+           OTU) %>%
   dplyr::summarize(Mean = mean(Abundance, na.rm=TRUE), 
                    .groups = "keep")
 
-iNEXT_s2 <- SSU_rare %>%
+iNEXT_s2 <- SSU_rare_OTU %>%
   psmelt() %>% #Melt to long format
-  select(!c(Phylum, Class, Order, Family, Genus)) %>%
+  select(!c(Phylum, Class, Order, Family, Genus, Species)) %>%
   group_by(ID,
-           Kingdom, Species) %>%
+           OTU) %>%
   dplyr::summarize(Mean = mean(Abundance, na.rm=TRUE), 
                    .groups = "keep")
 
-iNEXT_s3 <- F230_rare %>%
+iNEXT_s4 <- Leray_rare_OTU %>%
   psmelt() %>% #Melt to long format
-  select(!c(Phylum, Class, Order, Family, Genus)) %>%
+  select(!c(Phylum, Class, Order, Family, Genus, Species)) %>%
   group_by(ID,
-           Kingdom, Species) %>%
-  dplyr::summarize(Mean = mean(Abundance, na.rm=TRUE), 
-                   .groups = "keep")
-
-iNEXT_s4 <- Leray_rare %>%
-  psmelt() %>% #Melt to long format
-  select(!c(Phylum, Class, Order, Family, Genus)) %>%
-  group_by(ID,
-           Kingdom, Species) %>%
+           OTU) %>%
   dplyr::summarize(Mean = mean(Abundance, na.rm=TRUE), 
                    .groups = "keep")
 
@@ -1509,17 +1384,13 @@ colnames(all18S_sites)[1] <- "all18S"
 SSU_sites <- as.data.frame(n_distinct(iNEXT_s2$ID, na.rm=TRUE))
 colnames(SSU_sites)[1] <- "SSU" 
 
-F230_sites <- as.data.frame(n_distinct(iNEXT_s3$ID, na.rm=TRUE))
-colnames(F230_sites)[1] <- "F230" 
-
 Leray_sites <- as.data.frame(n_distinct(iNEXT_s4$ID, na.rm=TRUE))
 colnames(Leray_sites)[1] <- "Leray"
 
 #Step 3: Add to the dataframes; number of sites MUST be the first row
-all18S_iNEXT_final <- rbind(all18S_sites, all18S_rare_species_occ[])
-SSU_iNEXT_final <- rbind(SSU_sites, SSU_rare_species_occ[])
-F230_iNEXT_final <- rbind(F230_sites, F230_rare_species_occ[])
-Leray_iNEXT_final <- rbind(Leray_sites, Leray_rare_species_occ[])
+all18S_iNEXT_final <- rbind(all18S_sites, all18S_rare_occ_OTU[])
+SSU_iNEXT_final <- rbind(SSU_sites, SSU_rare_occ_OTU[])
+Leray_iNEXT_final <- rbind(Leray_sites, Leray_rare_occ_OTU[])
 
 
 
@@ -1527,20 +1398,19 @@ Leray_iNEXT_final <- rbind(Leray_sites, Leray_rare_species_occ[])
 #Step 1: Make each dataframe into a list
 list_iNEXT_all18S <- list(all18S_iNEXT_final$all18S)
 list_iNEXT_SSU <- list(SSU_iNEXT_final$SSU)
-list_iNEXT_F230 <- list(F230_iNEXT_final$F230)
 list_iNEXT_Leray <- list(Leray_iNEXT_final$Leray)
 
 #Step 2: Make list for iNEXT
-iNEXT_all_primers <- list(list_iNEXT_all18S[[1]], list_iNEXT_SSU[[1]], list_iNEXT_F230[[1]], list_iNEXT_Leray[[1]]) %>%
-  setNames(c("all18S", "SSU", "F230", "Leray"))
+iNEXT_all_primers <- list(list_iNEXT_all18S[[1]], list_iNEXT_SSU[[1]], list_iNEXT_Leray[[1]]) %>%
+  setNames(c("all18S", "SSU", "Leray"))
 
 
 
 #Create iNEXT object
-primers.out.inc <- iNEXT(iNEXT_all_primers, q=0, datatype="incidence_freq")
+primers.out.inc <- iNEXT(iNEXT_all_primers, q=0, datatype="incidence_freq", endpoint = 50)
 
 #Choose color palette (these are colorblind-friendly)
-molecular_cols <- c("all18S" = "#E69F00", "SSU" = "#009E73", "F230" = "#CC79A7", "Leray"= "#56B4E9")
+molecular_cols <- c("all18S" = "#E69F00", "SSU" = "#009E73", "Leray"= "#56B4E9")
 
 #Sample‐size‐based R/E curves
 all_rarecurve <- ggiNEXT(primers.out.inc, type=1, color.var="Assemblage") + 
@@ -1556,7 +1426,8 @@ all_rarecurve <- ggiNEXT(primers.out.inc, type=1, color.var="Assemblage") +
         plot.title = element_text(hjust = 0.5), 
         axis.ticks.x = element_line(colour="#000000", linewidth = 0.1), 
         axis.ticks.y = element_line(colour="#000000", linewidth = 0.1),
-        legend.text = element_text(size = 7))
+        legend.text = element_text(size = 7)) +
+  labs(y = "OTU richness")
 
 print(all_rarecurve)
 
@@ -1588,7 +1459,7 @@ print(sample_cov_rarecurve)
 
 Combine these plots:
 
-```{r curve combine, warning = FALSE, messages = FALSE, error = FALSE}
+```{r curve combine OTU, warning = FALSE, messages = FALSE, error = FALSE}
 
 #Remove legend from the first plot
 all_rarecurve2 <- ggiNEXT(primers.out.inc, type=1, color.var="Assemblage") + 
@@ -1604,7 +1475,8 @@ all_rarecurve2 <- ggiNEXT(primers.out.inc, type=1, color.var="Assemblage") +
         plot.title = element_text(hjust = 0.5), 
         axis.ticks.x = element_line(colour="#000000", linewidth = 0.1), 
         axis.ticks.y = element_line(colour="#000000", linewidth = 0.1),
-        legend.position="none")
+        legend.position="none") +
+  labs(y = "OTU richness")
 
 print(all_rarecurve2)
 
@@ -1613,12 +1485,12 @@ print(all_rarecurve2)
 rarecurve_combo <- all_rarecurve2 + sample_cov_rarecurve
 
 #Save as an png file
-ggsave(filename="R output/Fig1_combined_rarecurve.png", 
+ggsave(filename="R output/Fig1_combined_rarecurve_OTU.png", 
        plot=rarecurve_combo, width=10, height=4, device=png)
 
 ```
 
-### Print sample coverage values
+#### Print sample coverage values
 
 ```{r sample coverage values}
 
@@ -1626,7 +1498,7 @@ sample_cov_rarecurve_values <- as.data.frame(sample_cov_rarecurve$data)
 sample_cov_rarecurve_values
 ```
 
-### Point estimation function
+#### Point estimation function
 
 ```{r curves estimation function}
 
@@ -1642,6 +1514,9 @@ estimateD(iNEXT_all_primers, datatype = "incidence_freq", base = "coverage", lev
 
 #estimate number of samples needed to achieve 99% coverage
 estimateD(iNEXT_all_primers, datatype = "incidence_freq", base = "coverage", level = 0.99, conf = 0.95)
+
+#estimate number of samples needed to achieve 99% coverage
+estimateD(iNEXT_all_primers, datatype = "incidence_freq", base = "coverage", level = 1.0, conf = 0.95)
 
 
 
@@ -1659,22 +1534,33 @@ estimateD(iNEXT_all_primers, datatype = "incidence_freq", base = "size", level =
 
 #estimate coverage associated with sample size
 estimateD(iNEXT_all_primers, datatype = "incidence_freq", base = "size", level = 5, conf = 0.95)
+
+
+#Running these with the actual number of samples
+#estimate coverage associated with sample size -all18S had 19 samples
+estimateD(iNEXT_all_primers, datatype = "incidence_freq", base = "size", level = 19, conf = 0.95)
+
+#estimate coverage associated with sample size - SSU had 20 samples
+estimateD(iNEXT_all_primers, datatype = "incidence_freq", base = "size", level = 20, conf = 0.95)
+
+#estimate coverage associated with sample size - Leray had 15 samples
+estimateD(iNEXT_all_primers, datatype = "incidence_freq", base = "size", level = 15, conf = 0.95)
 ```
 
-## Individual ballast water tanks per marker
+### Individual ballast water tanks per marker
 
-### all18S
+#### all18S
 
 ```{r all18S tank curve, warning = FALSE, messages = FALSE, error = FALSE}
 
 #Need species as row, number of samples each species occurs in as data
 
 #calculate average abundance of each species in each sample and tank and remove unessessary columns
-all18S_tanks_sample_occurrance <- all18S_rare %>%
+all18S_tanks_sample_occurrance <- all18S_rare_OTU %>%
   psmelt() %>% #Melt to long format
-  select(!c(Kingdom, Phylum, Class, Order, Family, Genus)) %>%
+  select(!c(Kingdom, Phylum, Class, Order, Family, Genus, Species)) %>%
   group_by(Tank, ID,
-           Species) %>%
+           OTU) %>%
   dplyr::summarize(Mean = mean(Abundance, na.rm=TRUE), 
                    .groups = "keep") #Calculate average
 
@@ -1694,27 +1580,27 @@ all18S_58_sample_occ_clean <- all18S_tanks_sample_occurrance_clean %>%
 
 #Calculate the frequency of species occurance across samples for all three dataframes
 all18S_57_species_occ <- all18S_57_sample_occ_clean %>%
-  group_by(Species) %>%
+  group_by(OTU) %>%
   #Count samples by species
   dplyr::summarize(Tank_57=n_distinct(ID, na.rm=TRUE), 
                    .groups = "keep") %>%
-  column_to_rownames("Species")
+  column_to_rownames("OTU")
 
 
 all18S_58_species_occ <- all18S_58_sample_occ_clean %>%
-  group_by(Species) %>%
+  group_by(OTU) %>%
   #Count samples by species
   dplyr::summarize(Tank_58=n_distinct(ID, na.rm=TRUE), 
                    .groups = "keep") %>%
-  column_to_rownames("Species")
+  column_to_rownames("OTU")
 
 
 all18S_tanks_species_occ <- all18S_tanks_sample_occurrance_clean %>%
-  group_by(Species) %>%
+  group_by(OTU) %>%
   #Count samples by species
   dplyr::summarize(Vessel=n_distinct(ID, na.rm=TRUE), 
                    .groups = "keep") %>%
-  column_to_rownames("Species")
+  column_to_rownames("OTU")
 
 
 #The first entry of each column should be the total number of sampling units
@@ -1778,7 +1664,7 @@ print(all18S_tank_rarecurve)
 
 Sample coverage curves:
 
-```{r all18S sample coverage curve, warning = FALSE, messages = FALSE, error = FALSE}
+```{r all18S sample coverage curve per tank, warning = FALSE, messages = FALSE, error = FALSE}
 
 #Sample‐size‐based R/E curves
 all18S_sample_cov_rarecurve <- ggiNEXT(all18S.tanks.out.inc, type=2, color.var="Assemblage") + 
@@ -1800,18 +1686,18 @@ all18S_sample_cov_rarecurve <- ggiNEXT(all18S.tanks.out.inc, type=2, color.var="
 print(all18S_sample_cov_rarecurve)
 ```
 
-### SSU
+#### SSU
 
 ```{r SSU tank curve, warning = FALSE, messages = FALSE, error = FALSE}
 
 #Need species as row, number of samples each species occurs in as data
 
 #calculate average abundance of each species in each sample and tank and remove unessessary columns
-SSU_tanks_sample_occurrance <- SSU_rare %>%
+SSU_tanks_sample_occurrance <- SSU_rare_OTU %>%
   psmelt() %>% #Melt to long format
-  select(!c(Kingdom, Phylum, Class, Order, Family, Genus)) %>%
+  select(!c(Kingdom, Phylum, Class, Order, Family, Genus, Species)) %>%
   group_by(Tank, ID,
-           Species) %>%
+           OTU) %>%
   dplyr::summarize(Mean = mean(Abundance, na.rm=TRUE), 
                    .groups = "keep") #Calculate average
 
@@ -1831,27 +1717,27 @@ SSU_58_sample_occ_clean <- SSU_tanks_sample_occurrance_clean %>%
 
 #Calculate the frequency of species occurance across samples for all three dataframes
 SSU_57_species_occ <- SSU_57_sample_occ_clean %>%
-  group_by(Species) %>%
+  group_by(OTU) %>%
   #Count samples by species
   dplyr::summarize(Tank_57=n_distinct(ID, na.rm=TRUE), 
                    .groups = "keep") %>%
-  column_to_rownames("Species")
+  column_to_rownames("OTU")
 
 
 SSU_58_species_occ <- SSU_58_sample_occ_clean %>%
-  group_by(Species) %>%
+  group_by(OTU) %>%
   #Count samples by species
   dplyr::summarize(Tank_58=n_distinct(ID, na.rm=TRUE), 
                    .groups = "keep") %>%
-  column_to_rownames("Species")
+  column_to_rownames("OTU")
 
 
 SSU_tanks_species_occ <- SSU_tanks_sample_occurrance_clean %>%
-  group_by(Species) %>%
+  group_by(OTU) %>%
   #Count samples by species
   dplyr::summarize(Vessel=n_distinct(ID, na.rm=TRUE), 
                    .groups = "keep") %>%
-  column_to_rownames("Species")
+  column_to_rownames("OTU")
 
 
 #The first entry of each column should be the total number of sampling units
@@ -1915,7 +1801,7 @@ print(SSU_tank_rarecurve)
 
 Sample coverage curves:
 
-```{r SSU sample coverage curve, warning = FALSE, messages = FALSE, error = FALSE}
+```{r SSU sample coverage curve tank SSU, warning = FALSE, messages = FALSE, error = FALSE}
 
 #Sample‐size‐based R/E curves
 SSU_sample_cov_rarecurve <- ggiNEXT(SSU.tanks.out.inc, type=2, color.var="Assemblage") + 
@@ -1938,155 +1824,18 @@ SSU_sample_cov_rarecurve <- ggiNEXT(SSU.tanks.out.inc, type=2, color.var="Assemb
 print(SSU_sample_cov_rarecurve)
 ```
 
-### F230
-
-```{r F230 tank curve, warning = FALSE, messages = FALSE, error = FALSE}
-
-#Need species as row, number of samples each species occurs in as data
-
-#calculate average abundance of each species in each sample and tank and remove unessessary columns
-F230_tanks_sample_occurrance <- F230_rare %>%
-  psmelt() %>% #Melt to long format
-  select(!c(Kingdom, Phylum, Class, Order, Family, Genus)) %>%
-  group_by(Tank, ID,
-           Species) %>%
-  dplyr::summarize(Mean = mean(Abundance, na.rm=TRUE), 
-                   .groups = "keep") #Calculate average
-
-#Remove any species with a Mean value of 0 
-F230_tanks_sample_occurrance_clean <- filter(F230_tanks_sample_occurrance, 
-                                              Mean > 0)
-
-#Create two separate dataframes - one of only tank 57 and one of only tank 58
-F230_57_sample_occ_clean <- F230_tanks_sample_occurrance_clean %>%
-  filter(Tank == "Tank 57")
-
-F230_58_sample_occ_clean <- F230_tanks_sample_occurrance_clean %>%
-  filter(Tank == "Tank 58")
-
-#The third dataframe, which will be species occurrance across all samples, will just be the F230_tanks_sample_occurrance_clean dataframe
-
-
-#Calculate the frequency of species occurance across samples for all three dataframes
-F230_57_species_occ <- F230_57_sample_occ_clean %>%
-  group_by(Species) %>%
-  #Count samples by species
-  dplyr::summarize(Tank_57=n_distinct(ID, na.rm=TRUE), 
-                   .groups = "keep") %>%
-  column_to_rownames("Species")
-
-
-F230_58_species_occ <- F230_58_sample_occ_clean %>%
-  group_by(Species) %>%
-  #Count samples by species
-  dplyr::summarize(Tank_58=n_distinct(ID, na.rm=TRUE), 
-                   .groups = "keep") %>%
-  column_to_rownames("Species")
-
-
-F230_tanks_species_occ <- F230_tanks_sample_occurrance_clean %>%
-  group_by(Species) %>%
-  #Count samples by species
-  dplyr::summarize(Vessel=n_distinct(ID, na.rm=TRUE), 
-                   .groups = "keep") %>%
-  column_to_rownames("Species")
-
-
-#The first entry of each column should be the total number of sampling units
-#Step 1: Calculate the abundance of each species, averaging between duplicate samples
-#Step 2; find number of sites per year and change the output dataframe's column to the same name as the columns in the species_occ dataframes
-F230_57_sites <- as.data.frame(n_distinct(F230_57_sample_occ_clean$ID, na.rm=TRUE))
-colnames(F230_57_sites)[1] <- "Tank_57"
-
-F230_58_sites <- as.data.frame(n_distinct(F230_58_sample_occ_clean$ID, na.rm=TRUE))
-colnames(F230_58_sites)[1] <- "Tank_58"
-
-F230_vessel_sites <- as.data.frame(n_distinct(F230_tanks_sample_occurrance_clean$ID, na.rm=TRUE))
-colnames(F230_vessel_sites)[1] <- "Vessel"
-
-#Step 3: Add to the dataframes; number of sites MUST be the first row
-F230_57_final <- rbind(F230_57_sites, F230_57_species_occ[])
-
-F230_58_final <- rbind(F230_58_sites, F230_58_species_occ[])
-
-F230_vessel_final <- rbind(F230_vessel_sites, F230_tanks_species_occ[])
-
-
-#For use in iNEXT, dataframes must be combined into a list
-#Step 1: Make each dataframe into a list
-list_iNEXT_F230_57 <- list(F230_57_final$Tank_57)
-list_iNEXT_F230_58 <- list(F230_58_final$Tank_58)
-list_iNEXT_F230_vessel <- list(F230_vessel_final$Vessel)
-
-#Step 2: Make list for iNEXT
-iNEXT_F230_tanks <- list(list_iNEXT_F230_57[[1]], list_iNEXT_F230_58[[1]], list_iNEXT_F230_vessel[[1]]) %>%
-  setNames(c("Tank_57", "Tank_58", "Vessel"))
-
-
-#Create iNEXT object
-F230.tanks.out.inc <- iNEXT(iNEXT_F230_tanks, q=0, datatype="incidence_freq")
-
-#Choose color palette (these are colorblind-friendly)
-molecular_cols <- c("Tank_57" = "#CC79A7", "Tank_58" = "#009E73", "Vessel" = "#56B4E9")
-
-#Sample‐size‐based R/E curves
-F230_tank_rarecurve <- ggiNEXT(F230.tanks.out.inc, type=1, color.var="Assemblage") + 
-  scale_colour_manual(values = molecular_cols) +
-  scale_fill_manual(values = molecular_cols) +
-  theme_minimal()+
-  theme(panel.border = element_rect(fill=NA, colour = "black"), 
-        panel.grid.minor = element_blank(), 
-        panel.grid.major = element_blank(), 
-        axis.text.x  = element_text(vjust = 0.5, hjust=1, 
-                                    size=8, colour="black"), 
-        axis.text.y = element_text(size=8, colour="black"), 
-        plot.title = element_text(hjust = 0.5), 
-        axis.ticks.x = element_line(colour="#000000", linewidth = 0.1), 
-        axis.ticks.y = element_line(colour="#000000", linewidth = 0.1),
-        legend.text = element_text(size = 7),
-        axis.title.y=element_blank(),
-        axis.title.x=element_blank()) +
-  ggtitle("F230")
-
-print(F230_tank_rarecurve)
-```
-
-Sample coverage curve:
-
-```{r F230 sample coverage curve, warning = FALSE, messages = FALSE, error = FALSE}
-
-#Sample‐size‐based R/E curves
-F230_sample_cov_rarecurve <- ggiNEXT(F230.tanks.out.inc, type=2, color.var="Assemblage") + 
-  scale_colour_manual(values = molecular_cols) +
-  scale_fill_manual(values = molecular_cols) +
-  theme_minimal()+
-  theme(panel.border = element_rect(fill=NA, colour = "black"), 
-        panel.grid.minor = element_blank(), 
-        panel.grid.major = element_blank(), 
-        axis.text.x  = element_text(vjust = 0.5, hjust=1, 
-                                    size=8, colour="black"), 
-        axis.text.y = element_text(size=8, colour="black"), 
-        plot.title = element_text(hjust = 0.5), 
-        axis.ticks.x = element_line(colour="#000000", linewidth = 0.1), 
-        axis.ticks.y = element_line(colour="#000000", linewidth = 0.1),
-        legend.text = element_text(size = 7),
-        axis.title.y=element_blank())
-
-print(F230_sample_cov_rarecurve)
-```
-
-### Leray
+#### Leray
 
 ```{r Leray tank curve, warning = FALSE, messages = FALSE, error = FALSE}
 
 #Need species as row, number of samples each species occurs in as data
 
 #calculate average abundance of each species in each sample and tank and remove unessessary columns
-Leray_tanks_sample_occurrance <- Leray_rare %>%
+Leray_tanks_sample_occurrance <- Leray_rare_OTU %>%
   psmelt() %>% #Melt to long format
-  select(!c(Kingdom, Phylum, Class, Order, Family, Genus)) %>%
+  select(!c(Kingdom, Phylum, Class, Order, Family, Genus, Species)) %>%
   group_by(Tank, ID,
-           Species) %>%
+           OTU) %>%
   dplyr::summarize(Mean = mean(Abundance, na.rm=TRUE), 
                    .groups = "keep") #Calculate average
 
@@ -2106,27 +1855,27 @@ Leray_58_sample_occ_clean <- Leray_tanks_sample_occurrance_clean %>%
 
 #Calculate the frequency of species occurance across samples for all three dataframes
 Leray_57_species_occ <- Leray_57_sample_occ_clean %>%
-  group_by(Species) %>%
+  group_by(OTU) %>%
   #Count samples by species
   dplyr::summarize(Tank_57=n_distinct(ID, na.rm=TRUE), 
                    .groups = "keep") %>%
-  column_to_rownames("Species")
+  column_to_rownames("OTU")
 
 
 Leray_58_species_occ <- Leray_58_sample_occ_clean %>%
-  group_by(Species) %>%
+  group_by(OTU) %>%
   #Count samples by species
   dplyr::summarize(Tank_58=n_distinct(ID, na.rm=TRUE), 
                    .groups = "keep") %>%
-  column_to_rownames("Species")
+  column_to_rownames("OTU")
 
 
 Leray_tanks_species_occ <- Leray_tanks_sample_occurrance_clean %>%
-  group_by(Species) %>%
+  group_by(OTU) %>%
   #Count samples by species
   dplyr::summarize(Vessel=n_distinct(ID, na.rm=TRUE), 
                    .groups = "keep") %>%
-  column_to_rownames("Species")
+  column_to_rownames("OTU")
 
 
 #The first entry of each column should be the total number of sampling units
@@ -2190,7 +1939,7 @@ print(Leray_tank_rarecurve)
 
 Sample coverage curves:
 
-```{r Leray sample coverage curve, warning = FALSE, messages = FALSE, error = FALSE}
+```{r Leray sample coverage curve tank Leray, warning = FALSE, messages = FALSE, error = FALSE}
 
 #Sample‐size‐based R/E curves
 Leray_sample_cov_rarecurve <- ggiNEXT(Leray.tanks.out.inc, type=2, color.var="Assemblage") + 
@@ -2213,199 +1962,185 @@ Leray_sample_cov_rarecurve <- ggiNEXT(Leray.tanks.out.inc, type=2, color.var="As
 print(Leray_sample_cov_rarecurve)
 ```
 
-### Combine
+#### Combine
 
 ```{r R and E curves for tank combined, warning = FALSE, messages = FALSE, error = FALSE}
 
-combined_RE_plot <- all18S_tank_rarecurve + SSU_tank_rarecurve + F230_tank_rarecurve + Leray_tank_rarecurve +
-  all18S_sample_cov_rarecurve + SSU_sample_cov_rarecurve + F230_sample_cov_rarecurve + Leray_sample_cov_rarecurve +  plot_layout(ncol = 4) +   plot_layout(guides = 'collect')
+combined_RE_plot <- all18S_tank_rarecurve + SSU_tank_rarecurve + Leray_tank_rarecurve +
+  all18S_sample_cov_rarecurve + SSU_sample_cov_rarecurve + Leray_sample_cov_rarecurve +  plot_layout(ncol = 3) +   plot_layout(guides = 'collect')
 
 ggsave(filename="R output/Combined_rare_tank.svg", 
-       plot=combined_RE_plot, width=10, height=4, device=svg)
+       plot=combined_RE_plot, width=8, height=4, device=svg)
 ```
 
-## Primer rarefaction curve
+## NMDS plots
 
-```{r primer curves, warning = FALSE, messages = FALSE, error = FALSE}
+Tranform dataframes to relative abundance
 
-library(iNEXT)
+```{r rel abun transform}
 
-#Need species as row, number of samples each species occurs in as data
+all18S_rare_OTU_RA = transform_sample_counts(all18S_rare_OTU, function(x){x / sum(x)})
+SSU_rare_OTU_RA = transform_sample_counts(SSU_rare_OTU, function(x){x / sum(x)})
+Leray_rare_OTU_RA = transform_sample_counts(Leray_rare_OTU, function(x){x / sum(x)})
+```
 
-#calculate average abundance of each species in each sample and remove unessessary columns
-all18S_rare_sample_occurrance <- all18S_rare %>%
-  psmelt() %>% #Melt to long format
-  select(!c(Kingdom, Phylum, Class, Order, Family, Genus)) %>%
-  group_by(ID,
-           Species) %>%
-  dplyr::summarize(Mean = mean(Abundance, na.rm=TRUE), 
-                   .groups = "keep") #Calculate average
+### Individual markers
 
-SSU_rare_sample_occurrance <- SSU_rare %>%
-  psmelt() %>% #Melt to long format
-  select(!c(Kingdom, Phylum, Class, Order, Family, Genus)) %>%
-  group_by(ID,
-           Species) %>%
-  dplyr::summarize(Mean = mean(Abundance, na.rm=TRUE), 
-                   .groups = "keep") #Calculate average
+#### all18S
 
-F230_rare_sample_occurrance <- F230_rare %>%
-  psmelt() %>% #Melt to long format
-  select(!c(Kingdom, Phylum, Class, Order, Family, Genus)) %>%
-  group_by(ID,
-           Species) %>%
-  dplyr::summarize(Mean = mean(Abundance, na.rm=TRUE), 
-                   .groups = "keep") #Calculate average
+```{r all 18S NMDS bray}
 
-Leray_rare_sample_occurrance <- Leray_rare %>%
-  psmelt() %>% #Melt to long format
-  select(!c(Kingdom, Phylum, Class, Order, Family, Genus)) %>%
-  group_by(ID,
-           Species) %>%
-  dplyr::summarize(Mean = mean(Abundance, na.rm=TRUE), 
-                   .groups = "keep") #Calculate average
+all18S.nmds.ord <- ordinate(
+  physeq = all18S_rare_OTU_RA, 
+  method = "NMDS", 
+  distance = "bray"
+)
 
+#Plot, color coding by Tank
+all18S.nmds.tank <- plot_ordination(
+  physeq = all18S_rare_OTU_RA,
+  ordination = all18S.nmds.ord) + 
+  scale_colour_manual(values = c("Tank 57" = "#7570B3", "Tank 58" = "#D95F02"), "Tank") +
+  geom_point(mapping = aes(colour = factor(Tank), size = 5)) +
+  guides(size=FALSE) +
+  guides(shape = guide_legend(override.aes = list(size = 3))) +
+  theme(plot.title = element_text(size = 18, hjust = 0.5),
+        text = element_text(size = 18), 
+        axis.title = element_text(size = 15),
+        panel.spacing = unit(1, "lines"), 
+        panel.border = element_rect(colour = "black", fill = NA, size = 0.5), 
+        panel.background = element_blank(), 
+        legend.text = element_text(size = 15),
+        legend.title = element_text(size = 15),
+        legend.justification = c("right", "top")) +
+  stat_ellipse(aes(group=Tank)) +
+  ggtitle("all18S")
 
-#Remove any species with a Mean value of 0 
-all18S_rare_sample_occurrance_clean <- filter(all18S_rare_sample_occurrance, 
-                                              Mean > 0)
+print(all18S.nmds.tank)
+```
 
-SSU_rare_sample_occurrance_clean <- filter(SSU_rare_sample_occurrance, 
-                                              Mean > 0)
+##### Run PERMANOVA
 
-F230_rare_sample_occurrance_clean <- filter(F230_rare_sample_occurrance, 
-                                              Mean > 0)
+```{r permanova all18S}
 
-Leray_rare_sample_occurrance_clean <- filter(Leray_rare_sample_occurrance, 
-                                              Mean > 0)
+#Run PERMANOVA with Bray-Curtis dissimilarity
 
+#all18S
+all18S_bray <- phyloseq::distance(all18S_rare_OTU_RA, method = "bray")
+all18S_bray_df <- data.frame(sample_data(all18S_rare_OTU_RA))
+all18S_output <- adonis2(all18S_bray ~ Tank, data = all18S_bray_df)
+all18S_output
+```
 
-#Calculate the frequency of species occurance across samples
-all18S_rare_species_occ <- all18S_rare_sample_occurrance_clean %>%
-  group_by(Species) %>%
-  #Count samples by species
-  dplyr::summarize(all18S=n_distinct(ID, na.rm=TRUE), 
-                   .groups = "keep") %>%
-  column_to_rownames("Species")
+#### SSU
 
-SSU_rare_species_occ <- SSU_rare_sample_occurrance_clean %>%
-  group_by(Species) %>%
-  #Count samples by species
-  dplyr::summarize(SSU=n_distinct(ID, na.rm=TRUE), 
-                   .groups = "keep") %>%
-  column_to_rownames("Species")
+```{r SSU NMDS bray}
 
-F230_rare_species_occ <- F230_rare_sample_occurrance_clean %>%
-  group_by(Species) %>%
-  #Count samples by species
-  dplyr::summarize(F230=n_distinct(ID, na.rm=TRUE), 
-                   .groups = "keep") %>%
-  column_to_rownames("Species")
+SSU.nmds.ord <- ordinate(
+  physeq = SSU_rare_OTU_RA, 
+  method = "NMDS", 
+  distance = "bray"
+)
 
-Leray_rare_species_occ <- Leray_rare_sample_occurrance_clean %>%
-  group_by(Species) %>%
-  #Count samples by species
-  dplyr::summarize(Leray=n_distinct(ID, na.rm=TRUE), 
-                   .groups = "keep") %>%
-  column_to_rownames("Species")
+#Plot, color coding by Tank
+SSU.nmds.tank <- plot_ordination(
+  physeq = SSU_rare_OTU_RA,
+  ordination = SSU.nmds.ord) + 
+  scale_colour_manual(values = c("Tank 57" = "#7570B3", "Tank 58" = "#D95F02"), "Tank") +
+  geom_point(mapping = aes(colour = factor(Tank), size = 5)) +
+  guides(size=FALSE) +
+  guides(shape = guide_legend(override.aes = list(size = 3))) +
+  theme(plot.title = element_text(size = 18, hjust = 0.5),
+        text = element_text(size = 18), 
+        axis.title = element_text(size = 15),
+        panel.spacing = unit(1, "lines"), 
+        panel.border = element_rect(colour = "black", fill = NA, size = 0.5), 
+        panel.background = element_blank(), 
+        legend.text = element_text(size = 15),
+        legend.title = element_text(size = 15),
+        legend.justification = c("right", "top")) +
+  stat_ellipse(aes(group=Tank)) +
+  ggtitle("SSU")
 
-
-
-#The first entry of each column should be the total number of sampling units
-#Step 1: Calculate the abundance of each species, averaging between duplicate samples
-iNEXT_s1 <- all18S_rare %>%
-  psmelt() %>% #Melt to long format
-  select(!c(Phylum, Class, Order, Family, Genus)) %>%
-  group_by(ID,
-           Kingdom, Species) %>%
-  dplyr::summarize(Mean = mean(Abundance, na.rm=TRUE), 
-                   .groups = "keep")
-
-iNEXT_s2 <- SSU_rare %>%
-  psmelt() %>% #Melt to long format
-  select(!c(Phylum, Class, Order, Family, Genus)) %>%
-  group_by(ID,
-           Kingdom, Species) %>%
-  dplyr::summarize(Mean = mean(Abundance, na.rm=TRUE), 
-                   .groups = "keep")
-
-iNEXT_s3 <- F230_rare %>%
-  psmelt() %>% #Melt to long format
-  select(!c(Phylum, Class, Order, Family, Genus)) %>%
-  group_by(ID,
-           Kingdom, Species) %>%
-  dplyr::summarize(Mean = mean(Abundance, na.rm=TRUE), 
-                   .groups = "keep")
-
-iNEXT_s4 <- Leray_rare %>%
-  psmelt() %>% #Melt to long format
-  select(!c(Phylum, Class, Order, Family, Genus)) %>%
-  group_by(ID,
-           Kingdom, Species) %>%
-  dplyr::summarize(Mean = mean(Abundance, na.rm=TRUE), 
-                   .groups = "keep")
-
-#Step 2; find number of samples and change the output dataframe's column to the same name as the columns in the above dataframes
-all18S_sites <- as.data.frame(n_distinct(iNEXT_s1$ID, na.rm=TRUE))
-colnames(all18S_sites)[1] <- "all18S" 
-
-SSU_sites <- as.data.frame(n_distinct(iNEXT_s2$ID, na.rm=TRUE))
-colnames(SSU_sites)[1] <- "SSU" 
-
-F230_sites <- as.data.frame(n_distinct(iNEXT_s3$ID, na.rm=TRUE))
-colnames(F230_sites)[1] <- "F230" 
-
-Leray_sites <- as.data.frame(n_distinct(iNEXT_s4$ID, na.rm=TRUE))
-colnames(Leray_sites)[1] <- "Leray"
-
-#Step 3: Add to the dataframes; number of sites MUST be the first row
-all18S_iNEXT_final <- rbind(all18S_sites, all18S_rare_species_occ[])
-SSU_iNEXT_final <- rbind(SSU_sites, SSU_rare_species_occ[])
-F230_iNEXT_final <- rbind(F230_sites, F230_rare_species_occ[])
-Leray_iNEXT_final <- rbind(Leray_sites, Leray_rare_species_occ[])
-
-
-
-#For use in iNEXT, dataframes must be combined into a list
-#Step 1: Make each dataframe into a list
-list_iNEXT_all18S <- list(all18S_iNEXT_final$all18S)
-list_iNEXT_SSU <- list(SSU_iNEXT_final$SSU)
-list_iNEXT_F230 <- list(F230_iNEXT_final$F230)
-list_iNEXT_Leray <- list(Leray_iNEXT_final$Leray)
-
-#Step 2: Make list for iNEXT
-iNEXT_all_primers <- list(list_iNEXT_all18S[[1]], list_iNEXT_SSU[[1]], list_iNEXT_F230[[1]], list_iNEXT_Leray[[1]]) %>%
-  setNames(c("all18S", "SSU", "F230", "Leray"))
-
-
-
-#Create iNEXT object
-primers.out.inc <- iNEXT(iNEXT_all_primers, q=0, datatype="incidence_freq")
-
-#Choose color palette (these are colorblind-friendly)
-molecular_cols <- c("all18S" = "#E69F00", "SSU" = "#009E73", "F230" = "#CC79A7", "Leray"= "#56B4E9")
-
-#Sample‐size‐based R/E curves
-all_rarecurve <- ggiNEXT(primers.out.inc, type=1, color.var="Assemblage") + 
-  scale_colour_manual(values = molecular_cols) +
-  scale_fill_manual(values = molecular_cols) +
-  theme_minimal()+
-  theme(panel.border = element_rect(fill=NA, colour = "black"), 
-        panel.grid.minor = element_blank(), 
-        panel.grid.major = element_blank(), 
-        axis.text.x  = element_text(vjust = 0.5, hjust=1, 
-                                    size=8, colour="black"), 
-        axis.text.y = element_text(size=8, colour="black"), 
-        plot.title = element_text(hjust = 0.5), 
-        axis.ticks.x = element_line(colour="#000000", linewidth = 0.1), 
-        axis.ticks.y = element_line(colour="#000000", linewidth = 0.1),
-        legend.text = element_text(size = 7))
-
-print(all_rarecurve)
+print(SSU.nmds.tank)
 
 ```
 
-# Community composition
+##### Run PERMANOVA
+
+```{r permanova SSU}
+
+#Run PERMANOVA with Bray-Curtis dissimilarity
+
+#SSU
+SSU_bray <- phyloseq::distance(SSU_rare_OTU_RA, method = "bray")
+SSU_bray_df <- data.frame(sample_data(SSU_rare_OTU_RA))
+SSU_output <- adonis2(SSU_bray ~ Tank, data = SSU_bray_df)
+SSU_output
+
+```
+
+#### Leray
+
+```{r Leray NMDS bray}
+
+Leray.nmds.ord <- ordinate(
+  physeq = Leray_rare_OTU_RA, 
+  method = "NMDS", 
+  distance = "bray"
+)
+
+#Plot, color coding by Tank
+Leray.nmds.tank <- plot_ordination(
+  physeq = Leray_rare_OTU_RA,
+  ordination = Leray.nmds.ord) + 
+  scale_colour_manual(values = c("Tank 57" = "#7570B3", "Tank 58" = "#D95F02"), "Tank") +
+  geom_point(mapping = aes(colour = factor(Tank), size = 5)) +
+  guides(size=FALSE) +
+  guides(shape = guide_legend(override.aes = list(size = 3))) +
+  theme(plot.title = element_text(size = 18, hjust = 0.5),
+        text = element_text(size = 18), 
+        axis.title = element_text(size = 15),
+        panel.spacing = unit(1, "lines"), 
+        panel.border = element_rect(colour = "black", fill = NA, size = 0.5), 
+        panel.background = element_blank(), 
+        legend.text = element_text(size = 15),
+        legend.title = element_text(size = 15),
+        legend.justification = c("right", "top")) +
+  stat_ellipse(aes(group=Tank)) +
+  ggtitle("Leray")
+
+print(Leray.nmds.tank)
+
+
+```
+
+##### Run PERMANOVA
+
+```{r permanova F230}
+
+#Run PERMANOVA with Bray-Curtis dissimilarity
+
+#F230
+Leray_bray <- phyloseq::distance(Leray_rare_OTU_RA, method = "bray")
+Leray_bray_df <- data.frame(sample_data(Leray_rare_OTU_RA))
+Leray_output <- adonis2(Leray_bray ~ Tank, data = Leray_bray_df)
+Leray_output
+
+```
+
+#### Combine plots
+
+```{r NMDS tank plots combine}
+
+combined_NMDS_tank_plot <- all18S.nmds.tank + SSU.nmds.tank + Leray.nmds.tank +  plot_layout(ncol = 4) + plot_layout(guides = 'collect')
+
+ggsave(filename="R output/Combined_NMDS_tank_plots.svg", 
+       plot=combined_NMDS_tank_plot, width=16, height=4, device=svg)
+
+```
+
+# Community composition (ASVs from here down)
 
 ## Phylum level plots
 
@@ -2436,38 +2171,65 @@ tax_table(Leray_rare) <- tax_table(Leray_rare) %>%
                 Class == 'Metazoa Kingdom', 
                           "Un. Animalia Phylum", as.character(Phylum)))
 
-
-#F230 replacements
-#Replace Eukaryota_kingdom_phylum with Ochrophyta when Class = Raphidophyceae 
-tax_table(F230_rare) <- tax_table(F230_rare) %>%
+#Replace phylum level name with Heterokontophyta when class = Coscinodiscophytina, Coscinodiscophyceae, or Mediophyceae
+tax_table(Leray_rare) <- tax_table(Leray_rare) %>%
   tax_mutate(Phylum = ifelse(
-                Phylum == 'Eukaryota_kingdom_phylum' &
-                Class == 'Raphidophyceae', 
-                          "Ochrophyta", as.character(Phylum)))
+                Phylum == 'Bacillariophyta' &
+                Class == 'Coscinodiscophyceae', 
+                          "Heterokontophyta", as.character(Phylum)))
 
-tax_table(F230_rare) <- tax_table(F230_rare) %>%
+tax_table(Leray_rare) <- tax_table(Leray_rare) %>%
   tax_mutate(Phylum = ifelse(
-                Phylum == 'Eukaryota_kingdom_phylum' &
-                Class == 'Chrysophyceae', 
-                          "Ochrophyta", as.character(Phylum)))
+                Phylum == 'Bacillariophyta' &
+                Class == 'Bacillariophyceae', 
+                          "Heterokontophyta", as.character(Phylum)))
 
-tax_table(F230_rare) <- tax_table(F230_rare) %>%
+tax_table(Leray_rare) <- tax_table(Leray_rare) %>%
   tax_mutate(Phylum = ifelse(
-                Phylum == 'Eukaryota_kingdom Kingdom' &
-                Class == 'Eukaryota_kingdom Kingdom', 
-                          "Un. Eukaryota Phylum", as.character(Phylum)))
+                Phylum == 'Bacillariophyta' &
+                Class == 'Mediophyceae', 
+                          "Heterokontophyta", as.character(Phylum)))
 
-tax_table(F230_rare) <- tax_table(F230_rare) %>%
+tax_table(SSU_rare) <- tax_table(SSU_rare) %>%
   tax_mutate(Phylum = ifelse(
-                Phylum == 'Viridiplantae Kingdom' &
-                Class == 'Viridiplantae Kingdom', 
-                          "Un. Viridiplantae Phylum", as.character(Phylum)))
+                Phylum == 'Diatomea' &
+                Class == 'Coscinodiscophytina', 
+                          "Heterokontophyta", as.character(Phylum)))
 
-tax_table(F230_rare) <- tax_table(F230_rare) %>%
+tax_table(SSU_rare) <- tax_table(SSU_rare) %>%
   tax_mutate(Phylum = ifelse(
-                Phylum == 'Metazoa Kingdom' &
-                Class == 'Metazoa Kingdom', 
-                          "Un. Animalia Phylum", as.character(Phylum)))
+                Phylum == 'Diatomea' &
+                Class == 'Bacillariophyceae', 
+                          "Heterokontophyta", as.character(Phylum)))
+
+tax_table(all18S_rare) <- tax_table(all18S_rare) %>%
+  tax_mutate(Phylum = ifelse(
+                Phylum == 'Diatomea' &
+                Class == 'Coscinodiscophytina', 
+                          "Heterokontophyta", as.character(Phylum)))
+
+#If genus = Chaetoceros and Phylum = Diatomea, make Phylum Heterokontophyta
+tax_table(SSU_rare) <- tax_table(SSU_rare) %>%
+  tax_mutate(Phylum = ifelse(
+                Phylum == 'Diatomea' &
+                Genus == 'Chaetoceros', 
+                          "Heterokontophyta", as.character(Phylum)))
+
+tax_table(all18S_rare) <- tax_table(all18S_rare) %>%
+  tax_mutate(Phylum = ifelse(
+                Phylum == 'Diatomea' &
+                Genus == 'Chaetoceros', 
+                          "Heterokontophyta", as.character(Phylum)))
+
+#If class = Mediophyceae (no genus or species level assignment given) then Phylum should be Ochrophyta
+tax_table(SSU_rare) <- tax_table(SSU_rare) %>%
+  tax_mutate(Phylum = ifelse(
+                Phylum == 'Diatomea' &
+                Class == 'Mediophyceae', 
+                          "Heterokontophyta", as.character(Phylum)))
+
+#If phylum level = Diatomea with no lower level taxonomic assignment, 
+
 
 #SSU replacements
 tax_table(SSU_rare) <- tax_table(SSU_rare) %>%
@@ -2555,10 +2317,16 @@ tax_table(all18S_rare) <- tax_table(all18S_rare) %>%
                 Class == 'Dinophyceae', 
                           "Myzozoa", as.character(Phylum)))
 
+tax_table(all18S_rare) <- tax_table(all18S_rare) %>%
+  tax_mutate(Phylum = ifelse(
+                Phylum == 'Diatomea' &
+                Species == 'Ditylum_brightwellii', 
+                          "Heterokontophyta", as.character(Phylum)))
+
+
 #Double check the taxonomy tables
 View(tax_table(all18S_rare))
 View(tax_table(SSU_rare))
-View(tax_table(F230_rare))
 View(tax_table(Leray_rare))
 ```
 
@@ -2606,30 +2374,80 @@ scale_fill_phylum <- function(...){
                         
                         "Bacillariophyta", "Basidiomycota", "Bicosoecida",
                         
-                        "Bryozoa", "Cercozoa", "Chaetognatha", "Chlorophyta",
+                        "Bryozoa", "Cercozoa", "Chaetognatha",
                         
                         "Chordata", "Cnidaria", "Diatomea", "Dinoflagellata",
                         
-                        "Echinodermata", "Entoprocta", "Gastrotricha", 
+                        "Echinodermata", "Entoprocta",  
                         
                         "Haptophyta", "Hemichordata", "Holozoa",
                         
                         "Labyrinthulomycetes", "Lophophorata", "Mollusca",
                         
-                         "Myzozoa", "Nematoda", "Nematomorpha", "Nematozoa",
+                         "Myzozoa", "Nematoda", "Nematozoa",
                         
-                        "Nemertea", "Ochrophyta", "Oomycota", "Phoronida",
+                        "Nemertea", "Ochrophyta", "Phoronida",
                         
                         "Platyhelminthes", "Protalveolata", "Prymnesiophyceae",
                         
-                        "Retaria", "Rhodophyta", "Rotifera", "Tunicata", 
+                        "Retaria", "Rhodophyta", "Tunicata", 
                         
                         
-                        "Un. Animalia Phylum", "Un. Eukaryota Phylum",
+                        "Un. Animalia Phylum", "Un. Eukaryota Phylum", "Unassigned Kingdom")),
+    ...
+  )
+}
+
+
+```
+
+#### Color scale function for bar plots containing only taxa with overall abundance \>1%
+
+```{r manual color scale phylum 1 percent}
+
+#This assigns a color to each taxa and is used in place of scale_fill_manual; 
+#make sure all taxa from all data sets are included here so that this function can 
+#be used to create all graphs 
+
+scale_fill_phylum <- function(...){
+  ggplot2:::manual_scale(
+    'fill', 
+    values = setNames(c("black", "#472D7AFF", "#440154FF", "#3B518BFF", 
                         
-                        "Un. Viridiplantae Phylum", "Unassigned Kingdom",
+                        "#3288BD", "#56B4E9", "#2A778EFF", 
                         
-                        "Vertebrata")),
+                        "#1F958BFF", "#21A585FF", "#25AC82FF", "#ABDDA4", 
+                        
+                        "#66C2A5", "#009E73", "#29AF7FFF", "#32B67AFF", 
+                        
+                        "#3CBC74FF", "#57C766FF", "#5EC962FF", 
+                        
+                        "#A2DA37FF", "#E6F598", "#ECE51BFF", 
+                        
+                        "#F6E726FF", "#FEE08B", "#FDAE61", 
+                        
+                        "#FCA537FF", "#E69F00", "#F68D45FF", "#F46D43", 
+                        
+                        "#DD5E66FF", "#D53E4F", "#9E0142", "#C13B82FF", 
+                        
+                        "#D7566CFF",  "#FF6699", "#CC79A7",
+                        
+                        "#A21C9AFF", "#A62098FF", "darkorchid3", "#5E4FA2",
+                               
+                       
+                         "#CCCCCC", "#999999",
+                        
+                         "snow4", "#888888",
+                        
+                        "grey27"), 
+                      
+                      c("Annelida", "Arthropoda", "Chaetognatha",
+                        
+                        "Chordata", "Cnidaria", "Diatomea", 
+                        
+                        "Echinodermata", "Mollusca", "Platyhelminthes",  
+                        
+                        "Un. Animalia Phylum", "Un. Eukaryota Phylum")),
     ...
   )
 }
@@ -2652,7 +2470,7 @@ all18SSeqR_phylum_tank <- all18S_rare %>%
            Phylum) %>%
   dplyr::summarize(Mean = 
                      mean(Abundance, na.rm=TRUE)) %>% #Calculate average
-  filter(Mean > 0.00) %>%                             #Filter 
+  filter(Mean > 0.01) %>%                             #Filter 
   arrange(Phylum)
 
 #Creating plot  
@@ -2694,7 +2512,7 @@ SSU_SeqR_phylum_tank <- SSU_rare %>%
            Phylum) %>%
   dplyr::summarize(Mean = 
                      mean(Abundance, na.rm=TRUE)) %>% #Calculate average
-  filter(Mean > 0.00) %>%                             #Filter 
+  filter(Mean > 0.01) %>%                             #Filter 
   arrange(Phylum)
 
 #Creating plot  
@@ -2723,48 +2541,6 @@ ggsave(filename="R output/SSUSeqR_phylum_tank_bar.svg",
        plot=SSU_SeqR_tank_phylum_bar, width=6, height=5, device=svg)
 ```
 
-#### F230
-
-```{r F230 phylum bar chart}
-
-#Examining BCC by sample type & voyage
-F230_SeqR_phylum_tank <- F230_rare %>%
-  tax_glom(taxrank = "Phylum") %>%                    #Agglomerate at phylum level
-  transform_sample_counts(function(x) {x/sum(x)}) %>% #Transform to rel. abundance
-  psmelt() %>%                                        #Melt to long format
-  group_by(Tank, Sample_number, 
-           Phylum) %>%
-  dplyr::summarize(Mean = 
-                     mean(Abundance, na.rm=TRUE)) %>% #Calculate average
-  filter(Mean > 0.00) %>%                             #Filter 
-  arrange(Phylum)
-
-#Creating plot  
-F230_SeqR_tank_phylum_bar <- ggplot(F230_SeqR_phylum_tank, aes(x = Sample_number, y = Mean, fill = Phylum)) + 
-  geom_bar(stat="identity", colour = "black", size=0.3, position = "fill") +
-  scale_fill_phylum() +
-  
-  guides(fill = guide_legend(reverse = FALSE, keywidth = 1, keyheight = 1)) +
-  ylab("Relative Abundance") + xlab("Sample ID") +
-  theme_minimal()+
-  theme(panel.border = element_rect(fill=NA, colour = "black"), 
-        panel.grid.minor = element_blank(), 
-        panel.grid.major = element_blank(), 
-        axis.text.x  = element_text(angle = 90, vjust = 0.5, hjust=1, size=8, 
-                                    colour="black"), 
-        axis.text.y = element_text(size=8, colour="black"), 
-        plot.title = element_text(hjust = 0.5), 
-        axis.ticks.x = element_line(colour="#000000", size=0.1), 
-        axis.ticks.y = element_line(colour="#000000", size=0.1),
-                        legend.text = element_text(size = 7)) +
-  facet_wrap(~ Tank, scale="free")
-
-print(F230_SeqR_tank_phylum_bar)
-
-ggsave(filename="R output/F230SeqR_phylum_tank_bar.svg", 
-       plot=F230_SeqR_tank_phylum_bar, width=6, height=5, device=svg)
-```
-
 #### Leray
 
 ```{r Leray phylum bar chart}
@@ -2778,7 +2554,7 @@ Leray_SeqR_phylum_tank <- Leray_rare %>%
            Phylum) %>%
   dplyr::summarize(Mean = 
                      mean(Abundance, na.rm=TRUE)) %>% #Calculate average
-  filter(Mean > 0.00) %>%                             #Filter 
+  filter(Mean > 0.01) %>%                             #Filter 
   arrange(Phylum)
 
 #Creating plot  
@@ -2813,10 +2589,205 @@ Combining using patchwork.
 
 ```{r combine phylum bar plots}
 
-combined_community_plot <- (all18SSeqR_tank_phylum_bar + SSU_SeqR_tank_phylum_bar) / (F230_SeqR_tank_phylum_bar + Leray_SeqR_tank_phylum_bar)
+combined_community_plot <- (all18SSeqR_tank_phylum_bar + SSU_SeqR_tank_phylum_bar + Leray_SeqR_tank_phylum_bar) + plot_layout(guides = "collect") & theme(legend.position = 'bottom')
 
-ggsave(filename="R output/Combined_phylum_tank_bar.svg", 
-       plot=combined_community_plot, width=10, height=12, device=svg)
+ggsave(filename="R output/Combined_phylum_tank_bar_morethan1.svg", 
+       plot=combined_community_plot, width=12, height=8, device=svg)
+```
+
+### Group by tank and sample number with taxa = \<1% grouped together
+
+#### Create new color scale function
+
+```{r manual color scale phylum 1 percent grouped}
+
+#This assigns a color to each taxa and is used in place of scale_fill_manual; 
+#make sure all taxa from all data sets are included here so that this function can 
+#be used to create all graphs 
+
+scale_fill_phylum_one <- function(...){
+  ggplot2:::manual_scale(
+    'fill', 
+    values = setNames(c("#f0f0f0", "#527fe8", "#fd8e7c",
+                        
+                        "#fc5a45", "#fec5ba", "#f7e3C0", 
+                        
+                        "#efc985", "#c7af52", "#7053ff", 
+                        
+                        "#9e88ff", "#7fe0ea", "#C3D7A4",
+                        
+                        "black"), 
+                      
+                      c("<1%", "Annelida", "Arthropoda", 
+                        
+                        "Chaetognatha", "Chordata", "Cnidaria", 
+                        
+                        "Heterokontophyta", "Echinodermata", "Mollusca", 
+                        
+                        "Platyhelminthes", "Phoronida", "Un. Animalia Phylum", 
+                        
+                        "Un. Eukaryota Phylum")),
+    ...
+  )
+}
+```
+
+#### All 18S
+
+```{r all18S phylum bar chart 1 percent grouped}
+
+#Trying to group taxa that are <1% together
+all18SSeqR_phylum_tank_1percentgrouped <- all18S_rare %>%
+  tax_glom(taxrank = "Phylum") %>%                    #Agglomerate at phylum level
+  transform_sample_counts(function(x) {x/sum(x)}) %>% #Transform to rel. abundance
+  psmelt() %>%                                        #Melt to long format
+  group_by(Tank, Sample_number) %>%
+  mutate(totalSum = sum(Abundance)) %>%
+  ungroup() %>%   
+  group_by(Tank, Sample_number, Phylum, totalSum) %>%
+  dplyr::summarize(Abundance = 
+                     sum(Abundance, na.rm=TRUE), 
+                   Phylum = 
+                     ifelse(Abundance < 0.01, "<1%", Phylum)) %>% 
+  group_by(Tank, Sample_number, Phylum, totalSum) %>%
+  summarise(
+    Abundance = sum(Abundance),
+    RelAb = Abundance/totalSum) %>%
+  unique()
+
+#Creating plot  
+all18SSeqR_tank_phylum_bar_1percentgrouped <- ggplot(all18SSeqR_phylum_tank_1percentgrouped, aes(x = Sample_number, y = RelAb, fill = Phylum)) + 
+  geom_bar(stat="identity", colour = "black", size=0.3, position = "fill") +
+  scale_fill_phylum_one() +
+  guides(fill = guide_legend(reverse = FALSE, keywidth = 1, keyheight = 1)) +
+  ylab("Relative Abundance") + xlab("Sample ID") +
+  theme_minimal()+
+  theme(panel.border = element_rect(fill=NA, colour = "black"), 
+        panel.grid.minor = element_blank(), 
+        panel.grid.major = element_blank(), 
+        axis.text.x  = element_text(angle = 90, vjust = 0.5, hjust=1, size=8, 
+                                    colour="black"), 
+        axis.text.y = element_text(size=8, colour="black"), 
+        plot.title = element_text(hjust = 0.5), 
+        axis.ticks.x = element_line(colour="#000000", size=0.1), 
+        axis.ticks.y = element_line(colour="#000000", size=0.1),
+                        legend.text = element_text(size = 7)) +
+  facet_wrap(~ Tank, scale="free") + ggtitle("all18S")
+
+print(all18SSeqR_tank_phylum_bar_1percentgrouped)
+
+ggsave(filename="R output/all18SSeqR_phylum_tank_bar_1percentgrouped.svg", 
+       plot=all18SSeqR_tank_phylum_bar_1percentgrouped, width=5, height=5, device=svg)
+```
+
+#### SSU
+
+```{r SSU phylum bar chart 1 percent grouped}
+
+#Trying to group taxa that are <1% together
+SSU_SeqR_phylum_tank_1percentgrouped <- SSU_rare %>%
+  tax_glom(taxrank = "Phylum") %>%                    #Agglomerate at phylum level
+  transform_sample_counts(function(x) {x/sum(x)}) %>% #Transform to rel. abundance
+  psmelt() %>%                                        #Melt to long format
+  group_by(Tank, Sample_number) %>%
+  mutate(totalSum = sum(Abundance)) %>%
+  ungroup() %>%   
+  group_by(Tank, Sample_number, Phylum, totalSum) %>%
+  dplyr::summarize(Abundance = 
+                     sum(Abundance, na.rm=TRUE), 
+                   Phylum = 
+                     ifelse(Abundance < 0.01, "<1%", Phylum)) %>% 
+  group_by(Tank, Sample_number, Phylum, totalSum) %>%
+  summarise(
+    Abundance = sum(Abundance),
+    RelAb = Abundance/totalSum) %>%
+  unique()
+
+#Creating plot  
+SSU_SeqR_tank_phylum_bar_1percentgrouped <- ggplot(SSU_SeqR_phylum_tank_1percentgrouped, aes(x = Sample_number, y = RelAb, fill = Phylum)) + 
+  geom_bar(stat="identity", colour = "black", size=0.3, position = "fill") +
+  scale_fill_phylum_one() +
+  guides(fill = guide_legend(reverse = FALSE, keywidth = 1, keyheight = 1)) +
+  ylab("Relative Abundance") + xlab("Sample ID") +
+  theme_minimal()+
+  theme(panel.border = element_rect(fill=NA, colour = "black"), 
+        panel.grid.minor = element_blank(), 
+        panel.grid.major = element_blank(), 
+        axis.text.x  = element_text(angle = 90, vjust = 0.5, hjust=1, size=8, 
+                                    colour="black"), 
+        axis.text.y = element_text(size=8, colour="black"), 
+        plot.title = element_text(hjust = 0.5), 
+        axis.ticks.x = element_line(colour="#000000", size=0.1), 
+        axis.ticks.y = element_line(colour="#000000", size=0.1),
+                        legend.text = element_text(size = 7)) +
+  facet_wrap(~ Tank, scale="free") + ggtitle("SSU")
+
+print(SSU_SeqR_tank_phylum_bar_1percentgrouped)
+
+ggsave(filename="R output/SSU_SeqR_phylum_tank_bar_1percentgrouped.svg", 
+       plot=SSU_SeqR_tank_phylum_bar_1percentgrouped, width=5, height=5, device=svg)
+```
+
+#### Leray
+
+```{r Leray phylum bar chart 1 percent grouped}
+
+#Trying to group taxa that are <1% together
+Leray_SeqR_phylum_tank_1percentgrouped <- Leray_rare %>%
+  tax_glom(taxrank = "Phylum") %>%                    #Agglomerate at phylum level
+  transform_sample_counts(function(x) {x/sum(x)}) %>% #Transform to rel. abundance
+  psmelt() %>%                                        #Melt to long format
+  group_by(Tank, Sample_number) %>%
+  mutate(totalSum = sum(Abundance)) %>%
+  ungroup() %>%   
+  group_by(Tank, Sample_number, Phylum, totalSum) %>%
+  dplyr::summarize(Abundance = 
+                     sum(Abundance, na.rm=TRUE), 
+                   Phylum = 
+                     ifelse(Abundance < 0.01, "<1%", Phylum)) %>% 
+  group_by(Tank, Sample_number, Phylum, totalSum) %>%
+  summarise(
+    Abundance = sum(Abundance),
+    RelAb = Abundance/totalSum) %>%
+  unique()
+
+#Creating plot  
+Leray_SeqR_tank_phylum_bar_1percentgrouped <- ggplot(Leray_SeqR_phylum_tank_1percentgrouped, aes(x = Sample_number, y = RelAb, fill = Phylum)) + 
+  geom_bar(stat="identity", colour = "black", size=0.3, position = "fill") +
+  scale_fill_phylum_one() +
+  guides(fill = guide_legend(reverse = FALSE, keywidth = 1, keyheight = 1)) +
+  ylab("Relative Abundance") + xlab("Sample ID") +
+  theme_minimal()+
+  theme(panel.border = element_rect(fill=NA, colour = "black"), 
+        panel.grid.minor = element_blank(), 
+        panel.grid.major = element_blank(), 
+        axis.text.x  = element_text(angle = 90, vjust = 0.5, hjust=1, size=8, 
+                                    colour="black"), 
+        axis.text.y = element_text(size=8, colour="black"), 
+        plot.title = element_text(hjust = 0.5), 
+        axis.ticks.x = element_line(colour="#000000", size=0.1), 
+        axis.ticks.y = element_line(colour="#000000", size=0.1),
+                        legend.text = element_text(size = 7)) +
+  facet_wrap(~ Tank, scale="free") + ggtitle("Leray")
+
+print(Leray_SeqR_tank_phylum_bar_1percentgrouped)
+
+ggsave(filename="R output/Leray_SeqR_phylum_tank_bar_1percentgrouped.svg", 
+       plot=Leray_SeqR_tank_phylum_bar_1percentgrouped, width=5, height=5, device=svg)
+```
+
+#### Combine plots
+
+```{r combining plots with 1% grouped}
+
+combined_community_plot_2 <- (
+    all18SSeqR_tank_phylum_bar_1percentgrouped +
+    SSU_SeqR_tank_phylum_bar_1percentgrouped +
+    Leray_SeqR_tank_phylum_bar_1percentgrouped) + 
+  plot_layout(guides = "collect") & theme(legend.position = 'right')
+
+ggsave(filename="R output/Combined_phylum_tank_bar_final.svg", 
+       plot=combined_community_plot_2, width=12, height=7, device=svg)
 ```
 
 ### Average community composition for each marker
@@ -2848,16 +2819,6 @@ SSU_SeqR_phylum_avg <- SSU_rare %>%
   filter(Mean > 0.00) %>%                             #Filter 
   arrange(Phylum)
 
-F230_SeqR_phylum_avg <- F230_rare %>%
-  tax_glom(taxrank = "Phylum") %>%                    #Agglomerate at phylum level
-  transform_sample_counts(function(x) {x/sum(x)}) %>% #Transform to rel. abundance
-  psmelt() %>%                                        #Melt to long format
-  group_by(Phylum) %>%
-  dplyr::summarize(Mean = 
-                     mean(Abundance, na.rm=TRUE)) %>% #Calculate average
-  filter(Mean > 0.00) %>%                             #Filter 
-  arrange(Phylum)
-
 Leray_SeqR_phylum_avg <- Leray_rare %>%
   tax_glom(taxrank = "Phylum") %>%                    #Agglomerate at phylum level
   transform_sample_counts(function(x) {x/sum(x)}) %>% #Transform to rel. abundance
@@ -2871,17 +2832,13 @@ Leray_SeqR_phylum_avg <- Leray_rare %>%
 #Add a column identifiying the marker type to each dataframe
 all18S_SeqR_phylum_avg$marker <- "all18S"
 SSU_SeqR_phylum_avg$marker <- "SSU"
-F230_SeqR_phylum_avg$marker <- "F230"
 Leray_SeqR_phylum_avg$marker <- "Leray"
 
 #Combine dataframes
 marker_18S_combined <- merge(all18S_SeqR_phylum_avg, SSU_SeqR_phylum_avg,   
                                   by = c("Phylum", "Mean", "marker"), all=TRUE)
 
-marker_COI_combined <- merge(F230_SeqR_phylum_avg, Leray_SeqR_phylum_avg,   
-                                  by = c("Phylum", "Mean", "marker"), all=TRUE)
-
-marker_all_combined <- merge(marker_18S_combined, marker_COI_combined,   
+marker_all_combined <- merge(marker_18S_combined, Leray_SeqR_phylum_avg,   
                                   by = c("Phylum", "Mean", "marker"), all=TRUE)
 ```
 
@@ -2891,8 +2848,8 @@ marker_all_combined <- merge(marker_18S_combined, marker_COI_combined,
 
 #Order variables
 marker_all_combined$marker <- factor(marker_all_combined$marker, 
-               levels = c("all18S", "SSU", "F230", "Leray"),
-               labels = c("all18S", "SSU", "F230", "Leray"))
+               levels = c("all18S", "SSU", "Leray"),
+               labels = c("all18S", "SSU", "Leray"))
 
 #Creating plot  
 all_marker_phylum_avg_bar <- ggplot(marker_all_combined, 
@@ -2949,16 +2906,6 @@ SSU_SeqR_sample_phylum_avg <- SSU_rare %>%
   filter(Mean > 0.00) %>%                             #Filter 
   arrange(Phylum)
 
-F230_SeqR_sample_phylum_avg <- F230_rare %>%
-  tax_glom(taxrank = "Phylum") %>%                    #Agglomerate at phylum level
-  transform_sample_counts(function(x) {x/sum(x)}) %>% #Transform to rel. abundance
-  psmelt() %>%                                        #Melt to long format
-  group_by(Tank, Sample_number, Phylum) %>%
-  dplyr::summarize(Mean = 
-                     mean(Abundance, na.rm=TRUE)) %>% #Calculate average
-  filter(Mean > 0.00) %>%                             #Filter 
-  arrange(Phylum)
-
 Leray_SeqR_sample_phylum_avg <- Leray_rare %>%
   tax_glom(taxrank = "Phylum") %>%                    #Agglomerate at phylum level
   transform_sample_counts(function(x) {x/sum(x)}) %>% #Transform to rel. abundance
@@ -2972,7 +2919,6 @@ Leray_SeqR_sample_phylum_avg <- Leray_rare %>%
 #Add a column identifiying the marker type to each dataframe
 all18S_SeqR_sample_phylum_avg$marker <- "all18S"
 SSU_SeqR_sample_phylum_avg$marker <- "SSU"
-F230_SeqR_sample_phylum_avg$marker <- "F230"
 Leray_SeqR_sample_phylum_avg$marker <- "Leray"
 
 #Combine dataframes
@@ -2981,13 +2927,8 @@ marker_18S_combined_sample <- merge(all18S_SeqR_sample_phylum_avg,
                                   by = c("Tank", "Sample_number",
                                          "Phylum", "Mean", "marker"), all=TRUE)
 
-marker_COI_combined_sample <- merge(F230_SeqR_sample_phylum_avg,
-                                    Leray_SeqR_sample_phylum_avg,   
-                                  by = c("Tank", "Sample_number", 
-                                         "Phylum", "Mean", "marker"), all=TRUE)
-
 marker_all_combined_sample <- merge(marker_18S_combined_sample, 
-                             marker_COI_combined_sample,   
+                             Leray_SeqR_sample_phylum_avg,   
                                   by = c("Tank", "Sample_number",
                                          "Phylum", "Mean", "marker"), all=TRUE)
 ```
@@ -3000,8 +2941,7 @@ marker_all_combined_sample <- merge(marker_18S_combined_sample,
 combined_boxplot <- ggplot(data=marker_all_combined_sample, aes(x=marker, y=Mean), alpha=0.1) + 
   geom_boxplot(aes(fill=marker)) +
   scale_fill_manual(values = c("all18S" = "#E69F00", 
-                                 "SSU" = "#009E73", 
-                                 "F230" = "#CC79A7", 
+                                 "SSU" = "#009E73",  
                                  "Leray" = "#56B4E9"), "Marker") +
   geom_point(position=position_dodge(width=0.75),aes(group=Phylum)) +
   facet_wrap(~Phylum, scale="free") +
@@ -3032,21 +2972,21 @@ Not including unassigned
 
 ```{r phyla boxplot top taxa}
 
-#Calculate phyla that account for >0.5% of the total - looking at percentage across all samples and markers
+#Calculate phyla that account for >0.2% of the total - looking at percentage across all samples and markers
 marker_all_combined_sample_top_phyla <- marker_all_combined_sample %>%              group_by(Phylum) %>%
   dplyr::summarize(Mean = 
                      mean(Mean, na.rm=TRUE)) %>% #Calculate average
-  filter(Mean > 0.005) %>%                             #Filter 
+  filter(Mean > 0.002) %>%                             #Filter 
   arrange(Phylum)
 
-#Filter the dataframe from above (marker_all_combined_sample) to contain only phyla listed in the _top_phyla dataframe above
+#Filter the dataframe from above (marker_all_combined_sample) to contain only phyla listed in the _top_phyla dataframe above; excluding unassigned
 marker_top_phyla <- marker_all_combined_sample %>% 
-  filter(Phylum %in% c("Annelida", "Arthropoda", "Bacillariophyta", "Chaetognatha", "Chordata", "Cnidaria", "Diatomea", "Mollusca", "Nematomorpha", "Platyhelminthes"))
+  filter(Phylum %in% c("Annelida", "Arthropoda", "Chaetognatha", "Chordata", "Cnidaria", "Echinodermata", "Heterokontophyta", "Mollusca", "Phoronida", "Platyhelminthes"))
 
 #Order markers
 marker_top_phyla$marker <- factor(marker_top_phyla$marker, 
-               levels = c("all18S", "SSU", "F230", "Leray"),
-               labels = c("all18S", "SSU", "F230", "Leray"))
+               levels = c("all18S", "SSU", "Leray"),
+               labels = c("all18S", "SSU", "Leray"))
 
 #Plot
 combined_boxplot_top_phyla <- ggplot(data=marker_top_phyla, 
@@ -3054,7 +2994,6 @@ combined_boxplot_top_phyla <- ggplot(data=marker_top_phyla,
   geom_boxplot(aes(fill=marker)) +
   scale_fill_manual(values = c("all18S" = "#E69F00", 
                                  "SSU" = "#009E73", 
-                                 "F230" = "#CC79A7", 
                                  "Leray" = "#56B4E9"), "Marker") +
   geom_point(position=position_dodge(width=0.75),aes(group=Phylum)) +
   facet_wrap(~Phylum, scale="free", nrow = 2) +
@@ -3097,9 +3036,6 @@ marker_all18S_phyla <- marker_all_combined_sample_list_all %>%
 marker_SSU_phyla <- marker_all_combined_sample_list_all %>% 
   filter(marker %in% c("SSU"))
 
-marker_F230_phyla <- marker_all_combined_sample_list_all %>% 
-  filter(marker %in% c("F230"))
-
 marker_Leray_phyla <- marker_all_combined_sample_list_all %>% 
   filter(marker %in% c("Leray"))
 ```
@@ -3129,16 +3065,6 @@ SSU_SeqR_total_phylum_avg <- SSU_rare %>%
   filter(Mean > 0.00) %>%                             #Filter 
   arrange(Phylum)
 
-F230_SeqR_total_phylum_avg <- F230_rare %>%
-  tax_glom(taxrank = "Phylum") %>%                    #Agglomerate at phylum level
-  transform_sample_counts(function(x) {x/sum(x)}) %>% #Transform to rel. abundance
-  psmelt() %>%                                        #Melt to long format
-  group_by(Phylum) %>%
-  dplyr::summarize(Mean = 
-                     mean(Abundance, na.rm=TRUE)) %>% #Calculate average
-  filter(Mean > 0.00) %>%                             #Filter 
-  arrange(Phylum)
-
 Leray_SeqR_total_phylum_avg <- Leray_rare %>%
   tax_glom(taxrank = "Phylum") %>%                    #Agglomerate at phylum level
   transform_sample_counts(function(x) {x/sum(x)}) %>% #Transform to rel. abundance
@@ -3151,7 +3077,7 @@ Leray_SeqR_total_phylum_avg <- Leray_rare %>%
 
 ```
 
-#### Plot as a boxplot (number of species)
+#### Plot as a boxplot (number of reads)
 
 ##### Create and combine dataframes
 
@@ -3176,15 +3102,6 @@ SSU_SeqR_sample_phylum_num <- SSU_rare %>%
   filter(Mean > 0.00) %>%                             #Filter 
   arrange(Phylum)
 
-F230_SeqR_sample_phylum_num <- F230_rare %>%
-  tax_glom(taxrank = "Phylum") %>%                    #Agglomerate at phylum level
-  psmelt() %>%                                        #Melt to long format
-  group_by(Tank, Sample_number, Phylum) %>%
-  dplyr::summarize(Mean = 
-                     mean(Abundance, na.rm=TRUE)) %>% #Calculate average
-  filter(Mean > 0.00) %>%                             #Filter 
-  arrange(Phylum)
-
 Leray_SeqR_sample_phylum_num <- Leray_rare %>%
   tax_glom(taxrank = "Phylum") %>%                    #Agglomerate at phylum level
   psmelt() %>%                                        #Melt to long format
@@ -3197,7 +3114,6 @@ Leray_SeqR_sample_phylum_num <- Leray_rare %>%
 #Add a column identifiying the marker type to each dataframe
 all18S_SeqR_sample_phylum_num$marker <- "all18S"
 SSU_SeqR_sample_phylum_num$marker <- "SSU"
-F230_SeqR_sample_phylum_num$marker <- "F230"
 Leray_SeqR_sample_phylum_num$marker <- "Leray"
 
 #Combine dataframes
@@ -3206,13 +3122,8 @@ marker_18S_combined_num <- merge(all18S_SeqR_sample_phylum_num,
                                   by = c("Tank", "Sample_number",
                                          "Phylum", "Mean", "marker"), all=TRUE)
 
-marker_COI_combined_num <- merge(F230_SeqR_sample_phylum_num,
-                                    Leray_SeqR_sample_phylum_num,   
-                                  by = c("Tank", "Sample_number", 
-                                         "Phylum", "Mean", "marker"), all=TRUE)
-
 marker_all_combined_num <- merge(marker_18S_combined_num, 
-                             marker_COI_combined_num,   
+                             Leray_SeqR_sample_phylum_num,   
                                   by = c("Tank", "Sample_number",
                                          "Phylum", "Mean", "marker"), all=TRUE)
 ```
@@ -3226,7 +3137,6 @@ combined_boxplot_num <- ggplot(data=marker_all_combined_num, aes(x=marker, y=Mea
   geom_boxplot(aes(fill=marker)) +
   scale_fill_manual(values = c("all18S" = "#E69F00", 
                                  "SSU" = "#009E73", 
-                                 "F230" = "#CC79A7", 
                                  "Leray" = "#56B4E9"), "Marker") +
   geom_point(position=position_dodge(width=0.75),aes(group=Phylum)) +
   facet_wrap(~Phylum, scale="free") +
@@ -3239,224 +3149,6 @@ print(combined_boxplot_num)
 
 ggsave(filename="R output/all_marker_phylum_avg_boxplot_num.svg", 
        plot=combined_boxplot_num, width=16, height=12, device=svg)
-```
-
-## Class level plots
-
-### Plot as a boxplot (rel. abund.)
-
-#### Filter at phylum level, create and combine dataframes - Arthropoda
-
-This is so that the relative abundance of each class isn't calculated based on class relative abundances in other phyla
-
-```{r class filt arthropoda}
-
-#Filter
-all18S_arthropoda = subset_taxa(all18S_rare, Phylum=="Arthropoda")
-SSU_arthropoda = subset_taxa(SSU_rare, Phylum=="Arthropoda")
-F230_arthropoda = subset_taxa(F230_rare, Phylum=="Arthropoda")
-Leray_arthropoda = subset_taxa(Leray_rare, Phylum=="Arthropoda")
-
-#Calculate average community composition for each marker
-all18S_SeqR_sample_class_arthropoda <- all18S_arthropoda %>%
-  tax_glom(taxrank = "Class") %>%                     #Agglomerate at phylum level
-  transform_sample_counts(function(x) {x/sum(x)}) %>% #Transform to rel. abundance
-  psmelt() %>%                                        #Melt to long format
-  group_by(Tank, Sample_number, Phylum, Class) %>%
-  dplyr::summarize(Mean = 
-                     mean(Abundance, na.rm=TRUE)) %>% #Calculate average
-  filter(Mean > 0.00) %>%                             #Filter 
-  arrange(Phylum)
-
-SSU_SeqR_sample_class_arthropoda <- SSU_arthropoda %>%
-  tax_glom(taxrank = "Class") %>%                     #Agglomerate at phylum level
-  transform_sample_counts(function(x) {x/sum(x)}) %>% #Transform to rel. abundance
-  psmelt() %>%                                        #Melt to long format
-  group_by(Tank, Sample_number, Phylum, Class) %>%
-  dplyr::summarize(Mean = 
-                     mean(Abundance, na.rm=TRUE)) %>% #Calculate average
-  filter(Mean > 0.00) %>%                             #Filter 
-  arrange(Phylum)
-
-F230_SeqR_sample_class_arthropoda <- F230_arthropoda %>%
-  tax_glom(taxrank = "Class") %>%                     #Agglomerate at phylum level
-  transform_sample_counts(function(x) {x/sum(x)}) %>% #Transform to rel. abundance
-  psmelt() %>%                                        #Melt to long format
-  group_by(Tank, Sample_number, Phylum, Class) %>%
-  dplyr::summarize(Mean = 
-                     mean(Abundance, na.rm=TRUE)) %>% #Calculate average
-  filter(Mean > 0.00) %>%                             #Filter 
-  arrange(Phylum)
-
-Leray_SeqR_sample_class_arthropoda <- Leray_arthropoda %>%
-  tax_glom(taxrank = "Class") %>%                     #Agglomerate at phylum level
-  transform_sample_counts(function(x) {x/sum(x)}) %>% #Transform to rel. abundance
-  psmelt() %>%                                        #Melt to long format
-  group_by(Tank, Sample_number, Phylum, Class) %>%
-  dplyr::summarize(Mean = 
-                     mean(Abundance, na.rm=TRUE)) %>% #Calculate average
-  filter(Mean > 0.00) %>%                             #Filter 
-  arrange(Phylum)
-
-#Add a column identifiying the marker type to each dataframe
-all18S_SeqR_sample_class_arthropoda$marker <- "all18S"
-SSU_SeqR_sample_class_arthropoda$marker <- "SSU"
-F230_SeqR_sample_class_arthropoda$marker <- "F230"
-Leray_SeqR_sample_class_arthropoda$marker <- "Leray"
-
-#Combine dataframes
-marker_18S_combined_arthropoda <- merge(all18S_SeqR_sample_class_arthropoda,
-                                    SSU_SeqR_sample_class_arthropoda,   
-                                  by = c("Tank", "Sample_number",
-                                         "Phylum", "Class", "Mean", "marker"), all=TRUE)
-
-marker_COI_combined_arthropoda <- merge(F230_SeqR_sample_class_arthropoda,
-                                    Leray_SeqR_sample_class_arthropoda,   
-                                  by = c("Tank", "Sample_number", 
-                                         "Phylum", "Class", "Mean", "marker"), all=TRUE)
-
-marker_all_combined_arthropoda <- merge(marker_18S_combined_arthropoda, 
-                             marker_COI_combined_arthropoda,   
-                                  by = c("Tank", "Sample_number",
-                                         "Phylum", "Class", "Mean", "marker"), all=TRUE)
-```
-
-#### Plot arthropoda classes
-
-```{r class plot arthropoda}
-
-#Order markers
-marker_all_combined_arthropoda$marker <- 
-  factor(marker_all_combined_arthropoda$marker, 
-               levels = c("all18S", "SSU", "F230", "Leray"),
-               labels = c("all18S", "SSU", "F230", "Leray"))
-
-#Plot
-combined_boxplot_arthropoda_classes <- ggplot(data=marker_all_combined_arthropoda, 
-                           aes(x=marker, y=Mean), alpha=0.1) + 
-  geom_boxplot(aes(fill=marker)) +
-  scale_fill_manual(values = c("all18S" = "#E69F00", 
-                                 "SSU" = "#009E73", 
-                                 "F230" = "#CC79A7", 
-                                 "Leray" = "#56B4E9"), "Marker") +
-  geom_point(position=position_dodge(width=0.75),aes(group=Class)) +
-  facet_wrap(~Class, scale="free", nrow = 2) +
-  theme(legend.position="right",
-        panel.border = element_rect(colour = "black", fill = NA, size = 0.5), 
-        panel.background = element_blank(),
-        axis.title.x = element_blank())
-
-print(combined_boxplot_arthropoda_classes)
-
-ggsave(filename="R output/all_marker_arthropoda_classes_boxplot.svg", 
-       plot=combined_boxplot_arthropoda_classes, width=12, height=8, device=svg)
-```
-
-#### Filter at phylum level, create and combine dataframes - Chaetognatha
-
-This is so that the relative abundance of each class isn't calculated based on class relative abundances in other phyla
-
-```{r class filt chaetognatha}
-
-#Filter
-all18S_chaetognatha = subset_taxa(all18S_rare, Phylum=="Chaetognatha")
-SSU_chaetognatha = subset_taxa(SSU_rare, Phylum=="Chaetognatha")
-F230_chaetognatha = subset_taxa(F230_rare, Phylum=="Chaetognatha")
-Leray_chaetognatha = subset_taxa(Leray_rare, Phylum=="Chaetognatha")
-
-#Calculate average community composition for each marker
-all18S_SeqR_sample_class_chaetognatha <- all18S_chaetognatha %>%
-  tax_glom(taxrank = "Class") %>%                     #Agglomerate at phylum level
-  transform_sample_counts(function(x) {x/sum(x)}) %>% #Transform to rel. abundance
-  psmelt() %>%                                        #Melt to long format
-  group_by(Tank, Sample_number, Phylum, Class) %>%
-  dplyr::summarize(Mean = 
-                     mean(Abundance, na.rm=TRUE)) %>% #Calculate average
-  filter(Mean > 0.00) %>%                             #Filter 
-  arrange(Phylum)
-
-SSU_SeqR_sample_class_chaetognatha <- SSU_chaetognatha %>%
-  tax_glom(taxrank = "Class") %>%                     #Agglomerate at phylum level
-  transform_sample_counts(function(x) {x/sum(x)}) %>% #Transform to rel. abundance
-  psmelt() %>%                                        #Melt to long format
-  group_by(Tank, Sample_number, Phylum, Class) %>%
-  dplyr::summarize(Mean = 
-                     mean(Abundance, na.rm=TRUE)) %>% #Calculate average
-  filter(Mean > 0.00) %>%                             #Filter 
-  arrange(Phylum)
-
-F230_SeqR_sample_class_chaetognatha <- F230_chaetognatha %>%
-  tax_glom(taxrank = "Class") %>%                     #Agglomerate at phylum level
-  transform_sample_counts(function(x) {x/sum(x)}) %>% #Transform to rel. abundance
-  psmelt() %>%                                        #Melt to long format
-  group_by(Tank, Sample_number, Phylum, Class) %>%
-  dplyr::summarize(Mean = 
-                     mean(Abundance, na.rm=TRUE)) %>% #Calculate average
-  filter(Mean > 0.00) %>%                             #Filter 
-  arrange(Phylum)
-
-Leray_SeqR_sample_class_chaetognatha <- Leray_chaetognatha %>%
-  tax_glom(taxrank = "Class") %>%                     #Agglomerate at phylum level
-  transform_sample_counts(function(x) {x/sum(x)}) %>% #Transform to rel. abundance
-  psmelt() %>%                                        #Melt to long format
-  group_by(Tank, Sample_number, Phylum, Class) %>%
-  dplyr::summarize(Mean = 
-                     mean(Abundance, na.rm=TRUE)) %>% #Calculate average
-  filter(Mean > 0.00) %>%                             #Filter 
-  arrange(Phylum)
-
-#Add a column identifiying the marker type to each dataframe
-all18S_SeqR_sample_class_chaetognatha$marker <- "all18S"
-SSU_SeqR_sample_class_chaetognatha$marker <- "SSU"
-F230_SeqR_sample_class_chaetognatha$marker <- "F230"
-Leray_SeqR_sample_class_chaetognatha$marker <- "Leray"
-
-#Combine dataframes
-marker_18S_combined_chaetognatha <- merge(all18S_SeqR_sample_class_chaetognatha,
-                                    SSU_SeqR_sample_class_chaetognatha,   
-                                  by = c("Tank", "Sample_number",
-                                         "Phylum", "Class", "Mean", "marker"), all=TRUE)
-
-marker_COI_combined_chaetognatha <- merge(F230_SeqR_sample_class_chaetognatha,
-                                    Leray_SeqR_sample_class_chaetognatha,   
-                                  by = c("Tank", "Sample_number", 
-                                         "Phylum", "Class", "Mean", "marker"), all=TRUE)
-
-marker_all_combined_chaetognatha <- merge(marker_18S_combined_chaetognatha, 
-                             marker_COI_combined_chaetognatha,   
-                                  by = c("Tank", "Sample_number",
-                                         "Phylum", "Class", "Mean", "marker"), all=TRUE)
-```
-
-#### Plot chaetognatha classes
-
-```{r class plot chaetognatha}
-
-#Order markers
-marker_all_combined_chaetognatha$marker <- 
-  factor(marker_all_combined_chaetognatha$marker, 
-               levels = c("all18S", "SSU", "F230", "Leray"),
-               labels = c("all18S", "SSU", "F230", "Leray"))
-
-#Plot
-combined_boxplot_chaetognatha_classes <- ggplot(data=marker_all_combined_chaetognatha, 
-                           aes(x=marker, y=Mean), alpha=0.1) + 
-  geom_boxplot(aes(fill=marker)) +
-  scale_fill_manual(values = c("all18S" = "#E69F00", 
-                                 "SSU" = "#009E73", 
-                                 "F230" = "#CC79A7", 
-                                 "Leray" = "#56B4E9"), "Marker") +
-  geom_point(position=position_dodge(width=0.75),aes(group=Class)) +
-  facet_wrap(~Class, scale="free", nrow = 2) +
-  theme(legend.position="right",
-        panel.border = element_rect(colour = "black", fill = NA, size = 0.5), 
-        panel.background = element_blank(),
-        axis.title.x = element_blank())
-
-print(combined_boxplot_chaetognatha_classes)
-
-ggsave(filename="R output/all_marker_chaetognatha_classes_boxplot.svg", 
-       plot=combined_boxplot_chaetognatha_classes, width=12, height=8, device=svg)
 ```
 
 # Multi-set Intersection Analysis
@@ -3476,16 +3168,12 @@ tax_table(all18S_rare) <- tax_table(all18S_rare) %>%
 tax_table(SSU_rare) <- tax_table(SSU_rare) %>%
   tax_mutate(Species=gsub("_", " ", Species))
 
-tax_table(F230_rare) <- tax_table(F230_rare) %>%
-  tax_mutate(Species=gsub("_", " ", Species))
-
 tax_table(Leray_rare) <- tax_table(Leray_rare) %>%
   tax_mutate(Species=gsub("_", " ", Species))
 
 #Double check the taxonomy tables
 View(tax_table(all18S_rare))
 View(tax_table(SSU_rare))
-View(tax_table(F230_rare))
 View(tax_table(Leray_rare))
 ```
 
@@ -3506,18 +3194,7 @@ all18S_species <- all18S_rare %>%
   filter(Mean > 0.00) %>%                             #Filter 
   arrange(Species)
 
-
 SSU_species <- SSU_rare %>%
-  transform_sample_counts(function(x) {x/sum(x)}) %>% #Transform to rel. abundance
-  psmelt() %>%                                        #Melt to long format
-  group_by(Kingdom, Phylum, Class, Order, Family, Genus, 
-           Species) %>%
-  dplyr::summarize(Mean = 
-                     mean(Abundance, na.rm=TRUE)) %>% #Calculate average
-  filter(Mean > 0.00) %>%                             #Filter 
-  arrange(Species)
-
-F230_species <- F230_rare %>%
   transform_sample_counts(function(x) {x/sum(x)}) %>% #Transform to rel. abundance
   psmelt() %>%                                        #Melt to long format
   group_by(Kingdom, Phylum, Class, Order, Family, Genus, 
@@ -3544,9 +3221,6 @@ taxa_all18S <- data.frame(all18S_species) %>%
 taxa_SSU <- data.frame(SSU_species) %>%
   select(Species)
 
-taxa_F230 <- data.frame(F230_species) %>%
-  select(Species)
-
 taxa_Leray <- data.frame(Leray_species) %>%
   select(Species)
 
@@ -3561,11 +3235,6 @@ taxa_SSU <- taxa_SSU %>%
   filter(!Species %in% 
            c("d  Eukaryota Kingdom", "uncultured eukaryote", "uncultured marine",
              "uncultured metazoan"))
-
-taxa_F230 <- taxa_F230 %>%
-  filter(!Species %in% 
-           c("Unassigned Kingdom", "Eukaryota kingdom Kingdom", 
-           "Viridiplantae Kingdom"))
 
 taxa_Leray <- taxa_Leray %>%
   filter(!Species %in% 
@@ -3615,46 +3284,8 @@ taxa_SSU_sp_only <- taxa_SSU %>%
              "Poecilostomatoida Genus", "Ptychoderidae Genus", 
              "Sabellida Genus", "Sagitta sp.", "Siphonophorae Genus", 
              "Spionida Genus", "Syndiniales Family", "Syndinium Genus", 
-             "Teleostei Genus", "Thalassionema sp.", "Veneroida Genus"))
-
-#Remove non-species from F230
-taxa_F230_sp_only <- taxa_F230 %>%
-  filter(!Species %in% 
-           c("Acartia Genus", "Alcyonidium Genus", "Alderia Genus", 
-             "Amphipoda Order", "Annelida Phylum", "Anthoathecata Order", 
-             "Aphragmophora Order", "Arachnida Class", "Argeia Genus", 
-             "Arthropoda Phylum", "Bacillariophyta Phylum", 
-             "Bangiophyceae Class", "Bovidae Family", "Brevoortia Genus", 
-             "Bryozoa Phylum", "Calanoida Order", "Capitella Genus", 
-             "Capitellidae Family", "Carcinonemertes Genus", "Carinaria Genus",
-             "Carinoma Genus", "Chaetoceros Genus", "Chaetocerotaceae Family",
-             "Chaetognatha Phylum", "Chaetonotidae Family", "Chordata Phylum",
-             "Chrysophyceae Class", "Clausocalanidae Family", "Collembola Class",
-             "Coscinodiscophyceae Class", "Cottus Genus", "Decapoda Order",
-             "Dodecaceria Genus", "Edwardsiidae Family", "Eumida Genus", 
-             "Fritillaria Genus", "Gastropoda Class", "Harmothoe Genus", 
-             "Harpacticoida Order", "Harpacticus Genus", "Hexanauplia Class",
-             "Hyalocylis Genus", "Lacuna Genus", "Lepomis Genus", 
-             "Limnodrilus Genus", "Loxosomella Genus", "Malacostraca Class",
-             "Membranipora Genus", "Metazoa Kingdom", "Microsetella Genus",
-             "Mollusca Phylum", "Molva Genus", "Monostilifera Order", 
-             "Mysis Genus", "Nematomorpha Phylum", "Nemertea Phylum", 
-             "Nitzschia Genus", "Oithona Genus", "Oithonidae Family", 
-             "Oomycota class Class", "Osmerus Genus", "Ostracoda Class",
-             "Ototyphlonemertes Genus", "Paracalanus Genus", 
-             "Paraphysomonas Genus", "Pherusa Genus", "Phoronopsis Genus",
-             "Phyllodocidae Family", "Pinnixa Genus", "Pinnotheridae Family",
-             "Pneumodermatidae Family", "Polychaeta Class", "Pontellidae Family",
-             "Protodrilus Genus", "Sabellariidae Family", "Sagittidae Family",
-             "Sigambra Genus", "Solidobalanus Genus", "Spionidae Family", 
-             "Synchaetidae Family", "Tarsonemidae Family", "Tortanus Genus",
-             "Tydeidae Family", "Zygonemertes Genus"))
-
-#Remove Alita succinea as Alitta succinea already exists
-taxa_F230_sp_only <- taxa_F230_sp_only %>%
-  filter(!Species %in% 
-           c("Alita succinea"))
-
+             "Teleostei Genus", "Thalassionema sp.", "Veneroida Genus", 
+             "uncultured Skeletonema", "Haplosporidian parasite"))
 
 #Remove non-species from Leray
 taxa_Leray_sp_only <- taxa_Leray %>%
@@ -3681,7 +3312,7 @@ taxa_Leray_sp_only <- taxa_Leray %>%
              "Polychaeta Class", "Polycladida Order", "Polynoidae Family",
              "Pontellidae Family", "Pseudoceros Genus", "Pseudocerotidae Family",
              "Rhabditida Order", "Sabellariidae Family", "Solidobalanus Genus", 
-             "Spiochaetopterus Genus", "Tubulanus Genus"))
+             "Spiochaetopterus Genus", "Tubulanus Genus", "Carcinonemertes Genus"))
 
 
 ```
@@ -3693,198 +3324,22 @@ taxa_Leray_sp_only <- taxa_Leray %>%
 #Make each dataframe into a list
 list_taxa_sp_all18S <- list(taxa_all18S_sp_only$Species)
 list_taxa_sp_SSU <- list(taxa_SSU_sp_only$Species)
-list_taxa_sp_F230 <- list(taxa_F230_sp_only$Species)
 list_taxa_sp_Leray <- list(taxa_Leray_sp_only$Species)
 
 #Change to characters
 taxa_sp_all18S_chr <- as.character(list_taxa_sp_all18S[[1]])
 taxa_sp_SSU_chr <- as.character(list_taxa_sp_SSU[[1]])
-taxa_sp_F230_chr <- as.character(list_taxa_sp_F230[[1]])
 taxa_sp_Leray_chr <- as.character(list_taxa_sp_Leray[[1]])
 
 #Create list
-all_loci_species <- list(taxa_sp_all18S_chr, taxa_sp_SSU_chr, taxa_sp_F230_chr, taxa_sp_Leray_chr) %>%
-  setNames(c("all18S", "SSU", "F230", "Leray"))
+all_loci_species <- list(taxa_sp_all18S_chr, taxa_sp_SSU_chr, taxa_sp_Leray_chr) %>%
+  setNames(c("all18S", "SSU", "Leray"))
 
 #Run SuperExactTest
 res=supertest(all_loci_species)
 
 #Plot all interactions as a bar chart
 plot(res, Layout="landscape", sort.by="size", color.on='black', color.off='white', margin=c(0.5,5,1,2))
-```
-
-## Class level
-
-### Edit class-level names
-
-```{r class name edit intersection plot}
-
-#SSU replacements
-#Replace d__Eukaryota Kingdom with Un. Eukaryota Phylum when Phylum = Un. Eukaryota Phylum
-tax_table(SSU_rare) <- tax_table(SSU_rare) %>%
-  tax_mutate(Class = ifelse(
-                Phylum == 'Un. Eukaryota Phylum' &
-                Class == 'd__Eukaryota Kingdom', 
-                          "Un. Eukaryota Phylum", as.character(Class)))
-
-#F230 replacements
-tax_table(F230_rare) <- tax_table(F230_rare) %>%
-  tax_mutate(Class = ifelse(
-                Phylum == 'Entoprocta' &
-                Class == 'Entoprocta_class', 
-                          "Entoprocta Phylum", as.character(Class)))
-
-tax_table(F230_rare) <- tax_table(F230_rare) %>%
-  tax_mutate(Class = ifelse(
-                Phylum == 'Un. Eukaryota Phylum' &
-                Class == 'Eukaryota_kingdom Kingdom', 
-                          "Un. Eukaryota Phylum", as.character(Class)))
-
-tax_table(F230_rare) <- tax_table(F230_rare) %>%
-  tax_mutate(Class = ifelse(
-                Phylum == 'Gastrotricha' &
-                Class == 'Gastrotricha_class', 
-                          "Gastrotricha Phylum", as.character(Class)))
-
-tax_table(F230_rare) <- tax_table(F230_rare) %>%
-  tax_mutate(Class = ifelse(
-                Phylum == 'Oomycota' &
-                Class == 'Oomycota_class', 
-                          "Oomycota Class", as.character(Class)))
-
-tax_table(F230_rare) <- tax_table(F230_rare) %>%
-  tax_mutate(Class = ifelse(
-                Phylum == 'Phoronida' &
-                Class == 'Phoronida_class', 
-                          "Phoronida Phylum", as.character(Class)))
-
-#Leray replacements
-tax_table(Leray_rare) <- tax_table(Leray_rare) %>%
-  tax_mutate(Class = ifelse(
-                Phylum == 'Entoprocta' &
-                Class == 'Entoprocta_class', 
-                          "Entoprocta Phylum", as.character(Class)))
-
-tax_table(Leray_rare) <- tax_table(Leray_rare) %>%
-  tax_mutate(Class = ifelse(
-                Phylum == 'Haptophyta' &
-                Class == 'Haptophyta_class', 
-                          "Haptophyta Phylum", as.character(Class)))
-
-tax_table(Leray_rare) <- tax_table(Leray_rare) %>%
-  tax_mutate(Class = ifelse(
-                Phylum == 'Phoronida' &
-                Class == 'Phoronida_class', 
-                          "Phoronida Phylum", as.character(Class)))
-
-#View fixed tax_tables
-View(tax_table(SSU_rare))
-View(tax_table(F230_rare))
-View(tax_table(Leray_rare))
-```
-
-### Using SuperExactTest
-
-```{r intersection analysis class, warning = FALSE, messages = FALSE, error = FALSE}
-
-#Need a list of all species in each primer set
-
-#Calculate average community composition for each marker
-all18S_class_super <- all18S_rare %>%
-  transform_sample_counts(function(x) {x/sum(x)}) %>% #Transform to rel. abundance
-  psmelt() %>%                                        #Melt to long format
-  group_by(Kingdom, Phylum, Class) %>%
-  dplyr::summarize(Mean = 
-                     mean(Abundance, na.rm=TRUE)) %>% #Calculate average
-  filter(Mean > 0.00) %>%                             #Filter 
-  arrange(Class)
-
-
-SSU_class_super <- SSU_rare %>%
-  transform_sample_counts(function(x) {x/sum(x)}) %>% #Transform to rel. abundance
-  psmelt() %>%                                        #Melt to long format
-  group_by(Kingdom, Phylum, Class) %>%
-  dplyr::summarize(Mean = 
-                     mean(Abundance, na.rm=TRUE)) %>% #Calculate average
-  filter(Mean > 0.00) %>%                             #Filter 
-  arrange(Class)
-
-
-F230_class_super <- F230_rare %>%
-  transform_sample_counts(function(x) {x/sum(x)}) %>% #Transform to rel. abundance
-  psmelt() %>%                                        #Melt to long format
-  group_by(Kingdom, Phylum, Class) %>%
-  dplyr::summarize(Mean = 
-                     mean(Abundance, na.rm=TRUE)) %>% #Calculate average
-  filter(Mean > 0.00) %>%                             #Filter 
-  arrange(Class)
-
-
-Leray_class_super <- Leray_rare %>%
-  transform_sample_counts(function(x) {x/sum(x)}) %>% #Transform to rel. abundance
-  psmelt() %>%                                        #Melt to long format
-  group_by(Kingdom, Phylum, Class) %>%
-  dplyr::summarize(Mean = 
-                     mean(Abundance, na.rm=TRUE)) %>% #Calculate average
-  filter(Mean > 0.00) %>%                             #Filter 
-  arrange(Class)
-
-
-#Filter to contain only class-level names
-taxa_all18S_class <- data.frame(all18S_class_super) %>%
-  select(Class)
-
-taxa_SSU_class <- data.frame(SSU_class_super) %>%
-  select(Class)
-
-taxa_F230_class <- data.frame(F230_class_super) %>%
-  select(Class)
-
-taxa_Leray_class <- data.frame(Leray_class_super) %>%
-  select(Class)
-
-
-#Remove 'Unassigned Kingdom' and similar, since these can't be accurately compared across datasets
-taxa_F230_class <- taxa_F230_class %>%
-  filter(!Class %in% 
-           c("Un. Eukaryota Phylum"))
-
-taxa_F230_class <- taxa_F230_class %>%
-  filter(!Class %in% 
-           c("Unassigned Kingdom"))
-
-taxa_SSU_class <- taxa_SSU_class %>%
-  filter(!Class %in% 
-           c("Un. Eukaryota Phylum"))
-
-taxa_Leray_class <- taxa_Leray_class %>%
-  filter(!Class %in% 
-           c("Unassigned Kingdom"))
-
-
-#Make each dataframe into a list
-list_class_all18S <- list(taxa_all18S_class$Class)
-list_class_SSU <- list(taxa_SSU_class$Class)
-list_class_F230 <- list(taxa_F230_class$Class)
-list_class_Leray <- list(taxa_Leray_class$Class)
-
-#Change to characters
-class_all18S_chr <- as.character(list_class_all18S[[1]])
-class_SSU_chr <- as.character(list_class_SSU[[1]])
-class_F230_chr <- as.character(list_class_F230[[1]])
-class_Leray_chr <- as.character(list_class_Leray[[1]])
-
-#Create list
-all_loci_class <- list(class_all18S_chr, class_SSU_chr, class_F230_chr, class_Leray_chr) %>%
-  setNames(c("all18S", "SSU", "F230", "Leray"))
-
-#Run SuperExactTest
-res=supertest(all_loci_class)
-
-#Plot all interactions as a bar chart
-plot(res, Layout="landscape", sort.by="size", color.on='black', color.off='white', margin=c(0.5,5,1,2))
-
-
 ```
 
 ## Phylum level
@@ -3916,16 +3371,6 @@ SSU_phylum_super <- SSU_rare %>%
   arrange(Phylum)
 
 
-F230_phylum_super <- F230_rare %>%
-  transform_sample_counts(function(x) {x/sum(x)}) %>% #Transform to rel. abundance
-  psmelt() %>%                                        #Melt to long format
-  group_by(Kingdom, Phylum) %>%
-  dplyr::summarize(Mean = 
-                     mean(Abundance, na.rm=TRUE)) %>% #Calculate average
-  filter(Mean > 0.00) %>%                             #Filter 
-  arrange(Phylum)
-
-
 Leray_phylum_super <- Leray_rare %>%
   transform_sample_counts(function(x) {x/sum(x)}) %>% #Transform to rel. abundance
   psmelt() %>%                                        #Melt to long format
@@ -3943,30 +3388,11 @@ taxa_all18S_phylum <- data.frame(all18S_phylum_super) %>%
 taxa_SSU_phylum <- data.frame(SSU_phylum_super) %>%
   select(Phylum)
 
-taxa_F230_phylum <- data.frame(F230_phylum_super) %>%
-  select(Phylum)
-
 taxa_Leray_phylum <- data.frame(Leray_phylum_super) %>%
   select(Phylum)
 
 
 #Remove 'Unassigned Kingdom' and similar, since these can't be accurately compared across datasets
-taxa_F230_phylum <- taxa_F230_phylum %>%
-  filter(!Phylum %in% 
-           c("Un. Animalia Phylum"))
-
-taxa_F230_phylum <- taxa_F230_phylum %>%
-  filter(!Phylum %in% 
-           c("Un. Eukaryota Phylum"))
-
-taxa_F230_phylum <- taxa_F230_phylum %>%
-  filter(!Phylum %in% 
-           c("Un. Viridiplantae Phylum"))
-
-taxa_F230_phylum <- taxa_F230_phylum %>%
-  filter(!Phylum %in% 
-           c("Unassigned Kingdom"))
-
 taxa_Leray_phylum <- taxa_Leray_phylum %>%
   filter(!Phylum %in% 
            c("Un. Animalia Phylum"))
@@ -3983,18 +3409,16 @@ taxa_SSU_phylum <- taxa_SSU_phylum %>%
 #Make each dataframe into a list
 list_phylum_all18S <- list(taxa_all18S_phylum$Phylum)
 list_phylum_SSU <- list(taxa_SSU_phylum$Phylum)
-list_phylum_F230 <- list(taxa_F230_phylum$Phylum)
 list_phylum_Leray <- list(taxa_Leray_phylum$Phylum)
 
 #Change to characters
 phylum_all18S_chr <- as.character(list_phylum_all18S[[1]])
 phylum_SSU_chr <- as.character(list_phylum_SSU[[1]])
-phylum_F230_chr <- as.character(list_phylum_F230[[1]])
 phylum_Leray_chr <- as.character(list_phylum_Leray[[1]])
 
 #Create list
-all_loci_phylum <- list(phylum_all18S_chr, phylum_SSU_chr, phylum_F230_chr, phylum_Leray_chr) %>%
-  setNames(c("all18S", "SSU", "F230", "Leray"))
+all_loci_phylum <- list(phylum_all18S_chr, phylum_SSU_chr, phylum_Leray_chr) %>%
+  setNames(c("all18S", "SSU", "Leray"))
 
 
 #Run SuperExactTest
@@ -4004,156 +3428,610 @@ res=supertest(all_loci_phylum)
 plot(res, Layout="landscape", sort.by="size", color.on='black', color.off='white', margin=c(0.5,5,1,2))
 ```
 
-# NMDS plots
+# Rarefaction curves - species level
 
-Here, we use the relative abundance transformed data to create an NMDS plot.
+## Grouped markers
 
-Also, pay attention to the printout of the stress here - less than 0.05 means that the two dimensional plot is an excellent representation of the data (i.e., the NMDS ordination is a 'good fit' for the data), \<0.1 and 0.2 are also okay, but \> or = to 0.3 means that the NMDS ordination does not fit the data well.
+```{r marker combined curve, warning = FALSE, messages = FALSE, error = FALSE}
+
+library(iNEXT)
+
+#Make new phyloseq so that changing the ID names in the Leray dataset doesn't mess everything up
+Leray_rare2<- Leray_rare
+
+#Need to use the IDs, so they need to be the same for all marker sets; update the Leray dataset ID names to match the all18S and SSU dataset ID names
+#Order factors
+sample_data(Leray_rare2)$ID <- factor(sample_data(Leray_rare2)$ID, 
+               levels = c("VMT57-02-80", "VMT57-03-80", "VMT57-04-80", 
+                          "VMT57-05-80", "VMT57-06-80", "VMT57-08-80", 
+                          "VMT57-09-80", "VMT57-10-80", "VMT58-03-80", 
+                          "VMT58-04-80", "VMT58-05-80", "VMT58-06-80", 
+                          "VMT58-07-80", "VMT58-09-80", "VMT58-10-80"),
+               labels = c("VMT-57-02", "VMT-57-03", "VMT-57-04", 
+                          "VMT-57-05", "VMT-57-06", "VMT-57-08", 
+                          "VMT-57-09", "VMT-57-10", "VMT-58-03", 
+                          "VMT-58-04", "VMT-58-05", "VMT-58-06", 
+                          "VMT-58-07", "VMT-58-09", "VMT-58-10"))
+
+
+#Need species as row, number of samples each species occurs in as data
+
+#calculate average abundance of each species in each sample and remove unessessary columns
+all18S_rare_occurrance <- all18S_rare %>%
+  psmelt() %>% #Melt to long format
+  select(!c(Kingdom, Phylum, Class, Order, Family, Genus)) %>%
+  group_by(ID, Species) %>%
+  dplyr::summarize(Mean = mean(Abundance, na.rm=TRUE), 
+                   .groups = "keep") #Calculate average
+
+SSU_rare_occurrance <- SSU_rare %>%
+  psmelt() %>% #Melt to long format
+  select(!c(Kingdom, Phylum, Class, Order, Family, Genus)) %>%
+  group_by(ID, Species) %>%
+  dplyr::summarize(Mean = mean(Abundance, na.rm=TRUE), 
+                   .groups = "keep") #Calculate average
+
+Leray_rare_occurrance <- Leray_rare2 %>%
+  psmelt() %>% #Melt to long format
+  select(!c(Kingdom, Phylum, Class, Order, Family, Genus)) %>%
+  group_by(ID, Species) %>%
+  dplyr::summarize(Mean = mean(Abundance, na.rm=TRUE), 
+                   .groups = "keep") #Calculate average
+
+
+#Remove samples not included in all marker datasets 
+all18S_rare_occurrance <- all18S_rare_occurrance %>%
+  filter(!ID %in% 
+           c("VMT-57-01", "VNT-57-07", "VMT-58-01", "VMT-58-02", "VMT-58-08"))
+
+SSU_rare_occurrance <- SSU_rare_occurrance %>%
+  filter(!ID %in% 
+           c("VMT-57-01", "VNT-57-07", "VMT-58-01", "VMT-58-02", "VMT-58-08", 
+             "VMT-58-09"))
+
+Leray_rare_occurrance <- Leray_rare_occurrance %>%
+  filter(!ID %in% 
+           c("VMT-58-09"))
+
+
+#Remove any species with a Mean value of 0 
+all18S_rare_occurrance_clean <- filter(all18S_rare_occurrance, 
+                                              Mean > 0)
+
+SSU_rare_occurrance_clean <- filter(SSU_rare_occurrance, 
+                                              Mean > 0)
+
+Leray_rare_occurrance_clean <- filter(Leray_rare_occurrance, 
+                                              Mean > 0)
+
+#Combine dataframes 
+marker_combined_rare <- merge(all18S_rare_occurrance_clean, 
+                              SSU_rare_occurrance_clean,
+                                  by = c("ID", "Species", "Mean"), all=TRUE)
+
+marker_combined_rare_final <- merge(marker_combined_rare, 
+                              Leray_rare_occurrance_clean,
+                                  by = c("ID", "Species", "Mean"), all=TRUE)
+
+#Remove non-species level taxonomic assignments
+marker_combined_rare_final_clean <- marker_combined_rare_final %>%
+  filter(!Species %in% 
+           c("Acanthometra sp.", "Acartia Genus", "Actiniaria Genus", 
+             "Alcyonacea Genus", "Annelida Phylum", "Anthoathecata Genus",
+             "Aphragmophora Genus", "Aphragmophora Order", "Arachnida Class",
+             "Arthropoda Phylum", "Aspergillus Genus", "Bacillariophyceae Family",
+             "Bivalvia Class", "Bougainvillia Genus", "Caenogastropoda Genus",
+             "Calanoida Genus", "Calanoida Order", "Capitella Genus", 
+             "Capitella sp.", "Capitellida Genus", "Catiniidae sp.", 
+             "Chaetoceros Genus", "Chaetoceros sp.", "Clausia Genus", 
+             "Clausia sp.", "Corambe Genus", "Corycaeidae Family", 
+             "Coscinodiscus sp.", "Ctenostomatida Order", 
+             "Cyclopoida Genus", "Cyclopoida Order", "Cylindrostoma cf.",
+             "Decapoda Order", "Diatomea Phylum", "Dinophyceae Class",
+             "Doris sp.", "Echinodermata Phylum", "Echinoidea Genus",
+             "Echiuroinea Genus", "Ectinosomatidae Family", 
+             "Edwardsia Genus", "Edwardsiidae Family", 
+             "Enterogona Genus", "Enteropneusta Class", 
+             "Eucarida Genus", "Eumida Genus", "Eunicida Genus", 
+             "Facetotecta sp.", "Gastropoda Class", "Gymnodoris sp.", 
+             "Gymnolaemata Class", "Harpacticoida Genus", "Hematodinium Genus",
+             "Hemioniscus Genus", "Heptacarpus Genus", "Heterobranchia Genus",
+             "Hexanauplia Class", "Holothuroidea Genus", "Hydrozoa Class", 
+             "Isopoda Order", "Labyrinthulomycetes Order", 
+             "Lecanoromycetes Class", "Leotiomycetes Class", "Leptogorgia Genus",
+             "Leptothecata Genus", "Leptothecata Order", "Leuconidae Family",
+             "Lichenoporidae Family", "Lissomyema sp.", 
+             "Loxosomatidae Genus", "Loxosomella Genus", "Macrostomida Genus",
+             "Malacostraca Class", "Maxillopoda Class", 
+             "Mediophyceae Family", "Mediophyceae Genus", "Membranipora Genus",
+             "Metazoa Kingdom", "Microsetella Genus", "Mollusca Phylum",
+             "Monostilifera Genus", "Monostilifera Order", "Nematozoa Phylum",
+             "Nemertea Phylum", "Nemertean sp.", "Neoloricata Genus", 
+             "Nicolea Genus", "Nitzschia Genus", "Ochetostoma sp.", 
+             "Ophiuroidea Class", "Ophiuroidea Genus", "Orbiniidae Genus", 
+             "Ostrea Genus", "Ostreidae Family", "Ostreoida Genus", 
+             "Palaeonemertea Genus", "Paleanotus sp.", "Paracalanus Genus",
+             "Pentamera Genus", "Peracarida Genus", 
+             "Phascolosomatiformes Genus", "Phoronida Phylum", 
+             "Phoroniformea Genus", "Phoronis Genus", "Phoronopsis Genus",
+             "Phyllochaetopterus sp.", "Phyllodocida Genus", 
+             "Phyllodocidae Family", "Pinnotheridae Family", 
+             "Poecilostomatoida Genus", "Poecilostomatoida Order", 
+             "Polychaeta Class", "Polycladida Genus", "Polycladida Order", 
+             "Polynoidae Family", "Pontellidae Family", "Pseudoceros Genus",
+             "Pseudocerotidae Family", "Ptychoderidae Genus", "Rhabditida Order",
+             "Sabellariidae Family", "Sabellida Genus", "Sabelliphilidae sp.",
+             "Sagitta sp.", "Sessilia Genus", "Siphonophorae Genus", 
+             "Siphonostomatoida Genus", "Solidobalanus Genus", 
+             "Spiochaetopterus Genus", "Spionida Genus", "Syndiniales Family",
+             "Syndinium Genus", "Teleostei Genus", "Thalassionema Genus",
+             "Thalassionema sp.", "Tubulanus Genus", "Unassigned Kingdom",
+             "Veneroida Genus", "d  Eukaryota Kingdom", "uncultured eukaryote",
+             "uncultured marine", "uncultured metazoan", "uncultured Skeletonema",
+             "Carcinonemertes Genus", "Haplosporidian parasite"))
+
+
+#Calculate the frequency of species occurance across samples
+marker_combined_rare_final_clean_species <- marker_combined_rare_final_clean %>%
+  group_by(Species) %>%
+  #Count samples by species
+  dplyr::summarize(Samples=n_distinct(ID, na.rm=TRUE), 
+                   .groups = "keep") %>%
+  column_to_rownames("Species")
+
+
+#The first entry of each column should be the total number of sampling units
+Samples <- c(15)
+marker_number <- data.frame(Samples)
+
+#Add to the dataframe; number of amplicons MUST be the first row
+all_markers_rare_species_occ2 <- rbind(marker_number, 
+                                       marker_combined_rare_final_clean_species[])
+
+
+#For use in iNEXT, dataframes must be combined into a list
+#Step 1: Make each dataframe into a list
+list_iNEXT_primers_combined <- list(all_markers_rare_species_occ2$Samples)%>%
+  setNames(c("Combined markers"))
+
+
+#Create iNEXT object
+markers.out.inc <- iNEXT(list_iNEXT_primers_combined, q=0, 
+                         datatype="incidence_freq", endpoint = 50)
+
+#Choose color palette (these are colorblind-friendly)
+marker_cols <- c("Combined markers" = "#999999")
+
+#Sample‐size‐based R/E curves
+marker_rarecurve <- ggiNEXT(markers.out.inc, type=1, color.var="Assemblage") + 
+  scale_colour_manual(values = marker_cols) +
+  scale_fill_manual(values = marker_cols) +
+  theme_minimal()+
+  theme(panel.border = element_rect(fill=NA, colour = "black"), 
+        panel.grid.minor = element_blank(), 
+        panel.grid.major = element_blank(), 
+        axis.text.x  = element_text(vjust = 0.5, hjust=1, 
+                                    size=8, colour="black"), 
+        axis.text.y = element_text(size=8, colour="black"), 
+        plot.title = element_text(hjust = 0.5), 
+        axis.ticks.x = element_line(colour="#000000", linewidth = 0.1), 
+        axis.ticks.y = element_line(colour="#000000", linewidth = 0.1),
+        legend.text = element_text(size = 7))
+
+print(marker_rarecurve)
+
+```
+
+Now create a second plot showing the sample coverage (type=2):
+
+```{r marker combined sample cov species, warning = FALSE, messages = FALSE, error = FALSE}
+
+#Sample‐size‐based R/E curves
+marker_cov_rarecurve <- ggiNEXT(markers.out.inc, type=2, color.var="Assemblage") + 
+  scale_colour_manual(values = marker_cols) +
+  scale_fill_manual(values = marker_cols) +
+  theme_minimal()+
+  theme(panel.border = element_rect(fill=NA, colour = "black"), 
+        panel.grid.minor = element_blank(), 
+        panel.grid.major = element_blank(), 
+        axis.text.x  = element_text(vjust = 0.5, hjust=1, 
+                                    size=8, colour="black"), 
+        axis.text.y = element_text(size=8, colour="black"), 
+        plot.title = element_text(hjust = 0.5), 
+        axis.ticks.x = element_line(colour="#000000", linewidth = 0.1), 
+        axis.ticks.y = element_line(colour="#000000", linewidth = 0.1),
+        legend.text = element_text(size = 7))
+
+print(marker_cov_rarecurve)
+```
+
+Combine these plots:
+
+```{r curve combine grouped, warning = FALSE, messages = FALSE, error = FALSE}
+
+#Remove legend from the first plot
+all_rarecurve2 <- ggiNEXT(markers.out.inc, type=1, color.var="Assemblage") + 
+  scale_colour_manual(values = marker_cols) +
+  scale_fill_manual(values = marker_cols) +
+  theme_minimal()+
+  theme(panel.border = element_rect(fill=NA, colour = "black"), 
+        panel.grid.minor = element_blank(), 
+        panel.grid.major = element_blank(), 
+        axis.text.x  = element_text(vjust = 0.5, hjust=1, 
+                                    size=8, colour="black"), 
+        axis.text.y = element_text(size=8, colour="black"), 
+        plot.title = element_text(hjust = 0.5), 
+        axis.ticks.x = element_line(colour="#000000", linewidth = 0.1), 
+        axis.ticks.y = element_line(colour="#000000", linewidth = 0.1),
+        legend.position="none") +
+  labs(y = "Species richness")
+
+print(all_rarecurve2)
+
+
+#Combine with the sample coverage plot using patchwork
+rarecurve_combo <- all_rarecurve2 + marker_cov_rarecurve
+
+#Save as an png file
+ggsave(filename="R output/Combined_rarecurve_Species_grouped.png", 
+       plot=rarecurve_combo, width=10, height=4, device=png)
+```
+
+### Print sample coverage values
+
+```{r species level cov values}
+
+species_cov_rarecurve_values <- as.data.frame(marker_cov_rarecurve$data)
+species_cov_rarecurve_values
+```
+
+### Point estimation function
+
+```{r point estimation species level}
+
+#estimate number of samples needed to achieve  50% coverage
+estimateD(list_iNEXT_primers_combined, datatype = "incidence_freq", base = "coverage", level = 0.50, conf = 0.95)
+
+#estimate number of samples needed to achieve 90% coverage
+estimateD(list_iNEXT_primers_combined, datatype = "incidence_freq", base = "coverage", level = 0.90, conf = 0.95)
+
+#estimate number of samples needed to achieve 95% coverage
+estimateD(list_iNEXT_primers_combined, datatype = "incidence_freq", base = "coverage", level = 0.95, conf = 0.95)
+
+#estimate number of samples needed to achieve 99% coverage
+estimateD(list_iNEXT_primers_combined, datatype = "incidence_freq", base = "coverage", level = 0.99, conf = 0.95)
+
+#estimate number of samples needed to achieve 99% coverage
+estimateD(list_iNEXT_primers_combined, datatype = "incidence_freq", base = "coverage", level = 1.0, conf = 0.95)
+
+
+
+#estimate coverage associated with sample size
+estimateD(list_iNEXT_primers_combined, datatype = "incidence_freq", base = "size", level = 1, conf = 0.95)
+
+#estimate coverage associated with sample size
+estimateD(list_iNEXT_primers_combined, datatype = "incidence_freq", base = "size", level = 2, conf = 0.95)
+
+#estimate coverage associated with sample size
+estimateD(list_iNEXT_primers_combined, datatype = "incidence_freq", base = "size", level = 3, conf = 0.95)
+
+#estimate coverage associated with sample size
+estimateD(list_iNEXT_primers_combined, datatype = "incidence_freq", base = "size", level = 4, conf = 0.95)
+
+#estimate coverage associated with sample size
+estimateD(list_iNEXT_primers_combined, datatype = "incidence_freq", base = "size", level = 5, conf = 0.95)
+
+```
 
 ## Individual markers
 
-### all18S
+```{r marker curve species level, warning = FALSE, messages = FALSE, error = FALSE}
 
-```{r all 18S NMDS bray}
+#Need species as row, number of samples each species occurs in as data
 
-all18S.nmds.ord <- ordinate(
-  physeq = all18S_rare, 
-  method = "NMDS", 
-  distance = "bray"
-)
+#calculate average abundance of each species in each sample and remove unessessary columns
+all18S_rare_sample_occurrance_species <- all18S_rare %>%
+  psmelt() %>% #Melt to long format
+  select(!c(Kingdom, Phylum, Class, Order, Family, Genus)) %>%
+  group_by(ID,
+           Species) %>%
+  dplyr::summarize(Mean = mean(Abundance, na.rm=TRUE), 
+                   .groups = "keep") #Calculate average
 
-#Plot, color coding by Tank
-all18S.nmds.tank <- plot_ordination(
-  physeq = all18S_rare,
-  ordination = all18S.nmds.ord) + 
-  scale_colour_manual(values = c("Tank 57" = "#7570B3", "Tank 58" = "#D95F02"), "Tank") +
-  geom_point(mapping = aes(colour = factor(Tank), size = 5)) +
-  guides(size=FALSE) +
-  guides(shape = guide_legend(override.aes = list(size = 3))) +
-  theme(plot.title = element_text(size = 18, hjust = 0.5),
-        text = element_text(size = 18), 
-        axis.title = element_text(size = 15),
-        panel.spacing = unit(1, "lines"), 
-        panel.border = element_rect(colour = "black", fill = NA, size = 0.5), 
-        panel.background = element_blank(), 
-        legend.text = element_text(size = 15),
-        legend.title = element_text(size = 15),
-        legend.justification = c("right", "top")) +
-  stat_ellipse(aes(group=Tank)) +
-  ggtitle("all18S")
+SSU_rare_sample_occurrance_species <- SSU_rare %>%
+  psmelt() %>% #Melt to long format
+  select(!c(Kingdom, Phylum, Class, Order, Family, Genus)) %>%
+  group_by(ID,
+           Species) %>%
+  dplyr::summarize(Mean = mean(Abundance, na.rm=TRUE), 
+                   .groups = "keep") #Calculate average
 
-print(all18S.nmds.tank)
+Leray_rare_sample_occurrance_species <- Leray_rare %>%
+  psmelt() %>% #Melt to long format
+  select(!c(Kingdom, Phylum, Class, Order, Family, Genus)) %>%
+  group_by(ID,
+           Species) %>%
+  dplyr::summarize(Mean = mean(Abundance, na.rm=TRUE), 
+                   .groups = "keep") #Calculate average
+
+
+#Remove any species with a Mean value of 0 
+all18S_rare_sample_occurrance_clean_species <- 
+  filter(all18S_rare_sample_occurrance_species, 
+                                              Mean > 0)
+
+SSU_rare_sample_occurrance_clean_species <- 
+  filter(SSU_rare_sample_occurrance_species, 
+                                              Mean > 0)
+
+Leray_rare_sample_occurrance_clean_species <- 
+  filter(Leray_rare_sample_occurrance_species, 
+                                              Mean > 0)
+
+
+#Remove 'Unassigned Kingdom' and similar, since these can't be accurately compared across datasets
+species_all18S_filt <- all18S_rare_sample_occurrance_clean_species %>%
+  filter(!Species %in% 
+           c("uncultured eukaryote", "uncultured marine")) 
+
+species_SSU_filt <- SSU_rare_sample_occurrance_clean_species %>%
+  filter(!Species %in% 
+           c("d  Eukaryota Kingdom", "uncultured eukaryote", "uncultured marine",
+             "uncultured metazoan"))
+
+species_Leray_filt <- Leray_rare_sample_occurrance_clean_species %>%
+  filter(!Species %in% 
+           c("Unassigned Kingdom"))
+
+
+
+#Remove non species level assignments from the dataset
+#Remove non-species from all18S
+species_all18S_filt <- species_all18S_filt %>%
+  filter(!Species %in% 
+           c("Actiniaria Genus", "Anthoathecata Genus", "Aphragmophora Genus",
+             "Bivalvia Class", "Caenogastropoda Genus", "Calanoida Genus",
+             "Capitella sp.", "Capitellida Genus", "Chaetoceros Genus", 
+             "Clausia sp.", "Cyclopoida Genus", "Cylindrostoma cf.", 
+             "Dinophyceae Class", "Doris sp.", "Echinoidea Genus", 
+             "Enterogona Genus", "Eucarida Genus", "Eunicida Genus", 
+             "Gymnolaemata Class", "Heterobranchia Genus", "Holothuroidea Genus",
+             "Hydrozoa Class", "Labyrinthulomycetes Order", "Leptothecata Genus",
+             "Loxosomatidae Genus", "Macrostomida Genus", "Maxillopoda Class", 
+             "Monostilifera Genus", "Nemertean sp.", "Ochetostoma sp.",
+             "Ophiuroidea Genus", "Ostreoida Genus", "Palaeonemertea Genus", 
+             "Paleanotus sp.", "Peracarida Genus", "Phascolosomatiformes Genus", 
+             "Phyllochaetopterus sp.", "Phyllodocida Genus", 
+             "Poecilostomatoida Genus", "Polychaeta Class", "Polycladida Genus",
+             "Sabellida Genus", "Sabelliphilidae sp.", "Sagitta sp.", 
+             "Sessilia Genus", "Siphonophorae Genus", "Siphonostomatoida Genus",
+             "Spionida Genus", "Teleostei Genus", "Thalassionema Genus", 
+             "Veneroida Genus")) 
+
+#Remove non-species from SSU
+species_SSU_filt <- species_SSU_filt %>%
+  filter(!Species %in% 
+           c("Acanthometra sp.", "Actiniaria Genus", "Alcyonacea Genus", 
+             "Anthoathecata Genus", "Aspergillus Genus", 
+             "Bacillariophyceae Family", "Caenogastropoda Genus", 
+             "Calanoida Genus", "Catiniidae sp.", "Chaetoceros Genus",
+             "Chaetoceros sp.", "Coscinodiscus sp.", "Cyclopoida Genus",
+             "Diatomea Phylum", "Echiuroinea Genus", "Eucarida Genus", 
+             "Facetotecta sp.", "Gymnodoris sp.", "Harpacticoida Genus",
+             "Heterobranchia Genus", "Holothuroidea Genus", 
+             "Lecanoromycetes Class", "Lissomyema sp.", "Maxillopoda Class", 
+             "Mediophyceae Family", "Mediophyceae Genus", "Monostilifera Genus",
+             "Nematozoa Phylum", "Nemertean sp.", "Neoloricata Genus", 
+             "Ophiuroidea Genus", "Orbiniidae Genus", "Palaeonemertea Genus",
+             "Paleanotus sp.", "Phoroniformea Genus", "Phyllodocida Genus",
+             "Poecilostomatoida Genus", "Ptychoderidae Genus", 
+             "Sabellida Genus", "Sagitta sp.", "Siphonophorae Genus", 
+             "Spionida Genus", "Syndiniales Family", "Syndinium Genus", 
+             "Teleostei Genus", "Thalassionema sp.", "Veneroida Genus",
+             "uncultured Skeletonema", "Haplosporidian parasite"))
+
+#Remove non-species from Leray
+species_Leray_filt <- species_Leray_filt %>%
+  filter(!Species %in% 
+           c("Acartia Genus", "Annelida Phylum", "Aphragmophora Order", 
+             "Arachnida Class", "Arthropoda Phylum", "Bivalvia Class", 
+             "Bougainvillia Genus", "Calanoida Order", "Capitella Genus", 
+             "Clausia Genus", "Corambe Genus", "Corycaeidae Family", 
+             "Ctenostomatida Order", "Cyclopoida Order", "Decapoda Order",
+             "Dinophyceae Class", "Echinodermata Phylum", 
+             "Ectinosomatidae Family", "Edwardsia Genus", "Edwardsiidae Family",
+             "Enteropneusta Class", "Eumida Genus", "Gastropoda Class", 
+             "Hematodinium Genus", "Hemioniscus Genus", "Heptacarpus Genus",
+             "Hexanauplia Class", "Hydrozoa Class", "Isopoda Order", 
+             "Leotiomycetes Class", "Leptogorgia Genus", "Leptothecata Order",
+             "Leuconidae Family", "Lichenoporidae Family", "Loxosomella Genus",
+             "Malacostraca Class", "Membranipora Genus", "Metazoa Kingdom",
+             "Microsetella Genus", "Mollusca Phylum", "Monostilifera Order",
+             "Nemertea Phylum", "Nicolea Genus", "Nitzschia Genus", 
+             "Ophiuroidea Class", "Ostrea Genus", "Ostreidae Family",
+             "Paracalanus Genus", "Pentamera Genus", "Phoronida Phylum", 
+             "Phoronis Genus", "Phoronopsis Genus", "Phyllodocidae Family",
+             "Pinnotheridae Family", "Poecilostomatoida Order", 
+             "Polychaeta Class", "Polycladida Order", "Polynoidae Family",
+             "Pontellidae Family", "Pseudoceros Genus", "Pseudocerotidae Family",
+             "Rhabditida Order", "Sabellariidae Family", "Solidobalanus Genus", 
+             "Spiochaetopterus Genus", "Tubulanus Genus", "Carcinonemertes Genus"))
+
+#Calculate the frequency of species occurance across samples
+all18S_rare_occ_species <- species_all18S_filt %>%
+  group_by(Species) %>%
+  #Count samples by species
+  dplyr::summarize(all18S=n_distinct(ID, na.rm=TRUE), 
+                   .groups = "keep") %>%
+  column_to_rownames("Species")
+
+SSU_rare_occ_species <- species_SSU_filt %>%
+  group_by(Species) %>%
+  #Count samples by species
+  dplyr::summarize(SSU=n_distinct(ID, na.rm=TRUE), 
+                   .groups = "keep") %>%
+  column_to_rownames("Species")
+
+Leray_rare_occ_species <- species_Leray_filt %>%
+  group_by(Species) %>%
+  #Count samples by species
+  dplyr::summarize(Leray=n_distinct(ID, na.rm=TRUE), 
+                   .groups = "keep") %>%
+  column_to_rownames("Species")
+
+
+
+#The first entry of each column should be the total number of sampling units
+#Step 1: Calculate the abundance of each species, averaging between duplicate samples
+iNEXT_s1 <- all18S_rare %>%
+  psmelt() %>% #Melt to long format
+  select(!c(Phylum, Class, Order, Family, Genus)) %>%
+  group_by(ID,
+           Species) %>%
+  dplyr::summarize(Mean = mean(Abundance, na.rm=TRUE), 
+                   .groups = "keep")
+
+iNEXT_s2 <- SSU_rare %>%
+  psmelt() %>% #Melt to long format
+  select(!c(Phylum, Class, Order, Family, Genus)) %>%
+  group_by(ID,
+           Species) %>%
+  dplyr::summarize(Mean = mean(Abundance, na.rm=TRUE), 
+                   .groups = "keep")
+
+iNEXT_s4 <- Leray_rare %>%
+  psmelt() %>% #Melt to long format
+  select(!c(Phylum, Class, Order, Family, Genus)) %>%
+  group_by(ID,
+           Species) %>%
+  dplyr::summarize(Mean = mean(Abundance, na.rm=TRUE), 
+                   .groups = "keep")
+
+#Step 2; find number of samples and change the output dataframe's column to the same name as the columns in the above dataframes
+all18S_sites <- as.data.frame(n_distinct(iNEXT_s1$ID, na.rm=TRUE))
+colnames(all18S_sites)[1] <- "all18S" 
+
+SSU_sites <- as.data.frame(n_distinct(iNEXT_s2$ID, na.rm=TRUE))
+colnames(SSU_sites)[1] <- "SSU" 
+
+Leray_sites <- as.data.frame(n_distinct(iNEXT_s4$ID, na.rm=TRUE))
+colnames(Leray_sites)[1] <- "Leray"
+
+#Step 3: Add to the dataframes; number of sites MUST be the first row
+all18S_iNEXT_species <- rbind(all18S_sites, all18S_rare_occ_species[])
+SSU_iNEXT_species <- rbind(SSU_sites, SSU_rare_occ_species[])
+Leray_iNEXT_species <- rbind(Leray_sites, Leray_rare_occ_species[])
+
+
+
+#For use in iNEXT, dataframes must be combined into a list
+#Step 1: Make each dataframe into a list
+list_iNEXT_all18S_species <- list(all18S_iNEXT_species$all18S)
+list_iNEXT_SSU_species <- list(SSU_iNEXT_species$SSU)
+list_iNEXT_Leray_species <- list(Leray_iNEXT_species$Leray)
+
+#Step 2: Make list for iNEXT
+iNEXT_all_species <- list(list_iNEXT_all18S_species[[1]],
+                          list_iNEXT_SSU_species[[1]],
+                          list_iNEXT_Leray_species[[1]]) %>%
+  setNames(c("all18S", "SSU", "Leray"))
+
+
+
+#Create iNEXT object
+primers.out.inc.species <- iNEXT(iNEXT_all_species, q=0, datatype="incidence_freq", endpoint = 50)
+
+#Choose color palette (these are colorblind-friendly)
+molecular_cols <- c("all18S" = "#E69F00", "SSU" = "#009E73", "Leray"= "#56B4E9")
+
+#Sample‐size‐based R/E curves
+species_rarecurve <- ggiNEXT(primers.out.inc.species, type=1, color.var="Assemblage") + 
+  scale_colour_manual(values = molecular_cols) +
+  scale_fill_manual(values = molecular_cols) +
+  theme_minimal()+
+  theme(panel.border = element_rect(fill=NA, colour = "black"), 
+        panel.grid.minor = element_blank(), 
+        panel.grid.major = element_blank(), 
+        axis.text.x  = element_text(vjust = 0.5, hjust=1, 
+                                    size=8, colour="black"), 
+        axis.text.y = element_text(size=8, colour="black"), 
+        plot.title = element_text(hjust = 0.5), 
+        axis.ticks.x = element_line(colour="#000000", linewidth = 0.1), 
+        axis.ticks.y = element_line(colour="#000000", linewidth = 0.1),
+        legend.text = element_text(size = 7)) +
+  labs(y = "Species richness")
+
+print(species_rarecurve)
+```
+
+Now create a second plot showing the sample coverage (type=2):
+
+```{r sample coverage curve individual, warning = FALSE, messages = FALSE, error = FALSE}
+
+#Sample‐size‐based R/E curves
+sample_cov_rarecurve_species <- ggiNEXT(primers.out.inc.species, type=2, color.var="Assemblage") + 
+  scale_colour_manual(values = molecular_cols) +
+  scale_fill_manual(values = molecular_cols) +
+  theme_minimal()+
+  theme(panel.border = element_rect(fill=NA, colour = "black"), 
+        panel.grid.minor = element_blank(), 
+        panel.grid.major = element_blank(), 
+        axis.text.x  = element_text(vjust = 0.5, hjust=1, 
+                                    size=8, colour="black"), 
+        axis.text.y = element_text(size=8, colour="black"), 
+        plot.title = element_text(hjust = 0.5), 
+        axis.ticks.x = element_line(colour="#000000", linewidth = 0.1), 
+        axis.ticks.y = element_line(colour="#000000", linewidth = 0.1),
+        legend.text = element_text(size = 7))
+
+print(sample_cov_rarecurve_species)
+```
+
+Combine these plots:
+
+```{r curve combine individual, warning = FALSE, messages = FALSE, error = FALSE}
+
+#Remove legend from the first plot
+all_rarecurve_species2 <- ggiNEXT(primers.out.inc.species, type=1, color.var="Assemblage") + 
+  scale_colour_manual(values = molecular_cols) +
+  scale_fill_manual(values = molecular_cols) +
+  theme_minimal()+
+  theme(panel.border = element_rect(fill=NA, colour = "black"), 
+        panel.grid.minor = element_blank(), 
+        panel.grid.major = element_blank(), 
+        axis.text.x  = element_text(vjust = 0.5, hjust=1, 
+                                    size=8, colour="black"), 
+        axis.text.y = element_text(size=8, colour="black"), 
+        plot.title = element_text(hjust = 0.5), 
+        axis.ticks.x = element_line(colour="#000000", linewidth = 0.1), 
+        axis.ticks.y = element_line(colour="#000000", linewidth = 0.1),
+        legend.position="none") +
+  labs(y = "Species richness")
+
+print(all_rarecurve_species2)
+
+
+#Combine with the sample coverage plot using patchwork
+rarecurve_species_combined <- all_rarecurve_species2 + sample_cov_rarecurve
+
+#Save as an png file
+ggsave(filename="R output/Combined_rarecurve_species.png", 
+       plot=rarecurve_species_combined, width=10, height=4, device=png)
 
 ```
 
-### SSU
+### Point estimation function
 
-```{r SSU NMDS bray}
+```{r individual species level estimation}
 
-SSU.nmds.ord <- ordinate(
-  physeq = SSU_rare, 
-  method = "NMDS", 
-  distance = "bray"
-)
 
-#Plot, color coding by Tank
-SSU.nmds.tank <- plot_ordination(
-  physeq = SSU_rare,
-  ordination = SSU.nmds.ord) + 
-  scale_colour_manual(values = c("Tank 57" = "#7570B3", "Tank 58" = "#D95F02"), "Tank") +
-  geom_point(mapping = aes(colour = factor(Tank), size = 5)) +
-  guides(size=FALSE) +
-  guides(shape = guide_legend(override.aes = list(size = 3))) +
-  theme(plot.title = element_text(size = 18, hjust = 0.5),
-        text = element_text(size = 18), 
-        axis.title = element_text(size = 15),
-        panel.spacing = unit(1, "lines"), 
-        panel.border = element_rect(colour = "black", fill = NA, size = 0.5), 
-        panel.background = element_blank(), 
-        legend.text = element_text(size = 15),
-        legend.title = element_text(size = 15),
-        legend.justification = c("right", "top")) +
-  stat_ellipse(aes(group=Tank)) +
-  ggtitle("SSU")
-
-print(SSU.nmds.tank)
+#estimate number of samples needed to achieve 99% coverage
+estimateD(iNEXT_all_species, datatype = "incidence_freq", base = "coverage", level = 1.0, conf = 0.95)
 ```
 
-### F230
+# NMDS plots
 
-```{r F230 NMDS bray}
-
-F230.nmds.ord <- ordinate(
-  physeq = F230_rare, 
-  method = "NMDS", 
-  distance = "bray"
-)
-
-#Plot, color coding by Tank
-F230.nmds.tank <- plot_ordination(
-  physeq = F230_rare,
-  ordination = F230.nmds.ord) + 
-  scale_colour_manual(values = c("Tank 57" = "#7570B3", "Tank 58" = "#D95F02"), "Tank") +
-  geom_point(mapping = aes(colour = factor(Tank), size = 5)) +
-  guides(size=FALSE) +
-  guides(shape = guide_legend(override.aes = list(size = 3))) +
-  theme(plot.title = element_text(size = 18, hjust = 0.5),
-        text = element_text(size = 18), 
-        axis.title = element_text(size = 15),
-        panel.spacing = unit(1, "lines"), 
-        panel.border = element_rect(colour = "black", fill = NA, size = 0.5), 
-        panel.background = element_blank(), 
-        legend.text = element_text(size = 15),
-        legend.title = element_text(size = 15),
-        legend.justification = c("right", "top")) +
-  stat_ellipse(aes(group=Tank)) +
-  ggtitle("F230")
-
-print(F230.nmds.tank)
-```
-
-### Leray
-
-```{r Leray NMDS bray}
-
-Leray.nmds.ord <- ordinate(
-  physeq = Leray_rare, 
-  method = "NMDS", 
-  distance = "bray"
-)
-
-#Plot, color coding by Tank
-Leray.nmds.tank <- plot_ordination(
-  physeq = Leray_rare,
-  ordination = Leray.nmds.ord) + 
-  scale_colour_manual(values = c("Tank 57" = "#7570B3", "Tank 58" = "#D95F02"), "Tank") +
-  geom_point(mapping = aes(colour = factor(Tank), size = 5)) +
-  guides(size=FALSE) +
-  guides(shape = guide_legend(override.aes = list(size = 3))) +
-  theme(plot.title = element_text(size = 18, hjust = 0.5),
-        text = element_text(size = 18), 
-        axis.title = element_text(size = 15),
-        panel.spacing = unit(1, "lines"), 
-        panel.border = element_rect(colour = "black", fill = NA, size = 0.5), 
-        panel.background = element_blank(), 
-        legend.text = element_text(size = 15),
-        legend.title = element_text(size = 15),
-        legend.justification = c("right", "top")) +
-  stat_ellipse(aes(group=Tank)) +
-  ggtitle("Leray")
-
-print(Leray.nmds.tank)
-```
-
-### Combine plots
-
-```{r NMDS tank plots combine}
-
-combined_NMDS_tank_plot <- all18S.nmds.tank + SSU.nmds.tank + F230.nmds.tank + Leray.nmds.tank +  plot_layout(ncol = 4) + plot_layout(guides = 'collect')
-
-ggsave(filename="R output/Combined_NMDS_tank_plots.svg", 
-       plot=combined_NMDS_tank_plot, width=16, height=4, device=svg)
-```
+Pay attention to the printout of the stress here - less than 0.05 means that the two dimensional plot is an excellent representation of the data (i.e., the NMDS ordination is a 'good fit' for the data), \<0.1 and 0.2 are also okay, but \> or = to 0.3 means that the NMDS ordination does not fit the data well.
 
 ## Combined markers
 
@@ -4184,15 +4062,6 @@ SSU_phylum_avg <- SSU_rare %>%
   filter(Mean > 0.00) %>%                             #Filter 
   arrange(Phylum)
 
-F230_phylum_avg <- F230_rare %>%
-  tax_glom(taxrank = "Phylum") %>%                     #Agglomerate at class level
-  psmelt() %>%                                        #Melt to long format
-  group_by(Tank, Sample_number, Phylum) %>%
-  dplyr::summarize(Mean = 
-                     mean(Abundance, na.rm=TRUE)) %>% #Calculate average
-  filter(Mean > 0.00) %>%                             #Filter 
-  arrange(Phylum)
-
 Leray_phylum_avg <- Leray_rare %>%
   tax_glom(taxrank = "Phylum") %>%                     #Agglomerate at class level
   psmelt() %>%                                        #Melt to long format
@@ -4202,10 +4071,18 @@ Leray_phylum_avg <- Leray_rare %>%
   filter(Mean > 0.00) %>%                             #Filter 
   arrange(Phylum)
 
+#Remove unidentified taxa 
+SSU_phylum_avg <- SSU_phylum_avg %>%
+  filter(!Phylum %in% 
+           c("Un. Eukaryota Phylum")) 
+ 
+Leray_phylum_avg <- Leray_phylum_avg %>%
+  filter(!Phylum %in% 
+           c("Un. Animalia Phylum", "Unassigned Kingdom")) 
+
 #Add a column identifiying the marker type to each dataframe
 all18S_phylum_avg$marker <- "all18S"
 SSU_phylum_avg$marker <- "SSU"
-F230_phylum_avg$marker <- "F230"
 Leray_phylum_avg$marker <- "Leray"
 
 #Combine dataframes
@@ -4213,12 +4090,8 @@ marker_18S_combined_phylum <- merge(all18S_phylum_avg,
                                     SSU_phylum_avg,   
                                   by = c("Tank", "Sample_number", "Phylum", "Mean", "marker"), all=TRUE)
 
-marker_COI_combined_phylum <- merge(F230_phylum_avg,
-                                    Leray_phylum_avg,   
-                                  by = c("Tank", "Sample_number", "Phylum", "Mean", "marker"), all=TRUE)
-
 marker_all_combined_phylum <- merge(marker_18S_combined_phylum, 
-                             marker_COI_combined_phylum,   
+                              Leray_phylum_avg,   
                                   by = c("Tank", "Sample_number", "Phylum", "Mean", "marker"), all=TRUE)
 
 
@@ -4268,8 +4141,7 @@ head(data.scores)
 #Now plot the NMDS in ggplot2
 xx = ggplot(data.scores, aes(x = NMDS1, y = NMDS2)) + 
   scale_fill_manual(values = c("all18S" = "#E69F00", 
-                                 "SSU" = "#009E73", 
-                                 "F230" = "#CC79A7", 
+                                 "SSU" = "#009E73",  
                                  "Leray" = "#56B4E9"), "Marker") +
   scale_shape_manual(values = c("all18S" = 21, "SSU" = 21, 
                                 "F230" = 21, "Leray" = 21), name = "Marker") +
@@ -4334,15 +4206,6 @@ SSU_species_NMDS <- SSU_rare %>%
   filter(Mean > 0.00) %>%                             #Filter 
   arrange(Species)
 
-F230_species_NMDS <- F230_rare %>%
-  psmelt() %>%                                        #Melt to long format
-  group_by(Tank, Sample_number, Kingdom, Phylum, Class, Order, Family, Genus, 
-           Species) %>%
-  dplyr::summarize(Mean = 
-                     mean(Abundance, na.rm=TRUE)) %>% #Calculate average
-  filter(Mean > 0.00) %>%                             #Filter 
-  arrange(Species)
-
 Leray_species_NMDS <- Leray_rare %>%
   psmelt() %>%                                        #Melt to long format
   group_by(Tank, Sample_number, Kingdom, Phylum, Class, Order, Family, Genus, 
@@ -4355,7 +4218,6 @@ Leray_species_NMDS <- Leray_rare %>%
 #Add a column identifiying the marker type to each dataframe
 all18S_species_NMDS$marker <- "all18S"
 SSU_species_NMDS$marker <- "SSU"
-F230_species_NMDS$marker <- "F230"
 Leray_species_NMDS$marker <- "Leray"
 
 #Remove non species level assignments from the dataset
@@ -4402,47 +4264,8 @@ SSU_species_NMDS <- SSU_species_NMDS %>%
              "Spionida Genus", "Syndiniales Family", "Syndinium Genus", 
              "Teleostei Genus", "Thalassionema sp.", "Veneroida Genus", 
              "d  Eukaryota Kingdom", "uncultured eukaryote", "uncultured marine",
-             "uncultured metazoan"))
-
-#Remove non-species from F230
-F230_species_NMDS <- F230_species_NMDS %>%
-  filter(!Species %in% 
-           c("Acartia Genus", "Alcyonidium Genus", "Alderia Genus", 
-             "Amphipoda Order", "Annelida Phylum", "Anthoathecata Order", 
-             "Aphragmophora Order", "Arachnida Class", "Argeia Genus", 
-             "Arthropoda Phylum", "Bacillariophyta Phylum", 
-             "Bangiophyceae Class", "Bovidae Family", "Brevoortia Genus", 
-             "Bryozoa Phylum", "Calanoida Order", "Capitella Genus", 
-             "Capitellidae Family", "Carcinonemertes Genus", "Carinaria Genus",
-             "Carinoma Genus", "Chaetoceros Genus", "Chaetocerotaceae Family",
-             "Chaetognatha Phylum", "Chaetonotidae Family", "Chordata Phylum",
-             "Chrysophyceae Class", "Clausocalanidae Family", "Collembola Class",
-             "Coscinodiscophyceae Class", "Cottus Genus", "Decapoda Order",
-             "Dodecaceria Genus", "Edwardsiidae Family", "Eumida Genus", 
-             "Fritillaria Genus", "Gastropoda Class", "Harmothoe Genus", 
-             "Harpacticoida Order", "Harpacticus Genus", "Hexanauplia Class",
-             "Hyalocylis Genus", "Lacuna Genus", "Lepomis Genus", 
-             "Limnodrilus Genus", "Loxosomella Genus", "Malacostraca Class",
-             "Membranipora Genus", "Metazoa Kingdom", "Microsetella Genus",
-             "Mollusca Phylum", "Molva Genus", "Monostilifera Order", 
-             "Mysis Genus", "Nematomorpha Phylum", "Nemertea Phylum", 
-             "Nitzschia Genus", "Oithona Genus", "Oithonidae Family", 
-             "Oomycota class Class", "Osmerus Genus", "Ostracoda Class",
-             "Ototyphlonemertes Genus", "Paracalanus Genus", 
-             "Paraphysomonas Genus", "Pherusa Genus", "Phoronopsis Genus",
-             "Phyllodocidae Family", "Pinnixa Genus", "Pinnotheridae Family",
-             "Pneumodermatidae Family", "Polychaeta Class", "Pontellidae Family",
-             "Protodrilus Genus", "Sabellariidae Family", "Sagittidae Family",
-             "Sigambra Genus", "Solidobalanus Genus", "Spionidae Family", 
-             "Synchaetidae Family", "Tarsonemidae Family", "Tortanus Genus",
-             "Tydeidae Family", "Zygonemertes Genus", "Unassigned Kingdom",
-             "Eukaryota kingdom Kingdom", "Viridiplantae Kingdom"))
-
-#Remove Alita succinea as Alitta succinea already exists
-F230_species_NMDS <- F230_species_NMDS %>%
-  filter(!Species %in% 
-           c("Alita succinea"))
-
+             "uncultured metazoan", "uncultured Skeletonema", 
+             "Haplosporidian parasite"))
 
 #Remove non-species from Leray
 Leray_species_NMDS <- Leray_species_NMDS %>%
@@ -4469,7 +4292,8 @@ Leray_species_NMDS <- Leray_species_NMDS %>%
              "Polychaeta Class", "Polycladida Order", "Polynoidae Family",
              "Pontellidae Family", "Pseudoceros Genus", "Pseudocerotidae Family",
              "Rhabditida Order", "Sabellariidae Family", "Solidobalanus Genus", 
-             "Spiochaetopterus Genus", "Tubulanus Genus", "Unassigned Kingdom"))
+             "Spiochaetopterus Genus", "Tubulanus Genus", "Unassigned Kingdom",
+             "Carcinonemertes Genus"))
 
 
 
@@ -4478,12 +4302,8 @@ marker_18S_combined_species <- merge(all18S_species_NMDS,
                                     SSU_species_NMDS,   
                                   by = c("Tank", "Sample_number", "Kingdom", "Phylum", "Class", "Order", "Family", "Genus", "Species", "Mean", "marker"), all=TRUE)
 
-marker_COI_combined_species <- merge(F230_species_NMDS,
-                                    Leray_species_NMDS,   
-                                  by = c("Tank", "Sample_number", "Kingdom", "Phylum", "Class", "Order", "Family", "Genus", "Species", "Mean", "marker"), all=TRUE)
-
 marker_all_combined_species <- merge(marker_18S_combined_species, 
-                             marker_COI_combined_species,   
+                               Leray_species_NMDS,   
                                   by = c("Tank", "Sample_number", "Kingdom", "Phylum", "Class", "Order", "Family", "Genus", "Species", "Mean", "marker"), all=TRUE)
 
 #Remove Kingdom, Phylum, Class, Order, Family, Genus
@@ -4536,22 +4356,10 @@ head(data.scores)
 
 
 
-#Remove tank 58 sample 9 F230, since it's a major outlier
-#Make new column with combined variables to make filtering easier
-data.scores$tempcol <- paste(data.scores$marker, data.scores$Tank, data.scores$Sample_number)
-#Now remove the values by filtering on tempcol
-data.scores <- data.scores %>%
-  filter(tempcol != 'F230 Tank 58 9') %>%
-  select(-tempcol) #omit tempcol in output
-
-
-
-
 #Now plot the NMDS in ggplot2
 xx = ggplot(data.scores, aes(x = NMDS1, y = NMDS2)) + 
   scale_fill_manual(values = c("all18S" = "#E69F00", 
-                                 "SSU" = "#009E73", 
-                                 "F230" = "#CC79A7", 
+                                 "SSU" = "#009E73",  
                                  "Leray" = "#56B4E9"), "Marker") +
   scale_shape_manual(values = c("all18S" = 21, "SSU" = 21, 
                                 "F230" = 21, "Leray" = 21), name = "Marker") +
@@ -4586,62 +4394,6 @@ adonis_result_species_all <- adonis2(m_com ~ marker,
 adonis_result_species_all
 ```
 
-# PERMANOVA analysis
-
-Using the relative abundance-transformed phyloseq object here (Ballast_physeqRA). The adonis PERMANOVA function requires the input to be an abundance table; the output of this function will tell you if environmental factors are influencing differences in bacterial community composition. Useful sources with information on how to interpret PERMANOVA results:
-
-<https://forum.qiime2.org/t/adonis-vs-anosim-vs-permanova/9744>
-
-<https://forum.qiime2.org/t/adonis-correct-interpretation-of-interaction-among-factors/10327>
-
-<https://sites.google.com/site/mb3gustame/hypothesis-tests/manova/npmanova>
-
-## Individual markers
-
-```{r permanova all18S}
-
-#Run PERMANOVA with Bray-Curtis dissimilarity
-
-#all18S
-all18S_bray <- phyloseq::distance(all18S_rare, method = "bray")
-all18S_bray_df <- data.frame(sample_data(all18S_rare))
-all18S_output <- adonis2(all18S_bray ~ Tank, data = all18S_bray_df)
-all18S_output
-```
-
-```{r permanova SSU}
-
-#Run PERMANOVA with Bray-Curtis dissimilarity
-
-#SSU
-SSU_bray <- phyloseq::distance(SSU_rare, method = "bray")
-SSU_bray_df <- data.frame(sample_data(SSU_rare))
-SSU_output <- adonis2(SSU_bray ~ Tank, data = SSU_bray_df)
-SSU_output
-```
-
-```{r permanova F230}
-
-#Run PERMANOVA with Bray-Curtis dissimilarity
-
-#F230
-F230_bray <- phyloseq::distance(F230_rare, method = "bray")
-F230_bray_df <- data.frame(sample_data(F230_rare))
-F230_output <- adonis2(F230_bray ~ Tank, data = F230_bray_df)
-F230_output
-```
-
-```{r permanova leray}
-
-#Run PERMANOVA with Bray-Curtis dissimilarity
-
-#Leray
-Leray_bray <- phyloseq::distance(Leray_rare, method = "bray")
-Leray_bray_df <- data.frame(sample_data(Leray_rare))
-Leray_output <- adonis2(Leray_bray ~ Tank, data = Leray_bray_df)
-Leray_output
-```
-
 # NIS
 
 ## Import the list of NIS
@@ -4665,13 +4417,11 @@ NIS_chr <- as.character(NIS_list[[1]])
 #Filter phyloseq objects based on NIS list
 all18S_rare_NIS <- subset_taxa(all18S_rare, Species %in% NIS_chr)
 SSU_rare_NIS <- subset_taxa(SSU_rare, Species %in% NIS_chr)
-F230_rare_NIS <- subset_taxa(F230_rare, Species %in% NIS_chr)
 Leray_rare_NIS <- subset_taxa(Leray_rare, Species %in% NIS_chr)
 
 #View tax_table of phyloseq objects
 View(tax_table(all18S_rare_NIS))
 View(tax_table(SSU_rare_NIS))
-View(tax_table(F230_rare_NIS))
 View(tax_table(Leray_rare_NIS))
 ```
 
@@ -4681,7 +4431,6 @@ View(tax_table(Leray_rare_NIS))
 
 View(otu_table(all18S_rare_NIS))
 View(otu_table(SSU_rare_NIS))
-View(otu_table(F230_rare_NIS))
 View(otu_table(Leray_rare_NIS))
 ```
 
@@ -4690,6 +4439,8 @@ View(otu_table(Leray_rare_NIS))
 ## Rarefaction and extrapolation curves
 
 ```{r NIS rare curve, warning = FALSE, messages = FALSE, error = FALSE}
+
+library(iNEXT)
 
 #calculate average abundance of each species in each sample and remove unessessary columns
 all18S_NIS_sample_occurrance <- all18S_rare_NIS %>%
@@ -4701,14 +4452,6 @@ all18S_NIS_sample_occurrance <- all18S_rare_NIS %>%
                    .groups = "keep") #Calculate average
 
 SSU_NIS_sample_occurrance <- SSU_rare_NIS %>%
-  psmelt() %>% #Melt to long format
-  select(!c(Kingdom, Phylum, Class, Order, Family, Genus)) %>%
-  group_by(ID,
-           Species) %>%
-  dplyr::summarize(Mean = mean(Abundance, na.rm=TRUE), 
-                   .groups = "keep") #Calculate average
-
-F230_NIS_sample_occurrance <- F230_rare_NIS %>%
   psmelt() %>% #Melt to long format
   select(!c(Kingdom, Phylum, Class, Order, Family, Genus)) %>%
   group_by(ID,
@@ -4732,9 +4475,6 @@ all18S_NIS_sample_occurrance_clean <- filter(all18S_NIS_sample_occurrance,
 SSU_NIS_sample_occurrance_clean <- filter(SSU_NIS_sample_occurrance, 
                                               Mean > 0)
 
-F230_NIS_sample_occurrance_clean <- filter(F230_NIS_sample_occurrance, 
-                                              Mean > 0)
-
 Leray_NIS_sample_occurrance_clean <- filter(Leray_NIS_sample_occurrance, 
                                               Mean > 0)
 
@@ -4751,13 +4491,6 @@ SSU_NIS_species_occ <- SSU_NIS_sample_occurrance_clean %>%
   group_by(Species) %>%
   #Count samples by species
   dplyr::summarize(SSU=n_distinct(ID, na.rm=TRUE), 
-                   .groups = "keep") %>%
-  column_to_rownames("Species")
-
-F230_NIS_species_occ <- F230_NIS_sample_occurrance_clean %>%
-  group_by(Species) %>%
-  #Count samples by species
-  dplyr::summarize(F230=n_distinct(ID, na.rm=TRUE), 
                    .groups = "keep") %>%
   column_to_rownames("Species")
 
@@ -4788,14 +4521,6 @@ iNEXT_NIS2 <- SSU_rare_NIS %>%
   dplyr::summarize(Mean = mean(Abundance, na.rm=TRUE), 
                    .groups = "keep")
 
-iNEXT_NIS3 <- F230_rare_NIS %>%
-  psmelt() %>% #Melt to long format
-  select(!c(Phylum, Class, Order, Family, Genus)) %>%
-  group_by(ID,
-           Kingdom, Species) %>%
-  dplyr::summarize(Mean = mean(Abundance, na.rm=TRUE), 
-                   .groups = "keep")
-
 iNEXT_NIS4 <- Leray_rare_NIS %>%
   psmelt() %>% #Melt to long format
   select(!c(Phylum, Class, Order, Family, Genus)) %>%
@@ -4811,16 +4536,12 @@ colnames(all18S_NIS_sites)[1] <- "all18S"
 SSU_NIS_sites <- as.data.frame(n_distinct(iNEXT_NIS2$ID, na.rm=TRUE))
 colnames(SSU_NIS_sites)[1] <- "SSU" 
 
-F230_NIS_sites <- as.data.frame(n_distinct(iNEXT_NIS3$ID, na.rm=TRUE))
-colnames(F230_NIS_sites)[1] <- "F230" 
-
 Leray_NIS_sites <- as.data.frame(n_distinct(iNEXT_NIS4$ID, na.rm=TRUE))
 colnames(Leray_NIS_sites)[1] <- "Leray"
 
 #Step 3: Add to the dataframes; number of sites MUST be the first row
 all18S_NIS_iNEXT_final <- rbind(all18S_NIS_sites, all18S_NIS_species_occ[])
 SSU_NIS_iNEXT_final <- rbind(SSU_NIS_sites, SSU_NIS_species_occ[])
-F230_NIS_iNEXT_final <- rbind(F230_NIS_sites, F230_NIS_species_occ[])
 Leray_NIS_iNEXT_final <- rbind(Leray_NIS_sites, Leray_NIS_species_occ[])
 
 
@@ -4829,12 +4550,11 @@ Leray_NIS_iNEXT_final <- rbind(Leray_NIS_sites, Leray_NIS_species_occ[])
 #Step 1: Make each dataframe into a list
 list_NIS_iNEXT_all18S <- list(all18S_NIS_iNEXT_final$all18S)
 list_NIS_iNEXT_SSU <- list(SSU_NIS_iNEXT_final$SSU)
-list_NIS_iNEXT_F230 <- list(F230_NIS_iNEXT_final$F230)
 list_NIS_iNEXT_Leray <- list(Leray_NIS_iNEXT_final$Leray)
 
 #Step 2: Make list for iNEXT
-iNEXT_all_NIS <- list(list_NIS_iNEXT_SSU[[1]], list_NIS_iNEXT_F230[[1]], list_NIS_iNEXT_Leray[[1]]) %>%
-  setNames(c("SSU", "F230", "Leray"))
+iNEXT_all_NIS <- list(list_NIS_iNEXT_SSU[[1]], list_NIS_iNEXT_Leray[[1]]) %>%
+  setNames(c("SSU", "Leray"))
 
 #Note: all18S had too few observations for the rarefaction curve to successfully be calculated with that data included, so I had to remove the all18S NIS data from these R&E curves
 
@@ -4842,7 +4562,7 @@ iNEXT_all_NIS <- list(list_NIS_iNEXT_SSU[[1]], list_NIS_iNEXT_F230[[1]], list_NI
 NIS.out.inc <- iNEXT(iNEXT_all_NIS, q=0, datatype="incidence_freq")
 
 #Choose color palette (these are colorblind-friendly)
-molecular_cols <- c("all18S" = "#E69F00", "SSU" = "#009E73", "F230" = "#CC79A7", "Leray"= "#56B4E9")
+molecular_cols <- c("SSU" = "#009E73", "Leray"= "#56B4E9")
 
 #Sample‐size‐based R/E curves
 NIS_rarecurve <- ggiNEXT(NIS.out.inc, type=1, color.var="Assemblage") + 
@@ -4865,7 +4585,7 @@ print(NIS_rarecurve)
 
 Now create a second plot showing the sample coverage (type=2):
 
-```{r NIS sample coverage curve, warning = FALSE, messages = FALSE, error = FALSE}
+```{r NIS sample coverage curve NIS, warning = FALSE, messages = FALSE, error = FALSE}
 
 #Sample‐size‐based R/E curves
 NIS_cov_rarecurve <- ggiNEXT(NIS.out.inc, type=2, color.var="Assemblage") + 
@@ -4888,7 +4608,7 @@ print(NIS_cov_rarecurve)
 
 Combine these plots:
 
-```{r NIS curve combine, warning = FALSE, messages = FALSE, error = FALSE}
+```{r NIS curve combine NIS, warning = FALSE, messages = FALSE, error = FALSE}
 
 #Remove legend from the first plot
 NIS_rarecurve2 <- ggiNEXT(NIS.out.inc, type=1, color.var="Assemblage") + 
@@ -4922,31 +4642,468 @@ ggsave(filename="R output/NIS_combined_rarecurve.png",
 ```{r curve point estimate NIS}
 
 #estimate number of samples needed to achieve  50% coverage
-estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "coverage", level = 0.50, conf = 0.95)
+#estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "coverage", level = 0.50, conf = 0.95)
 
 #estimate number of samples needed to achieve 90% coverage
-estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "coverage", level = 0.90, conf = 0.95)
+#estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "coverage", level = 0.90, conf = 0.95)
 
 #estimate number of samples needed to achieve 95% coverage
-estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "coverage", level = 0.95, conf = 0.95)
+#estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "coverage", level = 0.95, conf = 0.95)
 
 #estimate number of samples needed to achieve 99% coverage
-estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "coverage", level = 0.99, conf = 0.95)
+#estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "coverage", level = 0.99, conf = 0.95)
+
+#estimate number of samples needed to achieve 100% coverage
+#estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "coverage", level = 1.0, conf = 0.95)
 
 
 
 #estimate coverage associated with sample size
-estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "size", level = 1, conf = 0.95)
+##estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "size", level = 1, conf = 0.95)
 
 #estimate coverage associated with sample size
-estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "size", level = 2, conf = 0.95)
+#estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "size", level = 2, conf = 0.95)
 
 #estimate coverage associated with sample size
-estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "size", level = 3, conf = 0.95)
+#estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "size", level = 3, conf = 0.95)
 
 #estimate coverage associated with sample size
-estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "size", level = 4, conf = 0.95)
+#estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "size", level = 4, conf = 0.95)
 
 #estimate coverage associated with sample size
-estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "size", level = 5, conf = 0.95)
+#estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "size", level = 5, conf = 0.95)
+```
+
+# Make species-level table for each dataset
+
+Using the rarefied, species-agglomerated phyloseq objects here.
+
+```{r print species level tables}
+
+#all18S
+OTU1 = as.data.frame(tax_table(all18S_rare))
+all18S_species_df<- rownames_to_column(OTU1, "OTU")
+OTU2 = as.data.frame(otu_table(all18S_rare))
+all18S_species_num_df<- rownames_to_column(OTU2, "OTU")
+
+all18S_species_final_df <- merge(all18S_species_df, all18S_species_num_df, by = "OTU")
+
+#Save
+write.csv(all18S_species_final_df,"R output/all18S_species.csv", row.names = FALSE)
+
+#SSU
+OTU1 = as.data.frame(tax_table(SSU_rare))
+SSU_species_df<- rownames_to_column(OTU1, "OTU")
+OTU2 = as.data.frame(otu_table(SSU_rare))
+SSU_species_num_df<- rownames_to_column(OTU2, "OTU")
+
+SSU_species_final_df <- merge(SSU_species_df, SSU_species_num_df, by = "OTU")
+
+#Save
+write.csv(SSU_species_final_df,"R output/SSU_species.csv", row.names = FALSE)
+
+
+#Leray
+OTU1 = as.data.frame(tax_table(Leray_rare))
+Leray_species_df<- rownames_to_column(OTU1, "OTU")
+OTU2 = as.data.frame(otu_table(Leray_rare))
+Leray_species_num_df<- rownames_to_column(OTU2, "OTU")
+
+Leray_species_final_df <- merge(Leray_species_df, Leray_species_num_df, by = "OTU")
+
+#Save
+write.csv(Leray_species_final_df,"R output/Leray_species.csv", row.names = FALSE)
+
+```
+
+## ASV tables with edited taxonomy
+
+Using rarefied ASV phyloseq objects, and then editing taxonomy before exporting.
+
+```{r print ASV table}
+
+#Leray replacements
+#Replace Eukaryota_kingdom_phylum with Myzozoa when Class = Dinophyceae 
+tax_table(Leray_rare_ASV) <- tax_table(Leray_rare_ASV) %>%
+  tax_mutate(Phylum = ifelse(
+                Phylum == 'Eukaryota_kingdom_phylum' &
+                Class == 'Dinophyceae', 
+                          "Myzozoa", as.character(Phylum)))
+
+#Replace Eukaryota_kingdom_phylum with Ochrophyta when Class = Raphidophyceae 
+tax_table(Leray_rare_ASV) <- tax_table(Leray_rare_ASV) %>%
+  tax_mutate(Phylum = ifelse(
+                Phylum == 'Eukaryota_kingdom_phylum' &
+                Class == 'Raphidophyceae', 
+                          "Ochrophyta", as.character(Phylum)))
+
+tax_table(Leray_rare_ASV) <- tax_table(Leray_rare_ASV) %>%
+  tax_mutate(Phylum = ifelse(
+                Phylum == 'Metazoa Kingdom' &
+                Class == 'Metazoa Kingdom', 
+                          "Un. Animalia Phylum", as.character(Phylum)))
+
+#Replace phylum level name with Heterokontophyta when class = Coscinodiscophytina, Coscinodiscophyceae, or Mediophyceae
+tax_table(Leray_rare_ASV) <- tax_table(Leray_rare_ASV) %>%
+  tax_mutate(Phylum = ifelse(
+                Phylum == 'Bacillariophyta' &
+                Class == 'Coscinodiscophyceae', 
+                          "Heterokontophyta", as.character(Phylum)))
+
+tax_table(Leray_rare_ASV) <- tax_table(Leray_rare_ASV) %>%
+  tax_mutate(Phylum = ifelse(
+                Phylum == 'Bacillariophyta' &
+                Class == 'Bacillariophyceae', 
+                          "Heterokontophyta", as.character(Phylum)))
+
+tax_table(Leray_rare_ASV) <- tax_table(Leray_rare_ASV) %>%
+  tax_mutate(Phylum = ifelse(
+                Phylum == 'Bacillariophyta' &
+                Class == 'Mediophyceae', 
+                          "Heterokontophyta", as.character(Phylum)))
+
+tax_table(SSU_rare_ASV) <- tax_table(SSU_rare_ASV) %>%
+  tax_mutate(Phylum = ifelse(
+                Phylum == 'Diatomea' &
+                Class == 'Coscinodiscophytina', 
+                          "Heterokontophyta", as.character(Phylum)))
+
+tax_table(SSU_rare_ASV) <- tax_table(SSU_rare_ASV) %>%
+  tax_mutate(Phylum = ifelse(
+                Phylum == 'Diatomea' &
+                Class == 'Bacillariophyceae', 
+                          "Heterokontophyta", as.character(Phylum)))
+
+tax_table(all18S_rare_ASV) <- tax_table(all18S_rare_ASV) %>%
+  tax_mutate(Phylum = ifelse(
+                Phylum == 'Diatomea' &
+                Class == 'Coscinodiscophytina', 
+                          "Heterokontophyta", as.character(Phylum)))
+
+#If genus = Chaetoceros and Phylum = Diatomea, make Phylum Heterokontophyta
+tax_table(SSU_rare_ASV) <- tax_table(SSU_rare_ASV) %>%
+  tax_mutate(Phylum = ifelse(
+                Phylum == 'Diatomea' &
+                Genus == 'Chaetoceros', 
+                          "Heterokontophyta", as.character(Phylum)))
+
+tax_table(all18S_rare_ASV) <- tax_table(all18S_rare_ASV) %>%
+  tax_mutate(Phylum = ifelse(
+                Phylum == 'Diatomea' &
+                Genus == 'Chaetoceros', 
+                          "Heterokontophyta", as.character(Phylum)))
+
+#If class = Mediophyceae (no genus or species level assignment given) then Phylum should be Ochrophyta
+tax_table(SSU_rare_ASV) <- tax_table(SSU_rare_ASV) %>%
+  tax_mutate(Phylum = ifelse(
+                Phylum == 'Diatomea' &
+                Class == 'Mediophyceae', 
+                          "Heterokontophyta", as.character(Phylum)))
+
+#If phylum level = Diatomea with no lower level taxonomic assignment, 
+
+
+#SSU replacements
+tax_table(SSU_rare_ASV) <- tax_table(SSU_rare_ASV) %>%
+  tax_mutate(Phylum = ifelse(
+                Phylum == 'd__Eukaryota Kingdom' &
+                Class == 'd__Eukaryota Kingdom', 
+                          "Un. Eukaryota Phylum", as.character(Phylum)))
+
+tax_table(SSU_rare_ASV) <- tax_table(SSU_rare_ASV) %>%
+  tax_mutate(Phylum = ifelse(
+                Phylum == 'Animalia' &
+                Species == 'Anthopleura_elegantissima', 
+                          "Cnidaria", as.character(Phylum)))
+
+tax_table(SSU_rare_ASV) <- tax_table(SSU_rare_ASV) %>%
+  tax_mutate(Phylum = ifelse(
+                Phylum == 'Vertebrata' &
+                Class == 'Actinopterygii', 
+                          "Chordata", as.character(Phylum)))
+
+tax_table(SSU_rare_ASV) <- tax_table(SSU_rare_ASV) %>%
+  tax_mutate(Phylum = ifelse(
+                Phylum == 'Nematozoa' &
+                Class == 'Nematozoa Phylum', 
+                          "Nematoda", as.character(Phylum)))
+
+tax_table(SSU_rare_ASV) <- tax_table(SSU_rare_ASV) %>%
+  tax_mutate(Phylum = ifelse(
+                Phylum == 'Lophophorata' &
+                Class == 'Phoroniformea', 
+                          "Phoronida", as.character(Phylum)))
+
+tax_table(SSU_rare_ASV) <- tax_table(SSU_rare_ASV) %>%
+  tax_mutate(Phylum = ifelse(
+                Phylum == 'Prymnesiophyceae' &
+                Class == 'Prymnesiophyceae', 
+                          "Haptophyta", as.character(Phylum)))
+
+tax_table(SSU_rare_ASV) <- tax_table(SSU_rare_ASV) %>%
+  tax_mutate(Phylum = ifelse(
+                Phylum == 'Dinoflagellata' &
+                Class == 'Dinophyceae', 
+                          "Myzozoa", as.character(Phylum)))
+
+tax_table(SSU_rare_ASV) <- tax_table(SSU_rare_ASV) %>%
+  tax_mutate(Phylum = ifelse(
+                Phylum == 'Dinoflagellata' &
+                Class == 'Dinophyceae', 
+                          "Myzozoa", as.character(Phylum)))
+
+tax_table(SSU_rare_ASV) <- tax_table(SSU_rare_ASV) %>%
+  tax_mutate(Phylum = ifelse(
+                Phylum == 'Protalveolata' &
+                Class == 'Syndiniales', 
+                          "Myzozoa", as.character(Phylum)))
+
+#all18S replacements
+tax_table(all18S_rare_ASV) <- tax_table(all18S_rare_ASV) %>%
+  tax_mutate(Phylum = ifelse(
+                Phylum == 'Vertebrata' &
+                Class == 'Actinopterygii', 
+                          "Chordata", as.character(Phylum)))
+
+tax_table(all18S_rare_ASV) <- tax_table(all18S_rare_ASV) %>%
+  tax_mutate(Phylum = ifelse(
+                Phylum == 'Nematozoa' &
+                Class == 'Chromadorea', 
+                          "Nematoda", as.character(Phylum)))
+
+tax_table(all18S_rare_ASV) <- tax_table(all18S_rare_ASV) %>%
+  tax_mutate(Phylum = ifelse(
+                Phylum == 'Prymnesiophyceae' &
+                Class == 'Prymnesiophyceae', 
+                          "Haptophyta", as.character(Phylum)))
+
+tax_table(all18S_rare_ASV) <- tax_table(all18S_rare_ASV) %>%
+  tax_mutate(Phylum = ifelse(
+                Phylum == 'Tunicata' &
+                Class == 'Ascidiacea', 
+                          "Chordata", as.character(Phylum)))
+
+tax_table(all18S_rare_ASV) <- tax_table(all18S_rare_ASV) %>%
+  tax_mutate(Phylum = ifelse(
+                Phylum == 'Dinoflagellata' &
+                Class == 'Dinophyceae', 
+                          "Myzozoa", as.character(Phylum)))
+
+tax_table(all18S_rare_ASV) <- tax_table(all18S_rare_ASV) %>%
+  tax_mutate(Phylum = ifelse(
+                Phylum == 'Diatomea' &
+                Species == 'Ditylum_brightwellii', 
+                          "Heterokontophyta", as.character(Phylum)))
+
+
+#Double check the taxonomy tables
+View(tax_table(all18S_rare_ASV))
+View(tax_table(SSU_rare_ASV))
+View(tax_table(Leray_rare_ASV))
+
+
+
+#all18S
+OTU1 = as.data.frame(tax_table(all18S_rare_ASV))
+all18S_species_df<- rownames_to_column(OTU1, "OTU")
+OTU2 = as.data.frame(otu_table(all18S_rare_ASV))
+all18S_species_num_df<- rownames_to_column(OTU2, "OTU")
+
+all18S_species_final_df <- merge(all18S_species_df, all18S_species_num_df, by = "OTU")
+
+#Save
+write.csv(all18S_species_final_df,"R output/all18S_ASV.csv", row.names = FALSE)
+
+#SSU
+OTU1 = as.data.frame(tax_table(SSU_rare_ASV))
+SSU_species_df<- rownames_to_column(OTU1, "OTU")
+OTU2 = as.data.frame(otu_table(SSU_rare_ASV))
+SSU_species_num_df<- rownames_to_column(OTU2, "OTU")
+
+SSU_species_final_df <- merge(SSU_species_df, SSU_species_num_df, by = "OTU")
+
+#Save
+write.csv(SSU_species_final_df,"R output/SSU_ASV.csv", row.names = FALSE)
+
+
+#Leray
+OTU1 = as.data.frame(tax_table(Leray_rare_ASV))
+Leray_species_df<- rownames_to_column(OTU1, "OTU")
+OTU2 = as.data.frame(otu_table(Leray_rare_ASV))
+Leray_species_num_df<- rownames_to_column(OTU2, "OTU")
+
+Leray_species_final_df <- merge(Leray_species_df, Leray_species_num_df, by = "OTU")
+
+#Save
+write.csv(Leray_species_final_df,"R output/Leray_ASV.csv", row.names = FALSE)
+```
+
+# Filter ASVs to determine how many were given species-level assignments
+
+```{r species per ASV}
+
+#Use tax_mutate to edit the species level names
+tax_table(all18S_rare_ASV) <- tax_table(all18S_rare_ASV) %>%
+  tax_mutate(Species=gsub("_", " ", Species))
+
+tax_table(SSU_rare_ASV) <- tax_table(SSU_rare_ASV) %>%
+  tax_mutate(Species=gsub("_", " ", Species))
+
+tax_table(Leray_rare_ASV) <- tax_table(Leray_rare_ASV) %>%
+  tax_mutate(Species=gsub("_", " ", Species))
+
+
+#Calculate average community composition for each marker
+all18S_species <- all18S_rare_ASV %>%
+  transform_sample_counts(function(x) {x/sum(x)}) %>% #Transform to rel. abundance
+  psmelt() %>%                                        #Melt to long format
+  group_by(Kingdom, Phylum, Class, Order, Family, Genus, 
+           Species, OTU) %>%
+  dplyr::summarize(Mean = 
+                     mean(Abundance, na.rm=TRUE)) %>% #Calculate average
+  filter(Mean > 0.00) %>%                             #Filter 
+  arrange(Species)
+
+
+SSU_species <- SSU_rare_ASV %>%
+  transform_sample_counts(function(x) {x/sum(x)}) %>% #Transform to rel. abundance
+  psmelt() %>%                                        #Melt to long format
+  group_by(Kingdom, Phylum, Class, Order, Family, Genus, 
+           Species, OTU) %>%
+  dplyr::summarize(Mean = 
+                     mean(Abundance, na.rm=TRUE)) %>% #Calculate average
+  filter(Mean > 0.00) %>%                             #Filter 
+  arrange(Species)
+
+Leray_species <- Leray_rare_ASV %>%
+  transform_sample_counts(function(x) {x/sum(x)}) %>% #Transform to rel. abundance
+  psmelt() %>%                                        #Melt to long format
+  group_by(Kingdom, Phylum, Class, Order, Family, Genus, 
+           Species, OTU) %>%
+  dplyr::summarize(Mean = 
+                     mean(Abundance, na.rm=TRUE)) %>% #Calculate average
+  filter(Mean > 0.00) %>%                             #Filter 
+  arrange(Species)
+
+
+
+#Remove 'Unassigned Kingdom' and similar, since these can't be accurately compared across datasets
+species_all18S_filt <- all18S_species %>%
+  filter(!Species %in% 
+           c("uncultured eukaryote", "uncultured marine")) 
+
+species_SSU_filt <- SSU_species %>%
+  filter(!Species %in% 
+           c("d  Eukaryota Kingdom", "uncultured eukaryote", "uncultured marine",
+             "uncultured metazoan"))
+
+species_Leray_filt <- Leray_species %>%
+  filter(!Species %in% 
+           c("Unassigned Kingdom"))
+
+
+
+#Remove non species level assignments from the dataset
+#Remove non-species from all18S
+species_all18S_filt <- species_all18S_filt %>%
+  filter(!Species %in% 
+           c("Actiniaria Genus", "Anthoathecata Genus", "Aphragmophora Genus",
+             "Bivalvia Class", "Caenogastropoda Genus", "Calanoida Genus",
+             "Capitella sp.", "Capitellida Genus", "Chaetoceros Genus", 
+             "Clausia sp.", "Cyclopoida Genus", "Cylindrostoma cf.", 
+             "Dinophyceae Class", "Doris sp.", "Echinoidea Genus", 
+             "Enterogona Genus", "Eucarida Genus", "Eunicida Genus", 
+             "Gymnolaemata Class", "Heterobranchia Genus", "Holothuroidea Genus",
+             "Hydrozoa Class", "Labyrinthulomycetes Order", "Leptothecata Genus",
+             "Loxosomatidae Genus", "Macrostomida Genus", "Maxillopoda Class", 
+             "Monostilifera Genus", "Nemertean sp.", "Ochetostoma sp.",
+             "Ophiuroidea Genus", "Ostreoida Genus", "Palaeonemertea Genus", 
+             "Paleanotus sp.", "Peracarida Genus", "Phascolosomatiformes Genus", 
+             "Phyllochaetopterus sp.", "Phyllodocida Genus", 
+             "Poecilostomatoida Genus", "Polychaeta Class", "Polycladida Genus",
+             "Sabellida Genus", "Sabelliphilidae sp.", "Sagitta sp.", 
+             "Sessilia Genus", "Siphonophorae Genus", "Siphonostomatoida Genus",
+             "Spionida Genus", "Teleostei Genus", "Thalassionema Genus", 
+             "Veneroida Genus")) 
+
+#Remove non-species from SSU
+species_SSU_filt <- species_SSU_filt %>%
+  filter(!Species %in% 
+           c("Acanthometra sp.", "Actiniaria Genus", "Alcyonacea Genus", 
+             "Anthoathecata Genus", "Aspergillus Genus", 
+             "Bacillariophyceae Family", "Caenogastropoda Genus", 
+             "Calanoida Genus", "Catiniidae sp.", "Chaetoceros Genus",
+             "Chaetoceros sp.", "Coscinodiscus sp.", "Cyclopoida Genus",
+             "Diatomea Phylum", "Echiuroinea Genus", "Eucarida Genus", 
+             "Facetotecta sp.", "Gymnodoris sp.", "Harpacticoida Genus",
+             "Heterobranchia Genus", "Holothuroidea Genus", 
+             "Lecanoromycetes Class", "Lissomyema sp.", "Maxillopoda Class", 
+             "Mediophyceae Family", "Mediophyceae Genus", "Monostilifera Genus",
+             "Nematozoa Phylum", "Nemertean sp.", "Neoloricata Genus", 
+             "Ophiuroidea Genus", "Orbiniidae Genus", "Palaeonemertea Genus",
+             "Paleanotus sp.", "Phoroniformea Genus", "Phyllodocida Genus",
+             "Poecilostomatoida Genus", "Ptychoderidae Genus", 
+             "Sabellida Genus", "Sagitta sp.", "Siphonophorae Genus", 
+             "Spionida Genus", "Syndiniales Family", "Syndinium Genus", 
+             "Teleostei Genus", "Thalassionema sp.", "Veneroida Genus",
+             "uncultured Skeletonema", "Haplosporidian parasite"))
+
+#Remove non-species from Leray
+species_Leray_filt <- species_Leray_filt %>%
+  filter(!Species %in% 
+           c("Acartia Genus", "Annelida Phylum", "Aphragmophora Order", 
+             "Arachnida Class", "Arthropoda Phylum", "Bivalvia Class", 
+             "Bougainvillia Genus", "Calanoida Order", "Capitella Genus", 
+             "Clausia Genus", "Corambe Genus", "Corycaeidae Family", 
+             "Ctenostomatida Order", "Cyclopoida Order", "Decapoda Order",
+             "Dinophyceae Class", "Echinodermata Phylum", 
+             "Ectinosomatidae Family", "Edwardsia Genus", "Edwardsiidae Family",
+             "Enteropneusta Class", "Eumida Genus", "Gastropoda Class", 
+             "Hematodinium Genus", "Hemioniscus Genus", "Heptacarpus Genus",
+             "Hexanauplia Class", "Hydrozoa Class", "Isopoda Order", 
+             "Leotiomycetes Class", "Leptogorgia Genus", "Leptothecata Order",
+             "Leuconidae Family", "Lichenoporidae Family", "Loxosomella Genus",
+             "Malacostraca Class", "Membranipora Genus", "Metazoa Kingdom",
+             "Microsetella Genus", "Mollusca Phylum", "Monostilifera Order",
+             "Nemertea Phylum", "Nicolea Genus", "Nitzschia Genus", 
+             "Ophiuroidea Class", "Ostrea Genus", "Ostreidae Family",
+             "Paracalanus Genus", "Pentamera Genus", "Phoronida Phylum", 
+             "Phoronis Genus", "Phoronopsis Genus", "Phyllodocidae Family",
+             "Pinnotheridae Family", "Poecilostomatoida Order", 
+             "Polychaeta Class", "Polycladida Order", "Polynoidae Family",
+             "Pontellidae Family", "Pseudoceros Genus", "Pseudocerotidae Family",
+             "Rhabditida Order", "Sabellariidae Family", "Solidobalanus Genus", 
+             "Spiochaetopterus Genus", "Tubulanus Genus", "Carcinonemertes Genus"))
+
+```
+
+# Filter ASVs for NIS to get individual ASVs for each NIS
+
+```{r ASV NIS}
+
+#Use tax_mutate to edit the species level names
+tax_table(all18S_rare_ASV) <- tax_table(all18S_rare_ASV) %>%
+  tax_mutate(Species=gsub("_", " ", Species))
+
+tax_table(SSU_rare_ASV) <- tax_table(SSU_rare_ASV) %>%
+  tax_mutate(Species=gsub("_", " ", Species))
+
+tax_table(Leray_rare_ASV) <- tax_table(Leray_rare_ASV) %>%
+  tax_mutate(Species=gsub("_", " ", Species))
+
+#Filter phyloseq objects based on NIS list
+all18S_ASV_rare_NIS <- subset_taxa(all18S_rare_ASV, Species %in% NIS_chr)
+SSU_ASV_rare_NIS <- subset_taxa(SSU_rare_ASV, Species %in% NIS_chr)
+Leray_ASV_rare_NIS <- subset_taxa(Leray_rare_ASV, Species %in% NIS_chr)
+
+#View tax_table of phyloseq objects
+View(tax_table(all18S_ASV_rare_NIS))
+View(tax_table(SSU_ASV_rare_NIS))
+View(tax_table(Leray_ASV_rare_NIS))
+
+#View ASV tables of phyloseq objecs
+View(otu_table(all18S_ASV_rare_NIS))
+View(otu_table(SSU_ASV_rare_NIS))
+View(otu_table(Leray_ASV_rare_NIS))
+
 ```
