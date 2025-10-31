@@ -997,10 +997,10 @@ all18S
 sample_names(all18S_rare_alpha) <- paste(gsub("-", "_", sample_names(all18S_rare_alpha)), sep = "_")
 
 #Calculating richness - Shannon diversity and number of observations (Observed) in a new dataframe
-all18S_richness_rare <- data.frame(estimate_richness(all18S_rare_alpha, measures = c("Shannon", "Observed")))
+all18S_richness_rare <- data.frame(estimate_richness(all18S_rare_alpha, measures = c("Shannon", "Observed", "Chao1")))
 
 all18S_richness_rare <- setNames(cbind(rownames(all18S_richness_rare), all18S_richness_rare, row.names = NULL), 
-                     c("ID", "Observed", "Shannon"))
+                     c("ID", "Observed", "Shannon", "Chao1"))
 
 #Add the sample metadata to the dataframe
 s <- data.frame(sample_data(all18S_rare_alpha))
@@ -1484,9 +1484,10 @@ print(all_rarecurve2)
 #Combine with the sample coverage plot using patchwork
 rarecurve_combo <- all_rarecurve2 + sample_cov_rarecurve
 
-#Save as an png file
-ggsave(filename="R output/Fig1_combined_rarecurve_OTU.png", 
-       plot=rarecurve_combo, width=10, height=4, device=png)
+#Save as an svg file
+ggsave(filename="R output/Fig1_combined_rarecurve_OTU.svg", 
+       plot=rarecurve_combo, width=10, height=4, device=svg)
+
 
 ```
 
@@ -1975,7 +1976,7 @@ ggsave(filename="R output/Combined_rare_tank.svg",
 
 ## NMDS plots
 
-Tranform dataframes to relative abundance
+Transform dataframes to relative abundance
 
 ```{r rel abun transform}
 
@@ -4015,8 +4016,8 @@ print(all_rarecurve_species2)
 rarecurve_species_combined <- all_rarecurve_species2 + sample_cov_rarecurve
 
 #Save as an png file
-ggsave(filename="R output/Combined_rarecurve_species.png", 
-       plot=rarecurve_species_combined, width=10, height=4, device=png)
+ggsave(filename="R output/Combined_rarecurve_species.svg", 
+       plot=rarecurve_species_combined, width=10, height=4, device=svg)
 
 ```
 

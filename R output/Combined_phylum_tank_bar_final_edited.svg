@@ -37,14 +37,14 @@
      inkscape:pageopacity="0"
      inkscape:pageshadow="2"
      inkscape:window-width="1920"
-     inkscape:window-height="974"
+     inkscape:window-height="1009"
      id="namedview2625"
      showgrid="false"
-     inkscape:zoom="1.1055559"
+     inkscape:zoom="1.1103093"
      inkscape:cx="492.54506"
      inkscape:cy="185.09087"
-     inkscape:window-x="-11"
-     inkscape:window-y="-11"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
      inkscape:window-maximized="1"
      inkscape:current-layer="svg2623"
      inkscape:document-rotation="0" />
@@ -4900,24 +4900,31 @@
        height="100%" />
   </g>
   <g
-     fill="rgb(0%, 0%, 0%)"
+     fill="#000000"
      fill-opacity="1"
-     id="g1399">
+     id="g1399"
+     transform="translate(-26)">
     <use
        xlink:href="#glyph-5-4"
-       x="380.425781"
+       x="380.42578"
        y="21.40625"
-       id="use1393" />
+       id="use1393"
+       width="100%"
+       height="100%" />
     <use
        xlink:href="#glyph-5-4"
-       x="389.230078"
+       x="389.23007"
        y="21.40625"
-       id="use1395" />
+       id="use1395"
+       width="100%"
+       height="100%" />
     <use
        xlink:href="#glyph-5-5"
-       x="398.034375"
+       x="398.03436"
        y="21.40625"
-       id="use1397" />
+       id="use1397"
+       width="100%"
+       height="100%" />
   </g>
   <path
      fill-rule="nonzero"
@@ -6740,36 +6747,6 @@
        height="100%" />
   </g>
   <g
-     fill="rgb(0%, 0%, 0%)"
-     fill-opacity="1"
-     id="g1895">
-    <use
-       xlink:href="#glyph-5-6"
-       x="624.6875"
-       y="21.40625"
-       id="use1885" />
-    <use
-       xlink:href="#glyph-5-7"
-       x="632.028711"
-       y="21.40625"
-       id="use1887" />
-    <use
-       xlink:href="#glyph-5-8"
-       x="639.369922"
-       y="21.40625"
-       id="use1889" />
-    <use
-       xlink:href="#glyph-5-0"
-       x="643.765625"
-       y="21.40625"
-       id="use1891" />
-    <use
-       xlink:href="#glyph-5-9"
-       x="651.106836"
-       y="21.40625"
-       id="use1893" />
-  </g>
-  <g
      fill="#000000"
      fill-opacity="1"
      id="g1909"
@@ -8124,4 +8101,15 @@
        d="m 654.1875,464.28125 h 87.41406 V 49.582031 H 654.1875 Z m 0,0"
        id="path1577-9-5" />
   </g>
+  <text
+     xml:space="preserve"
+     style="font-style:normal;font-weight:normal;font-size:13.3333px;line-height:1.25;font-family:sans-serif;fill:#000000;fill-opacity:1;stroke:none"
+     x="586.39355"
+     y="20.668453"
+     id="text1064"><tspan
+       sodipodi:role="line"
+       id="tspan1062"
+       x="586.39355"
+       y="20.668453"
+       style="font-size:13.3333px">COI</tspan></text>
 </svg>
