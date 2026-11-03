@@ -14,8 +14,9 @@ and table in the manuscript and its Supplemental Information.
 > diversity carried in the ballast water of a single vessel. *Management of Biological
 > Invasions* (in review).
 
-A preprint is available on bioRxiv:
-[www.biorxiv.org/content/biorxiv/early/2026/05/11/2026.05.07.723533.full.pdf](https://www.biorxiv.org/content/biorxiv/early/2026/05/11/2026.05.07.723533.full.pdf)
+A preprint is available on bioRxiv, posted 11 May 2026:
+[doi.org/10.64898/2026.05.07.723533](https://doi.org/10.64898/2026.05.07.723533)
+Note that the author list on the preprint differs from the author list above.
 
 ## Study in brief
 
@@ -74,14 +75,34 @@ Open the `.Rproj` file and knit `QIIME2-multi-locus-analysis-R.Rmd`. It expects 
 from the repository root, since all paths are relative to it.
 
 Upstream processing was done in **QIIME2 version 2023.7**; the parameters used at each
-step are recorded inside the QIIME2 artifacts themselves. The R analysis was run under
-**RStudio 2024.9.0.375**.
+step are recorded inside the QIIME2 artifacts themselves.
 
-Required packages: `qiime2R`, `phyloseq`, `phyloseq.extended`, `speedyseq`, `microViz`,
-`microbiome`, `dada2`, `DECIPHER`, `Biostrings`, `iNEXT` (3.0.1), `vegan`,
-`SuperExactTest`, `DESeq2`, `ComplexHeatmap`, `ranacapa`, `tidyverse`, `patchwork`,
-`ggh4x`, `kableExtra`, `writexl`, `viridis`, `RColorBrewer`, `plotly`, `seecolor`,
-`plyr`, `reshape2`, `scales`.
+### Package versions
+
+The analysis was run under **R 4.5.2** with **Bioconductor 3.22**.
+
+Package versions are pinned with [renv](https://rstudio.github.io/renv/). To rebuild
+the exact library used here:
+
+```r
+install.packages("renv")   # if needed
+renv::restore()
+```
+
+`renv.lock` records every package with its exact version and its source. This matters
+for this project because only about half of the dependencies come from CRAN: seven are
+from Bioconductor (`phyloseq`, `DESeq2`, `ComplexHeatmap`, `DECIPHER`, `dada2`,
+`microbiome`, `Biostrings`) and five from GitHub (`qiime2R`, `speedyseq`, `microViz`,
+`ranacapa`, `phyloseq.extended`). Two of the GitHub packages carry development version
+numbers that do not identify a release, so the lockfile pins them by commit.
+
+Version differences are not cosmetic here: the OTU richness estimates shifted between
+the preprint and this version of the analysis because of a change in `DECIPHER`.
+
+`renv.lock` does not install R itself, so use R 4.5.2 to match exactly.
+
+Every knit ends with a `sessionInfo()` block, recorded in
+`QIIME2-multi-locus-analysis-R.md`, documenting the environment that produced that run.
 
 Notes:
 

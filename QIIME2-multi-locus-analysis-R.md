@@ -1,7 +1,7 @@
 multi-locus-analysis-R
 ================
 Sarah Brown
-2026-11-02
+2026-11-03
 
 - [1 Load packages](#1-load-packages)
 - [2 Import data](#2-import-data)
@@ -129,6 +129,7 @@ Sarah Brown
 - [15 Table S3](#15-table-s3)
 - [16 Table 4](#16-table-4)
 - [17 Export tables to Excel](#17-export-tables-to-excel)
+- [18 Session information](#18-session-information)
 
 # 1 Load packages
 
@@ -9018,7 +9019,7 @@ Combine these plots:
 #========================================================================
 # MANUSCRIPT FIGURE 1, panels C-D (submitted version: panels E and F)
 # Species-level accumulation and sample-coverage curves with the three
-# markers combined; this is the analysis the 272-species estimate comes from.
+# markers combined, over the 14 samples sequenced for all three markers.
 # Output: R output/Combined_rarecurve_Species_grouped.png
 #========================================================================
 
@@ -10519,7 +10520,9 @@ species_at_confidence <- function(threshold) {
   occ_SSU    <- species_occurrence(SSU_rare_ASV,    conf_SSU,    threshold)
   occ_Leray  <- species_occurrence(Leray_rare_ASV,  conf_Leray,  threshold)
 
-#Combined-marker analysis uses only the samples present in all three datasets (n = 15)
+#Combined-marker analysis uses only the samples present in all three datasets.
+#This is 14, derived here by intersection rather than from the exclusion lists,
+#so it was unaffected by the "VNT-57-07" typo corrected above.
   shared_ids <- Reduce(intersect, list(unique(occ_all18S$ID),
                                        unique(occ_SSU$ID),
                                        unique(occ_Leray$ID)))
@@ -10537,8 +10540,10 @@ species_at_confidence <- function(threshold) {
     mutate(Threshold = threshold, .before = 1)
 }
 
-#0.7 is the published analysis and should reproduce Table 4 (41 / 61 / 108 observed),
-#the COI-only estimate (209) and the combined estimate (272; 95% CI 223-321)
+#0.7 is the published analysis. It currently gives Table 4 observed counts of
+#41 / 61 / 107, a COI-only estimate of 204, and a combined estimate of 268
+#(95% CI 218-317) over 14 samples - the values reported in the revision.
+#The initial submission reported 272 (223-321) from a 15-sample combined set.
 confidence_sensitivity <- map_dfr(c(0.7, 0.8, 0.9, 0.95), species_at_confidence) %>%
   mutate(across(c(Estimated, LCL, UCL), ~ round(.x, 0)))
 
@@ -12981,7 +12986,7 @@ knitr::kable(table_S3, caption = "Table S3. Non-native species-level assignments
 
 <div style="border: 1px solid #ddd; padding: 5px; overflow-x: scroll; width:100%; ">
 
-<table class="table table-striped" style="margin-left: auto; margin-right: auto;">
+<table class="table table-striped" style="color: black; margin-left: auto; margin-right: auto;">
 
 <caption>
 
@@ -19244,3 +19249,106 @@ cat("wrote R output/Supplementary_tables.xlsx (", length(supplementary_tables), 
 ```
 
     ## wrote R output/Supplementary_tables.xlsx ( 15 sheets )
+
+# 18 Session information
+
+Recorded on every knit, so the exact environment that produced these
+results is documented alongside them. Package versions and sources are
+pinned in renv.lock; run renv::restore() to reproduce the library. See
+the README.
+
+``` r
+cat("Knit:", format(Sys.time(), "%Y-%m-%d %H:%M:%S %Z"), "\n")
+```
+
+    ## Knit: 2026-11-03 11:57:46 EST
+
+``` r
+sessionInfo()
+```
+
+    ## R version 4.5.2 (2025-10-31 ucrt)
+    ## Platform: x86_64-w64-mingw32/x64
+    ## Running under: Windows 11 x64 (build 26100)
+    ## 
+    ## Matrix products: default
+    ##   LAPACK version 3.12.1
+    ## 
+    ## locale:
+    ## [1] LC_COLLATE=English_United States.utf8 
+    ## [2] LC_CTYPE=English_United States.utf8   
+    ## [3] LC_MONETARY=English_United States.utf8
+    ## [4] LC_NUMERIC=C                          
+    ## [5] LC_TIME=English_United States.utf8    
+    ## 
+    ## time zone: America/New_York
+    ## tzcode source: internal
+    ## 
+    ## attached base packages:
+    ## [1] stats4    grid      stats     graphics  grDevices datasets  utils    
+    ## [8] methods   base     
+    ## 
+    ## other attached packages:
+    ##  [1] writexl_1.5.4                iNEXT_3.0.2                 
+    ##  [3] microbiome_1.32.0            dada2_1.38.0                
+    ##  [5] Rcpp_1.1.1-1                 DECIPHER_3.6.0              
+    ##  [7] Biostrings_2.78.0            XVector_0.50.0              
+    ##  [9] speedyseq_0.5.3.9021         SuperExactTest_1.2.0        
+    ## [11] microViz_0.13.1              kableExtra_1.4.0            
+    ## [13] ggh4x_0.3.1                  lubridate_1.9.5             
+    ## [15] forcats_1.0.1                stringr_1.6.0               
+    ## [17] purrr_1.2.2                  readr_2.2.0                 
+    ## [19] tidyverse_2.0.0              tibble_3.3.1                
+    ## [21] seecolor_0.2.0               plotly_4.12.0               
+    ## [23] ComplexHeatmap_2.26.1        RColorBrewer_1.1-3          
+    ## [25] patchwork_1.3.2              DESeq2_1.50.2               
+    ## [27] SummarizedExperiment_1.40.0  Biobase_2.70.0              
+    ## [29] MatrixGenerics_1.22.0        matrixStats_1.5.0           
+    ## [31] GenomicRanges_1.62.1         Seqinfo_1.0.0               
+    ## [33] IRanges_2.44.0               S4Vectors_0.48.0            
+    ## [35] BiocGenerics_0.56.0          generics_0.1.4              
+    ## [37] viridis_0.6.5                viridisLite_0.4.3           
+    ## [39] tidyr_1.3.2                  ranacapa_0.1.0              
+    ## [41] phyloseq.extended_0.0.0.9000 phyloseq_1.54.2             
+    ## [43] reshape2_1.4.5               scales_1.4.0                
+    ## [45] dplyr_1.2.1                  plyr_1.8.9                  
+    ## [47] vegan_2.7-3                  permute_0.9-10              
+    ## [49] ggplot2_4.0.3                qiime2R_0.99.6              
+    ## 
+    ## loaded via a namespace (and not attached):
+    ##   [1] rstudioapi_0.19.0        jsonlite_2.0.0           shape_1.4.6.1           
+    ##   [4] magrittr_2.0.4           farver_2.1.2             rmarkdown_2.31          
+    ##   [7] GlobalOptions_0.1.4      vctrs_0.7.1              multtest_2.66.0         
+    ##  [10] Rsamtools_2.26.0         base64enc_0.1-6          htmltools_0.5.9         
+    ##  [13] S4Arrays_1.10.1          truncnorm_1.0-9          Rhdf5lib_1.32.0         
+    ##  [16] SparseArray_1.10.10      Formula_1.2-5            rhdf5_2.54.1            
+    ##  [19] htmlwidgets_1.6.4        GenomicAlignments_1.46.0 igraph_2.3.0            
+    ##  [22] lifecycle_1.0.5          iterators_1.0.14         pkgconfig_2.0.3         
+    ##  [25] Matrix_1.7-4             R6_2.6.1                 fastmap_1.2.0           
+    ##  [28] clue_0.3-68              digest_0.6.39            colorspace_2.1-2        
+    ##  [31] ShortRead_1.68.0         textshaping_1.0.5        Hmisc_5.2-6             
+    ##  [34] hwriter_1.3.2.1          labeling_0.4.3           timechange_0.4.0        
+    ##  [37] httr_1.4.8               abind_1.4-8              mgcv_1.9-3              
+    ##  [40] compiler_4.5.2           withr_3.0.3              doParallel_1.0.17       
+    ##  [43] htmlTable_2.5.0          S7_0.2.2                 backports_1.5.1         
+    ##  [46] BiocParallel_1.44.0      DBI_1.3.0                MASS_7.3-65             
+    ##  [49] DelayedArray_0.36.1      rjson_0.2.23             biomformat_1.38.3       
+    ##  [52] tools_4.5.2              foreign_0.8-90           otel_0.2.0              
+    ##  [55] ape_5.8-1                nnet_7.3-20              glue_1.8.0              
+    ##  [58] nlme_3.1-168             rhdf5filters_1.22.0      Rtsne_0.17              
+    ##  [61] checkmate_2.3.4          cluster_2.1.8.2          ade4_1.7-24             
+    ##  [64] gtable_0.3.6             tzdb_0.5.0               data.table_1.18.2.1     
+    ##  [67] hms_1.1.4                utf8_1.2.6               xml2_1.6.0              
+    ##  [70] foreach_1.5.2            pillar_1.11.1            circlize_0.4.18         
+    ##  [73] splines_4.5.2            lattice_0.22-7           deldir_2.0-4            
+    ##  [76] renv_1.2.3               survival_3.8-3           tidyselect_1.2.1        
+    ##  [79] locfit_1.5-9.12          knitr_1.51               gridExtra_2.3           
+    ##  [82] svglite_2.2.2            zCompositions_1.6.1      xfun_0.59               
+    ##  [85] DT_0.34.0                stringi_1.8.7            lazyeval_0.2.3          
+    ##  [88] yaml_2.3.12              cigarillo_1.0.0          evaluate_1.0.5          
+    ##  [91] codetools_0.2-20         interp_1.1-6             BiocManager_1.30.27     
+    ##  [94] cli_3.6.5                RcppParallel_5.1.11-2    rpart_4.1.24            
+    ##  [97] systemfonts_1.3.2        png_0.1-9                parallel_4.5.2          
+    ## [100] jpeg_0.1-11              latticeExtra_0.6-31      bitops_1.0-9            
+    ## [103] pwalign_1.6.0            crayon_1.5.3             GetoptLong_1.1.1        
+    ## [106] rlang_1.2.0

@@ -5935,3 +5935,13 @@ write_xlsx(supplementary_tables, "R output/Supplementary_tables.xlsx")
 cat("wrote R output/Manuscript_tables.xlsx (", length(manuscript_tables), "sheets )\n")
 cat("wrote R output/Supplementary_tables.xlsx (", length(supplementary_tables), "sheets )\n")
 ```
+
+# Session information
+
+Recorded on every knit, so the exact environment that produced these results is documented alongside them. Package versions and sources are pinned in renv.lock; run renv::restore() to reproduce the library. See the README.
+
+```{r session info}
+
+cat("Knit:", format(Sys.time(), "%Y-%m-%d %H:%M:%S %Z"), "\n")
+sessionInfo()
+```
