@@ -1,7 +1,7 @@
 multi-locus-analysis-R
 ================
 Sarah Brown
-2025-06-05
+2026-11-02
 
 - [1 Load packages](#1-load-packages)
 - [2 Import data](#2-import-data)
@@ -13,15 +13,16 @@ Sarah Brown
   - [3.4 Clean COI taxonomy](#34-clean-coi-taxonomy)
   - [3.5 Examine the number of reads and
     ASV’s](#35-examine-the-number-of-reads-and-asvs)
-  - [3.6 Create a table displaying the number of reads per
-    sample](#36-create-a-table-displaying-the-number-of-reads-per-sample)
-  - [3.7 Filter samples](#37-filter-samples)
-  - [3.8 Plot rarefaction curves per
-    sample](#38-plot-rarefaction-curves-per-sample)
-  - [3.9 General taxonomy fix](#39-general-taxonomy-fix)
-  - [3.10 Convert ASVs to OTUs using
-    speedyseq](#310-convert-asvs-to-otus-using-speedyseq)
-  - [3.11 Agglomerate by species](#311-agglomerate-by-species)
+  - [3.6 Remove singletons](#36-remove-singletons)
+  - [3.7 Create a table displaying the number of reads per
+    sample](#37-create-a-table-displaying-the-number-of-reads-per-sample)
+  - [3.8 Filter samples](#38-filter-samples)
+  - [3.9 Plot rarefaction curves per
+    sample](#39-plot-rarefaction-curves-per-sample)
+  - [3.10 General taxonomy fix](#310-general-taxonomy-fix)
+  - [3.11 Convert ASVs to OTUs using
+    speedyseq](#311-convert-asvs-to-otus-using-speedyseq)
+  - [3.12 Agglomerate by species](#312-agglomerate-by-species)
 - [4 Alpha diversity - no
   rarefaction](#4-alpha-diversity---no-rarefaction)
   - [4.1 Calculate Shannon diversity and the number of species observed
@@ -43,56 +44,65 @@ Sarah Brown
       type](#441-reads-tank-and-marker-type)
     - [4.4.2 Reads: marker type](#442-reads-marker-type)
 - [5 Rarefy ASVs](#5-rarefy-asvs)
-- [6 Rarefy OTUs](#6-rarefy-otus)
-  - [6.1 Alpha diversity - with
-    rarefaction](#61-alpha-diversity---with-rarefaction)
-    - [6.1.1 Calculate Shannon diversity and the number of species
+  - [5.1 Rarefy OTUs](#51-rarefy-otus)
+  - [5.2 Species-level subsets](#52-species-level-subsets)
+  - [5.3 Alpha diversity - with
+    rarefaction](#53-alpha-diversity---with-rarefaction)
+    - [5.3.1 Calculate Shannon diversity and the number of species
       observed per
-      sample](#611-calculate-shannon-diversity-and-the-number-of-species-observed-per-sample)
-    - [6.1.2 Create alpha diversity
-      boxplots](#612-create-alpha-diversity-boxplots)
-  - [6.2 Alpha diversity statistics](#62-alpha-diversity-statistics)
-    - [6.2.1 Pairwise Shannon
-      diversity](#621-pairwise-shannon-diversity)
-    - [6.2.2 Pairwise richness](#622-pairwise-richness)
-    - [6.2.3 Shannon - Tank](#623-shannon---tank)
-    - [6.2.4 Richness - Tank](#624-richness---tank)
-  - [6.3 Rarefaction and extrapolation
-    curves](#63-rarefaction-and-extrapolation-curves)
-    - [6.3.1 Combined R+E curves](#631-combined-re-curves)
-    - [6.3.2 Individual ballast water tanks per
-      marker](#632-individual-ballast-water-tanks-per-marker)
-  - [6.4 NMDS plots](#64-nmds-plots)
-    - [6.4.1 Individual markers](#641-individual-markers)
-- [7 Community composition (ASVs from here
-  down)](#7-community-composition-asvs-from-here-down)
-  - [7.1 Phylum level plots](#71-phylum-level-plots)
-    - [7.1.1 Edit Phylum names](#711-edit-phylum-names)
-    - [7.1.2 Create a manual color scale
-      function](#712-create-a-manual-color-scale-function)
-    - [7.1.3 Group by tank and sample
-      number](#713-group-by-tank-and-sample-number)
-    - [7.1.4 Group by tank and sample number with taxa = \<1% grouped
-      together](#714-group-by-tank-and-sample-number-with-taxa--1-grouped-together)
-    - [7.1.5 Average community composition for each
-      marker](#715-average-community-composition-for-each-marker)
-- [8 Multi-set Intersection
-  Analysis](#8-multi-set-intersection-analysis)
-  - [8.1 Species level](#81-species-level)
-    - [8.1.1 Edit Species names](#811-edit-species-names)
-    - [8.1.2 Make dataframes, edit to remove
-      non-species](#812-make-dataframes-edit-to-remove-non-species)
-    - [8.1.3 Using SuperExactTest](#813-using-superexacttest)
-  - [8.2 Phylum level](#82-phylum-level)
-    - [8.2.1 Using SuperExactTest](#821-using-superexacttest)
-- [9 Rarefaction curves - species
-  level](#9-rarefaction-curves---species-level)
-  - [9.1 Grouped markers](#91-grouped-markers)
-    - [9.1.1 Print sample coverage
-      values](#911-print-sample-coverage-values)
-    - [9.1.2 Point estimation function](#912-point-estimation-function)
-  - [9.2 Individual markers](#92-individual-markers)
-    - [9.2.1 Point estimation function](#921-point-estimation-function)
+      sample](#531-calculate-shannon-diversity-and-the-number-of-species-observed-per-sample)
+    - [5.3.2 Create alpha diversity
+      boxplots](#532-create-alpha-diversity-boxplots)
+  - [5.4 Alpha diversity statistics](#54-alpha-diversity-statistics)
+    - [5.4.1 Pairwise Shannon
+      diversity](#541-pairwise-shannon-diversity)
+    - [5.4.2 Pairwise richness](#542-pairwise-richness)
+    - [5.4.3 Shannon - Tank](#543-shannon---tank)
+    - [5.4.4 Richness - Tank](#544-richness---tank)
+  - [5.5 Rarefaction and extrapolation
+    curves](#55-rarefaction-and-extrapolation-curves)
+    - [5.5.1 Combined R+E curves (OTU
+      level)](#551-combined-re-curves-otu-level)
+    - [5.5.2 Individual ballast water tanks per
+      marker](#552-individual-ballast-water-tanks-per-marker)
+  - [5.6 NMDS plots](#56-nmds-plots)
+    - [5.6.1 Individual markers](#561-individual-markers)
+- [6 Community composition (ASVs from here
+  down)](#6-community-composition-asvs-from-here-down)
+  - [6.1 Phylum level plots](#61-phylum-level-plots)
+    - [6.1.1 Edit Phylum names](#611-edit-phylum-names)
+    - [6.1.2 Create a manual color scale
+      function](#612-create-a-manual-color-scale-function)
+    - [6.1.3 Group by tank and sample
+      number](#613-group-by-tank-and-sample-number)
+    - [6.1.4 Group by tank and sample number with taxa = \<1% grouped
+      together](#614-group-by-tank-and-sample-number-with-taxa--1-grouped-together)
+    - [6.1.5 Average community composition for each
+      marker](#615-average-community-composition-for-each-marker)
+- [7 Multi-set Intersection
+  Analysis](#7-multi-set-intersection-analysis)
+  - [7.1 Species level](#71-species-level)
+    - [7.1.1 Edit Species names](#711-edit-species-names)
+    - [7.1.2 Make dataframes, edit to remove
+      non-species](#712-make-dataframes-edit-to-remove-non-species)
+    - [7.1.3 Verify the species-level
+      filter](#713-verify-the-species-level-filter)
+    - [7.1.4 Using SuperExactTest](#714-using-superexacttest)
+  - [7.2 Phylum level](#72-phylum-level)
+    - [7.2.1 Using SuperExactTest](#721-using-superexacttest)
+- [8 Rarefaction curves - species
+  level](#8-rarefaction-curves---species-level)
+  - [8.1 Grouped markers](#81-grouped-markers)
+    - [8.1.1 Combined R+E curves across markers (OTU
+      level)](#811-combined-re-curves-across-markers-otu-level)
+    - [8.1.2 Print sample coverage
+      values](#812-print-sample-coverage-values)
+    - [8.1.3 Point estimation function](#813-point-estimation-function)
+  - [8.2 Individual markers](#82-individual-markers)
+    - [8.2.1 Point estimation function](#821-point-estimation-function)
+    - [8.2.2 Tables 2 and 3 - species
+      level](#822-tables-2-and-3---species-level)
+- [9 Testing classifier confidence](#9-testing-classifier-confidence)
 - [10 NMDS plots](#10-nmds-plots)
   - [10.1 Combined markers](#101-combined-markers)
     - [10.1.1 Phylum level](#1011-phylum-level)
@@ -112,8 +122,13 @@ Sarah Brown
     taxonomy](#121-asv-tables-with-edited-taxonomy)
 - [13 Filter ASVs to determine how many were given species-level
   assignments](#13-filter-asvs-to-determine-how-many-were-given-species-level-assignments)
+  - [13.1 Proportion of ASVs with a species-level
+    assignment](#131-proportion-of-asvs-with-a-species-level-assignment)
 - [14 Filter ASVs for NIS to get individual ASVs for each
   NIS](#14-filter-asvs-for-nis-to-get-individual-asvs-for-each-nis)
+- [15 Table S3](#15-table-s3)
+- [16 Table 4](#16-table-4)
+- [17 Export tables to Excel](#17-export-tables-to-excel)
 
 # 1 Load packages
 
@@ -125,10 +140,6 @@ library(vegan)
 
     ## Loading required package: permute
 
-    ## Loading required package: lattice
-
-    ## This is vegan 2.6-6.1
-
 ``` r
 library(plyr)
 library(dplyr)
@@ -139,8 +150,7 @@ library(dplyr)
 
     ## The following objects are masked from 'package:plyr':
     ## 
-    ##     arrange, count, desc, failwith, id, mutate, rename, summarise,
-    ##     summarize
+    ##     arrange, count, desc, mutate, rename, summarise, summarize
 
     ## The following objects are masked from 'package:stats':
     ## 
@@ -156,16 +166,7 @@ library(grid)
 library(reshape2)
 library(phyloseq)
 library(phyloseq.extended)
-```
-
-    ## 
-    ## Attaching package: 'phyloseq.extended'
-
-    ## The following object is masked from 'package:phyloseq':
-    ## 
-    ##     UniFrac
-
-``` r
+library(ranacapa)
 library(tidyr)
 ```
 
@@ -199,12 +200,26 @@ library(DESeq2)
 
     ## Loading required package: BiocGenerics
 
+    ## Loading required package: generics
+
+    ## 
+    ## Attaching package: 'generics'
+
+    ## The following object is masked from 'package:dplyr':
+    ## 
+    ##     explain
+
+    ## The following objects are masked from 'package:base':
+    ## 
+    ##     as.difftime, as.factor, as.ordered, intersect, is.element, setdiff,
+    ##     setequal, union
+
     ## 
     ## Attaching package: 'BiocGenerics'
 
-    ## The following objects are masked from 'package:dplyr':
+    ## The following object is masked from 'package:dplyr':
     ## 
-    ##     combine, intersect, setdiff, union
+    ##     combine
 
     ## The following objects are masked from 'package:stats':
     ## 
@@ -214,10 +229,10 @@ library(DESeq2)
     ## 
     ##     anyDuplicated, aperm, append, as.data.frame, basename, cbind,
     ##     colnames, dirname, do.call, duplicated, eval, evalq, Filter, Find,
-    ##     get, grep, grepl, intersect, is.unsorted, lapply, Map, mapply,
-    ##     match, mget, order, paste, pmax, pmax.int, pmin, pmin.int,
-    ##     Position, rank, rbind, Reduce, rownames, sapply, setdiff, table,
-    ##     tapply, union, unique, unsplit, which.max, which.min
+    ##     get, grep, grepl, is.unsorted, lapply, Map, mapply, match, mget,
+    ##     order, paste, pmax, pmax.int, pmin, pmin.int, Position, rank,
+    ##     rbind, Reduce, rownames, sapply, saveRDS, table, tapply, unique,
+    ##     unsplit, which.max, which.min
 
     ## 
     ## Attaching package: 'S4Vectors'
@@ -265,7 +280,7 @@ library(DESeq2)
 
     ## Loading required package: GenomicRanges
 
-    ## Loading required package: GenomeInfoDb
+    ## Loading required package: Seqinfo
 
     ## Loading required package: SummarizedExperiment
 
@@ -335,7 +350,7 @@ library(ComplexHeatmap)
 ```
 
     ## ========================================
-    ## ComplexHeatmap version 2.20.0
+    ## ComplexHeatmap version 2.26.1
     ## Bioconductor page: http://bioconductor.org/packages/ComplexHeatmap/
     ## Github page: https://github.com/jokergoo/ComplexHeatmap
     ## Documentation: http://jokergoo.github.io/ComplexHeatmap-reference
@@ -395,9 +410,9 @@ library(tidyverse)
 ```
 
     ## ── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
-    ## ✔ forcats   1.0.0     ✔ readr     2.1.5
-    ## ✔ lubridate 1.9.4     ✔ stringr   1.5.1
-    ## ✔ purrr     1.0.2
+    ## ✔ forcats   1.0.1     ✔ readr     2.2.0
+    ## ✔ lubridate 1.9.5     ✔ stringr   1.6.0
+    ## ✔ purrr     1.2.2
 
     ## ── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
     ## ✖ lubridate::%within%()    masks IRanges::%within%()
@@ -410,10 +425,8 @@ library(tidyverse)
     ## ✖ IRanges::desc()          masks dplyr::desc(), plyr::desc()
     ## ✖ purrr::discard()         masks scales::discard()
     ## ✖ S4Vectors::expand()      masks tidyr::expand()
-    ## ✖ dplyr::failwith()        masks plyr::failwith()
     ## ✖ plotly::filter()         masks dplyr::filter(), stats::filter()
     ## ✖ S4Vectors::first()       masks dplyr::first()
-    ## ✖ dplyr::id()              masks plyr::id()
     ## ✖ dplyr::lag()             masks stats::lag()
     ## ✖ plotly::mutate()         masks dplyr::mutate(), plyr::mutate()
     ## ✖ BiocGenerics::Position() masks ggplot2::Position(), base::Position()
@@ -443,7 +456,7 @@ library(patchwork)
 library(microViz)
 ```
 
-    ## microViz version 0.12.3 - Copyright (C) 2021-2024 David Barnett
+    ## microViz version 0.13.1 - Copyright (C) 2021-2026 David Barnett
     ## Attaching package: 'microViz'
     ## The following object is masked from 'package:plotly':
     ## 
@@ -467,7 +480,7 @@ library(SuperExactTest)
     ## 
     ##     intersect, union
     ## 
-    ## The following object is masked from 'package:GenomeInfoDb':
+    ## The following object is masked from 'package:Seqinfo':
     ## 
     ##     intersect
     ## 
@@ -480,6 +493,10 @@ library(SuperExactTest)
     ##     intersect, union
     ## 
     ## The following objects are masked from 'package:BiocGenerics':
+    ## 
+    ##     intersect, union
+    ## 
+    ## The following objects are masked from 'package:generics':
     ## 
     ##     intersect, union
     ## 
@@ -546,9 +563,14 @@ library(microbiome)
     ##     
     ## 
     ## 
-    ##  Copyright (C) 2011-2023 Leo Lahti, 
+    ##  Copyright (C) 2011-2025 Leo Lahti, 
     ##     Sudarshan Shetty et al. <microbiome.github.io>
-    ## 
+    ##     
+    ##  
+    ##     Note: we recommend switching to the SummarizedExperiment
+    ##     framework, see microbiome.github.io/OMA and the mia package.
+    ##     Minimum maintenance is provided microbiome R package but the
+    ##     development efforts have switched to mia.
     ## 
     ## Attaching package: 'microbiome'
     ## 
@@ -572,10 +594,6 @@ library(microbiome)
     ## 
     ##     transform
     ## 
-    ## The following objects are masked from 'package:phyloseq.extended':
-    ## 
-    ##     plot_composition, top_taxa
-    ## 
     ## The following object is masked from 'package:scales':
     ## 
     ##     alpha
@@ -594,6 +612,7 @@ library(microbiome)
 
 ``` r
 library(Biostrings)
+library(iNEXT)
 
 set.seed(163984)
 ```
@@ -609,61 +628,14 @@ all18S_physeq <- qza_to_phyloseq(
   taxonomy="Input files/BW-all18S-taxonomy-rescript-naive-bayes-classified.qza",
   metadata = "Input files/BW-oversampled-QIIME2-metadata-all18S.tsv"
 )
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
-#Add rep seqs to the refseq phyloseq slot; will need this to cluster ASVs into OTUs later
+#Add rep seqs to the refseq phyloseq slot
 all18S_reference_seqs <- readDNAStringSet(file = "Input files/BW-all18S-dna-sequences.fasta",
   format = "fasta", nrec = -1L, skip = 0L, seek.first.rec = FALSE, use.names = TRUE)
 
 #Add to the refseq file slot
 all18S_physeq <- merge_phyloseq(all18S_physeq, all18S_reference_seqs)
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 #Check the refseqs slot to make sure the sequence data loaded correctly
 refseq(all18S_physeq)
 ```
@@ -691,49 +663,14 @@ SSU_physeq <- qza_to_phyloseq(
   taxonomy="Input files/BW-SSU-taxonomy-rescript-naive-bayes-classified.qza",
   metadata = "Input files/BW-oversampled-QIIME2-metadata-SSU.tsv"
 )
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
-#Add rep seqs to the refseq phyloseq slot; will need this to cluster ASVs into OTUs later
+#Add rep seqs to the refseq phyloseq slot
 SSU_reference_seqs <- readDNAStringSet(file = "Input files/BW-SSU-dna-sequences.fasta",
   format = "fasta", nrec = -1L, skip = 0L, seek.first.rec = FALSE, use.names = TRUE)
 
 #Add to the refseq file slot
 SSU_physeq <- merge_phyloseq(SSU_physeq, SSU_reference_seqs)
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 #Check the refseqs slot to make sure the sequence data loaded correctly
 refseq(SSU_physeq)
 ```
@@ -761,49 +698,14 @@ Leray_physeq <- qza_to_phyloseq(
   taxonomy="Input files/BW-CO1-Leray-taxonomy-rescript-naive-bayes-classified.qza",
   metadata = "Input files/BW-oversampled-QIIME2-metadata-mlCOIintF.tsv"
 )
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
-#Add rep seqs to the refseq phyloseq slot; will need this to cluster ASVs into OTUs later
+#Add rep seqs to the refseq phyloseq slot
 Leray_reference_seqs <- readDNAStringSet(file = "Input files/BW-Leray-dna-sequences.fasta",
   format = "fasta", nrec = -1L, skip = 0L, seek.first.rec = FALSE, use.names = TRUE)
 
 #Add to the refseq file slot
 Leray_physeq <- merge_phyloseq(Leray_physeq, Leray_reference_seqs)
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 #Check the refseqs slot to make sure the sequence data loaded correctly
 refseq(Leray_physeq)
 ```
@@ -874,44 +776,11 @@ sample_data(all18S_physeq)
 sample_data(all18S_physeq)$Sample_number <- factor(sample_data(all18S_physeq)$Sample_number, 
                levels = c("1", "2", "3", "4", "5", "6", "7", "8", "9", "10"),
                labels = c("1", "2", "3", "4", "5", "6", "7", "8", "9", "10"))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 sample_data(all18S_physeq)$Tank <- factor(sample_data(all18S_physeq)$Tank, 
                levels = c("57", "58"),
                labels = c("Tank 57", "Tank 58"))
 ```
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
 
 SSU 18S
 
@@ -956,44 +825,11 @@ sample_data(SSU_physeq)
 sample_data(SSU_physeq)$Sample_number <- factor(sample_data(SSU_physeq)$Sample_number, 
                levels = c("1", "2", "3", "4", "5", "6", "7", "8", "9", "10"),
                labels = c("1", "2", "3", "4", "5", "6", "7", "8", "9", "10"))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 sample_data(SSU_physeq)$Tank <- factor(sample_data(SSU_physeq)$Tank, 
                levels = c("57", "58"),
                labels = c("Tank 57", "Tank 58"))
 ```
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
 
 COI Leray
 
@@ -1036,44 +872,11 @@ sample_data(Leray_physeq)
 sample_data(Leray_physeq)$Sample_number <- factor(sample_data(Leray_physeq)$Sample_number, 
                levels = c("1", "2", "3", "4", "5", "6", "7", "8", "9", "10"),
                labels = c("1", "2", "3", "4", "5", "6", "7", "8", "9", "10"))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 sample_data(Leray_physeq)$Tank <- factor(sample_data(Leray_physeq)$Tank, 
                levels = c("57", "58"),
                labels = c("Tank 57", "Tank 58"))
 ```
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
 
 ## 3.2 Examine sample data
 
@@ -1097,22 +900,6 @@ need to clean all18S.
 all18S_physeq <- subset_taxa(all18S_physeq, Class != "Insecta")
 ```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
 ## 3.4 Clean COI taxonomy
 
 COI taxonomy includes numbers; removing these.
@@ -1120,25 +907,7 @@ COI taxonomy includes numbers; removing these.
 ``` r
 #Remove numbers from F230 taxonomy
 tax_table(Leray_physeq)[, colnames(tax_table(Leray_physeq))] <- gsub(tax_table(Leray_physeq)[, colnames(tax_table(Leray_physeq))],     pattern = "_[0-9]+", replacement = "")
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 #View the relabeled F230 tax_table
 knitr::kable(head(tax_table(Leray_physeq))) %>% 
   kableExtra::kable_styling("striped") %>% 
@@ -1148,191 +917,322 @@ knitr::kable(head(tax_table(Leray_physeq))) %>%
 <div style="border: 1px solid #ddd; padding: 5px; overflow-x: scroll; width:100%; ">
 
 <table class="table table-striped" style="color: black; margin-left: auto; margin-right: auto;">
+
 <thead>
+
 <tr>
+
 <th style="text-align:left;">
+
 </th>
+
 <th style="text-align:left;">
+
 Kingdom
 </th>
+
 <th style="text-align:left;">
+
 Phylum
 </th>
+
 <th style="text-align:left;">
+
 Class
 </th>
+
 <th style="text-align:left;">
+
 Order
 </th>
+
 <th style="text-align:left;">
+
 Family
 </th>
+
 <th style="text-align:left;">
+
 Genus
 </th>
+
 <th style="text-align:left;">
+
 Species
 </th>
+
 </tr>
+
 </thead>
+
 <tbody>
+
 <tr>
+
 <td style="text-align:left;">
+
 9b85804d4e5defac49902b89dee63109
 </td>
+
 <td style="text-align:left;">
+
 Metazoa
 </td>
+
 <td style="text-align:left;">
+
 NA
 </td>
+
 <td style="text-align:left;">
+
 NA
 </td>
+
 <td style="text-align:left;">
+
 NA
 </td>
+
 <td style="text-align:left;">
+
 NA
 </td>
+
 <td style="text-align:left;">
+
 NA
 </td>
+
 <td style="text-align:left;">
+
 NA
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 f3d2b4f711278fe2a1c5e266c65a1f76
 </td>
+
 <td style="text-align:left;">
+
 Unassigned
 </td>
+
 <td style="text-align:left;">
+
 NA
 </td>
+
 <td style="text-align:left;">
+
 NA
 </td>
+
 <td style="text-align:left;">
+
 NA
 </td>
+
 <td style="text-align:left;">
+
 NA
 </td>
+
 <td style="text-align:left;">
+
 NA
 </td>
+
 <td style="text-align:left;">
+
 NA
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 579a7a28903a187b3adbca24ae495e58
 </td>
+
 <td style="text-align:left;">
+
 Metazoa
 </td>
+
 <td style="text-align:left;">
+
 NA
 </td>
+
 <td style="text-align:left;">
+
 NA
 </td>
+
 <td style="text-align:left;">
+
 NA
 </td>
+
 <td style="text-align:left;">
+
 NA
 </td>
+
 <td style="text-align:left;">
+
 NA
 </td>
+
 <td style="text-align:left;">
+
 NA
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 e01f3272cd797fff000a63d9d34096db
 </td>
+
 <td style="text-align:left;">
+
 Metazoa
 </td>
+
 <td style="text-align:left;">
+
 NA
 </td>
+
 <td style="text-align:left;">
+
 NA
 </td>
+
 <td style="text-align:left;">
+
 NA
 </td>
+
 <td style="text-align:left;">
+
 NA
 </td>
+
 <td style="text-align:left;">
+
 NA
 </td>
+
 <td style="text-align:left;">
+
 NA
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 a2c6f3be5f8d4c23ddccc92e127e8c42
 </td>
+
 <td style="text-align:left;">
+
 Metazoa
 </td>
+
 <td style="text-align:left;">
+
 NA
 </td>
+
 <td style="text-align:left;">
+
 NA
 </td>
+
 <td style="text-align:left;">
+
 NA
 </td>
+
 <td style="text-align:left;">
+
 NA
 </td>
+
 <td style="text-align:left;">
+
 NA
 </td>
+
 <td style="text-align:left;">
+
 NA
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 dac20203a9b64b64c35c3ac243bb99f8
 </td>
+
 <td style="text-align:left;">
+
 Metazoa
 </td>
+
 <td style="text-align:left;">
+
 NA
 </td>
+
 <td style="text-align:left;">
+
 NA
 </td>
+
 <td style="text-align:left;">
+
 NA
 </td>
+
 <td style="text-align:left;">
+
 NA
 </td>
+
 <td style="text-align:left;">
+
 NA
 </td>
+
 <td style="text-align:left;">
+
 NA
 </td>
+
 </tr>
+
 </tbody>
+
 </table>
 
 </div>
@@ -1343,21 +1243,6 @@ View(tax_table(Leray_physeq))
 #Cleaning a second time because there were still numbers (after a -) that weren't removed the first time; changing the code slightly to accommadate for this
 tax_table(Leray_physeq)[, colnames(tax_table(Leray_physeq))] <- gsub(tax_table(Leray_physeq)[, colnames(tax_table(Leray_physeq))],     pattern = "_[-0-9]+", replacement = "")
 ```
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
 
 ## 3.5 Examine the number of reads and ASV’s
 
@@ -1482,7 +1367,312 @@ length(which(readsumsdf_ASVs$nreads == 2))
 
     ## [1] 52
 
-## 3.6 Create a table displaying the number of reads per sample
+## 3.6 Remove singletons
+
+Global singletons (ASVs with a total count of 1 across all samples) are
+removed here, along with any ASVs retaining a count of zero. Note that
+DADA2 does not report singleton ASVs by default, so few or no ASVs are
+expected to be removed at this step; the chunk reports exactly what was
+removed so that the filtering applied to the dataset is documented.
+
+``` r
+#Report singleton/doubleton counts and drop ASVs with a total count <= 1
+drop_singletons <- function(ps, marker) {
+  totals <- taxa_sums(ps)
+
+  summary_row <- data.frame(
+    Marker          = marker,
+    ASVs_before     = ntaxa(ps),
+    Reads_before    = sum(totals),
+    Zero_count      = sum(totals == 0),
+    Singletons      = sum(totals == 1),
+    Doubletons      = sum(totals == 2),
+    ASVs_removed    = sum(totals <= 1),
+    Reads_removed   = sum(totals[totals <= 1]),
+    ASVs_after      = sum(totals > 1)
+  )
+
+  list(ps = prune_taxa(totals > 1, ps), summary = summary_row)
+}
+
+all18S_singletons <- drop_singletons(all18S_physeq, "all18S")
+SSU_singletons    <- drop_singletons(SSU_physeq,    "SSU")
+Leray_singletons  <- drop_singletons(Leray_physeq,  "COI")
+
+#Overwrite the phyloseq objects so all downstream analyses use the filtered data
+all18S_physeq <- all18S_singletons$ps
+SSU_physeq    <- SSU_singletons$ps
+Leray_physeq  <- Leray_singletons$ps
+
+singleton_summary <- rbind(all18S_singletons$summary,
+                           SSU_singletons$summary,
+                           Leray_singletons$summary) %>%
+  mutate(Percent_ASVs_removed  = round(ASVs_removed / ASVs_before * 100, 2),
+         Percent_reads_removed = round(Reads_removed / Reads_before * 100, 4))
+
+knitr::kable(singleton_summary,
+             caption = "ASVs removed as singletons or zero-count features") %>%
+  kableExtra::kable_styling("striped")
+```
+
+<table class="table table-striped" style="color: black; margin-left: auto; margin-right: auto;">
+
+<caption>
+
+ASVs removed as singletons or zero-count features
+</caption>
+
+<thead>
+
+<tr>
+
+<th style="text-align:left;">
+
+Marker
+</th>
+
+<th style="text-align:right;">
+
+ASVs_before
+</th>
+
+<th style="text-align:right;">
+
+Reads_before
+</th>
+
+<th style="text-align:right;">
+
+Zero_count
+</th>
+
+<th style="text-align:right;">
+
+Singletons
+</th>
+
+<th style="text-align:right;">
+
+Doubletons
+</th>
+
+<th style="text-align:right;">
+
+ASVs_removed
+</th>
+
+<th style="text-align:right;">
+
+Reads_removed
+</th>
+
+<th style="text-align:right;">
+
+ASVs_after
+</th>
+
+<th style="text-align:right;">
+
+Percent_ASVs_removed
+</th>
+
+<th style="text-align:right;">
+
+Percent_reads_removed
+</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:right;">
+
+1181
+</td>
+
+<td style="text-align:right;">
+
+832814
+</td>
+
+<td style="text-align:right;">
+
+0
+</td>
+
+<td style="text-align:right;">
+
+0
+</td>
+
+<td style="text-align:right;">
+
+7
+</td>
+
+<td style="text-align:right;">
+
+0
+</td>
+
+<td style="text-align:right;">
+
+0
+</td>
+
+<td style="text-align:right;">
+
+1181
+</td>
+
+<td style="text-align:right;">
+
+0.00
+</td>
+
+<td style="text-align:right;">
+
+0e+00
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+SSU
+</td>
+
+<td style="text-align:right;">
+
+296
+</td>
+
+<td style="text-align:right;">
+
+510048
+</td>
+
+<td style="text-align:right;">
+
+0
+</td>
+
+<td style="text-align:right;">
+
+2
+</td>
+
+<td style="text-align:right;">
+
+17
+</td>
+
+<td style="text-align:right;">
+
+2
+</td>
+
+<td style="text-align:right;">
+
+2
+</td>
+
+<td style="text-align:right;">
+
+294
+</td>
+
+<td style="text-align:right;">
+
+0.68
+</td>
+
+<td style="text-align:right;">
+
+4e-04
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+COI
+</td>
+
+<td style="text-align:right;">
+
+1400
+</td>
+
+<td style="text-align:right;">
+
+335217
+</td>
+
+<td style="text-align:right;">
+
+0
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+<td style="text-align:right;">
+
+52
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+<td style="text-align:right;">
+
+1399
+</td>
+
+<td style="text-align:right;">
+
+0.07
+</td>
+
+<td style="text-align:right;">
+
+3e-04
+</td>
+
+</tr>
+
+</tbody>
+
+</table>
+
+``` r
+write.csv(singleton_summary, "R output/singleton_removal_summary.csv", row.names = FALSE)
+```
+
+## 3.7 Create a table displaying the number of reads per sample
 
 all18S
 
@@ -1499,177 +1689,308 @@ knitr::kable(all18S_samples_reads) %>%
 <div style="border: 1px solid #ddd; padding: 5px; overflow-x: scroll; width:100%; ">
 
 <table class="table table-striped" style="color: black; margin-left: auto; margin-right: auto;">
+
 <thead>
+
 <tr>
+
 <th style="text-align:left;">
+
 </th>
+
 <th style="text-align:right;">
+
 x
 </th>
+
 </tr>
+
 </thead>
+
 <tbody>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT-58-09
 </td>
+
 <td style="text-align:right;">
+
 0
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT-57-02
 </td>
+
 <td style="text-align:right;">
+
 30976
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT-58-08
 </td>
+
 <td style="text-align:right;">
+
 33065
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT-57-10
 </td>
+
 <td style="text-align:right;">
+
 34767
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT-57-09
 </td>
+
 <td style="text-align:right;">
+
 36885
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT-57-04
 </td>
+
 <td style="text-align:right;">
+
 38870
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT-58-07
 </td>
+
 <td style="text-align:right;">
+
 39592
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT-58-03
 </td>
+
 <td style="text-align:right;">
+
 41258
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT-57-05
 </td>
+
 <td style="text-align:right;">
+
 43026
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT-57-01
 </td>
+
 <td style="text-align:right;">
+
 44345
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT-58-05
 </td>
+
 <td style="text-align:right;">
+
 44393
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT-58-10
 </td>
+
 <td style="text-align:right;">
+
 44450
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT-58-04
 </td>
+
 <td style="text-align:right;">
+
 44950
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT-57-08
 </td>
+
 <td style="text-align:right;">
+
 46758
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT-58-06
 </td>
+
 <td style="text-align:right;">
+
 47502
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT-57-07
 </td>
+
 <td style="text-align:right;">
+
 48174
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT-58-02
 </td>
+
 <td style="text-align:right;">
+
 51582
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT-58-01
 </td>
+
 <td style="text-align:right;">
+
 51934
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT-57-06
 </td>
+
 <td style="text-align:right;">
+
 53974
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT-57-03
 </td>
+
 <td style="text-align:right;">
+
 56313
 </td>
+
 </tr>
+
 </tbody>
+
 </table>
 
 </div>
@@ -1689,177 +2010,308 @@ knitr::kable(SSU_samples_reads) %>%
 <div style="border: 1px solid #ddd; padding: 5px; overflow-x: scroll; width:100%; ">
 
 <table class="table table-striped" style="color: black; margin-left: auto; margin-right: auto;">
+
 <thead>
+
 <tr>
+
 <th style="text-align:left;">
+
 </th>
+
 <th style="text-align:right;">
+
 x
 </th>
+
 </tr>
+
 </thead>
+
 <tbody>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT-58-03
 </td>
+
 <td style="text-align:right;">
+
 16107
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT-57-09
 </td>
+
 <td style="text-align:right;">
+
 17033
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT-57-08
 </td>
+
 <td style="text-align:right;">
+
 19034
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT-57-10
 </td>
+
 <td style="text-align:right;">
+
 19076
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT-58-01
 </td>
+
 <td style="text-align:right;">
+
 21900
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT-57-07
 </td>
+
 <td style="text-align:right;">
+
 22612
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT-57-06
 </td>
+
 <td style="text-align:right;">
+
 22862
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT-58-07
 </td>
+
 <td style="text-align:right;">
+
 23121
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT-58-10
 </td>
+
 <td style="text-align:right;">
+
 23640
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT-58-06
 </td>
+
 <td style="text-align:right;">
+
 23900
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT-58-04
 </td>
+
 <td style="text-align:right;">
+
 24126
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT-58-05
 </td>
+
 <td style="text-align:right;">
+
 24509
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT-58-09
 </td>
+
 <td style="text-align:right;">
+
 24901
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT-58-02
 </td>
+
 <td style="text-align:right;">
+
 26259
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT-58-08
 </td>
+
 <td style="text-align:right;">
+
 28099
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT-57-04
 </td>
+
 <td style="text-align:right;">
+
 28302
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT-57-05
 </td>
+
 <td style="text-align:right;">
-28611
+
+28609
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT-57-03
 </td>
+
 <td style="text-align:right;">
+
 32471
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT-57-02
 </td>
+
 <td style="text-align:right;">
+
 39511
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT-57-01
 </td>
+
 <td style="text-align:right;">
+
 43974
 </td>
+
 </tr>
+
 </tbody>
+
 </table>
 
 </div>
@@ -1879,247 +2331,297 @@ knitr::kable(Leray_samples_reads) %>%
 <div style="border: 1px solid #ddd; padding: 5px; overflow-x: scroll; width:100%; ">
 
 <table class="table table-striped" style="color: black; margin-left: auto; margin-right: auto;">
+
 <thead>
+
 <tr>
+
 <th style="text-align:left;">
+
 </th>
+
 <th style="text-align:right;">
+
 x
 </th>
+
 </tr>
+
 </thead>
+
 <tbody>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT58-02-80
 </td>
+
 <td style="text-align:right;">
+
 2871
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT58-01-80
 </td>
+
 <td style="text-align:right;">
+
 9698
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT57-01-80
 </td>
+
 <td style="text-align:right;">
+
 9978
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT58-04-80
 </td>
+
 <td style="text-align:right;">
+
 14156
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT57-03-80
 </td>
+
 <td style="text-align:right;">
+
 14515
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT58-09-80
 </td>
+
 <td style="text-align:right;">
+
 16765
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT58-05-80
 </td>
+
 <td style="text-align:right;">
+
 17080
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT57-09-80
 </td>
+
 <td style="text-align:right;">
+
 17826
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT58-06-80
 </td>
+
 <td style="text-align:right;">
-19566
+
+19565
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT58-07-80
 </td>
+
 <td style="text-align:right;">
+
 20903
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT57-02-80
 </td>
+
 <td style="text-align:right;">
+
 22142
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT58-10-80
 </td>
+
 <td style="text-align:right;">
+
 22186
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT58-03-80
 </td>
+
 <td style="text-align:right;">
+
 22225
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT57-05-80
 </td>
+
 <td style="text-align:right;">
+
 22473
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT57-06-80
 </td>
+
 <td style="text-align:right;">
+
 22585
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT57-10-80
 </td>
+
 <td style="text-align:right;">
+
 23944
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT57-08-80
 </td>
+
 <td style="text-align:right;">
+
 26713
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 VMT57-04-80
 </td>
+
 <td style="text-align:right;">
+
 29591
 </td>
+
 </tr>
+
 </tbody>
+
 </table>
 
 </div>
 
-## 3.7 Filter samples
+## 3.8 Filter samples
 
 ``` r
 #Remove samples with low numbers of reads, including controls; using 10,000 reads as my cutoff
 
 all18S_physeq_filt <- subset_samples(all18S_physeq, ID != "VMT-58-09") 
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 Leray_physeq_filt <- subset_samples(Leray_physeq, ID != "VMT58-02-80") 
-```
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 Leray_physeq_filt <- subset_samples(Leray_physeq_filt, ID != "VMT58-01-80") 
-```
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 Leray_physeq_filt <- subset_samples(Leray_physeq_filt, ID != "VMT57-01-80") 
 ```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-## 3.8 Plot rarefaction curves per sample
+## 3.9 Plot rarefaction curves per sample
 
 all18S
 
@@ -2204,6 +2706,7 @@ SSU_rare <- ggrare(SSU_physeq, step = 100, color = "Tank", label = "ID", se = FA
     ## rarefying sample VMT-57-04
 
     ## rarefying sample VMT-57-05
+
     ## rarefying sample VMT-57-06
 
     ## rarefying sample VMT-57-07
@@ -2286,6 +2789,7 @@ Leray_rare <- ggrare(Leray_physeq_filt, step = 100, color = "Tank", label = "ID"
     ## rarefying sample VMT58-05-80
 
     ## rarefying sample VMT58-06-80
+
     ## rarefying sample VMT58-07-80
 
     ## rarefying sample VMT58-09-80
@@ -2314,7 +2818,7 @@ print(Leray_rare2)
 ggsave(filename="R output/Leray_per_sample_rarecurve.png", plot=Leray_rare2, width=9, height=6, device=png)
 ```
 
-## 3.9 General taxonomy fix
+## 3.10 General taxonomy fix
 
 Some of the taxonomic levels in the phyloseq object have NA’s or short
 values such as “g\_” which are uninformative when graphing taxonomy at
@@ -2331,25 +2835,7 @@ all18S
 ``` r
 #Fix the labels
 all18S_physeq_fix <- tax_fix(all18S_physeq_filt)
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 #View the relabeled tax_table
 knitr::kable(head(tax_table(all18S_physeq_fix))) %>% 
   kableExtra::kable_styling("striped") %>% 
@@ -2359,191 +2845,322 @@ knitr::kable(head(tax_table(all18S_physeq_fix))) %>%
 <div style="border: 1px solid #ddd; padding: 5px; overflow-x: scroll; width:100%; ">
 
 <table class="table table-striped" style="color: black; margin-left: auto; margin-right: auto;">
+
 <thead>
+
 <tr>
+
 <th style="text-align:left;">
+
 </th>
+
 <th style="text-align:left;">
+
 Kingdom
 </th>
+
 <th style="text-align:left;">
+
 Phylum
 </th>
+
 <th style="text-align:left;">
+
 Class
 </th>
+
 <th style="text-align:left;">
+
 Order
 </th>
+
 <th style="text-align:left;">
+
 Family
 </th>
+
 <th style="text-align:left;">
+
 Genus
 </th>
+
 <th style="text-align:left;">
+
 Species
 </th>
+
 </tr>
+
 </thead>
+
 <tbody>
+
 <tr>
+
 <td style="text-align:left;">
+
 843c18b7b27552d9f2cf64ef005db328
 </td>
+
 <td style="text-align:left;">
+
 d\_\_Eukaryota
 </td>
+
 <td style="text-align:left;">
+
 Cercozoa
 </td>
+
 <td style="text-align:left;">
+
 Ascetosporea
 </td>
+
 <td style="text-align:left;">
+
 Ascetosporea
 </td>
+
 <td style="text-align:left;">
+
 Paradiniidae
 </td>
+
 <td style="text-align:left;">
+
 Paradinium
 </td>
+
 <td style="text-align:left;">
+
 uncultured_marine
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 7e314052650ef5478a38522c6de6498b
 </td>
+
 <td style="text-align:left;">
+
 d\_\_Eukaryota
 </td>
+
 <td style="text-align:left;">
+
 Cercozoa
 </td>
+
 <td style="text-align:left;">
+
 Ascetosporea
 </td>
+
 <td style="text-align:left;">
+
 Ascetosporea
 </td>
+
 <td style="text-align:left;">
+
 Paradiniidae
 </td>
+
 <td style="text-align:left;">
+
 Paradinium
 </td>
+
 <td style="text-align:left;">
+
 uncultured_marine
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 b1500db5fb480b4df64eb0db747b69e2
 </td>
+
 <td style="text-align:left;">
+
 d\_\_Eukaryota
 </td>
+
 <td style="text-align:left;">
+
 Cercozoa
 </td>
+
 <td style="text-align:left;">
+
 Ascetosporea
 </td>
+
 <td style="text-align:left;">
+
 Ascetosporea
 </td>
+
 <td style="text-align:left;">
+
 Paradiniidae
 </td>
+
 <td style="text-align:left;">
+
 Paradinium
 </td>
+
 <td style="text-align:left;">
+
 Paradinium_poucheti
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 d5d5526b6bd2f30c9ac59b01e63f8324
 </td>
+
 <td style="text-align:left;">
+
 d\_\_Eukaryota
 </td>
+
 <td style="text-align:left;">
+
 Cercozoa
 </td>
+
 <td style="text-align:left;">
+
 Ascetosporea
 </td>
+
 <td style="text-align:left;">
+
 Ascetosporea
 </td>
+
 <td style="text-align:left;">
+
 Paradiniidae
 </td>
+
 <td style="text-align:left;">
+
 Paradinium
 </td>
+
 <td style="text-align:left;">
+
 Paradinium_poucheti
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 513d599a2f40cc0b79703bffd3386dac
 </td>
+
 <td style="text-align:left;">
+
 d\_\_Eukaryota
 </td>
+
 <td style="text-align:left;">
+
 Cercozoa
 </td>
+
 <td style="text-align:left;">
+
 Ascetosporea
 </td>
+
 <td style="text-align:left;">
+
 Ascetosporea
 </td>
+
 <td style="text-align:left;">
+
 Paradiniidae
 </td>
+
 <td style="text-align:left;">
+
 Paradinium
 </td>
+
 <td style="text-align:left;">
+
 Paradinium_poucheti
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 4868b26011ec2b9bf16749b986fadd95
 </td>
+
 <td style="text-align:left;">
+
 d\_\_Eukaryota
 </td>
+
 <td style="text-align:left;">
+
 Cercozoa
 </td>
+
 <td style="text-align:left;">
+
 Ascetosporea
 </td>
+
 <td style="text-align:left;">
+
 Ascetosporea
 </td>
+
 <td style="text-align:left;">
+
 Paradiniidae
 </td>
+
 <td style="text-align:left;">
+
 Paradinium
 </td>
+
 <td style="text-align:left;">
+
 Paradinium_poucheti
 </td>
+
 </tr>
+
 </tbody>
+
 </table>
 
 </div>
@@ -2558,25 +3175,7 @@ SSU
 ``` r
 #Fix the labels
 SSU_physeq_fix <- tax_fix(SSU_physeq)
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 #View the relabeled tax_table
 knitr::kable(head(tax_table(SSU_physeq_fix))) %>% 
   kableExtra::kable_styling("striped") %>% 
@@ -2586,191 +3185,322 @@ knitr::kable(head(tax_table(SSU_physeq_fix))) %>%
 <div style="border: 1px solid #ddd; padding: 5px; overflow-x: scroll; width:100%; ">
 
 <table class="table table-striped" style="color: black; margin-left: auto; margin-right: auto;">
+
 <thead>
+
 <tr>
+
 <th style="text-align:left;">
+
 </th>
+
 <th style="text-align:left;">
+
 Kingdom
 </th>
+
 <th style="text-align:left;">
+
 Phylum
 </th>
+
 <th style="text-align:left;">
+
 Class
 </th>
+
 <th style="text-align:left;">
+
 Order
 </th>
+
 <th style="text-align:left;">
+
 Family
 </th>
+
 <th style="text-align:left;">
+
 Genus
 </th>
+
 <th style="text-align:left;">
+
 Species
 </th>
+
 </tr>
+
 </thead>
+
 <tbody>
+
 <tr>
+
 <td style="text-align:left;">
+
 8433cdade9572b1f46c354e92583456d
 </td>
+
 <td style="text-align:left;">
+
 d\_\_Eukaryota
 </td>
+
 <td style="text-align:left;">
+
 Arthropoda
 </td>
+
 <td style="text-align:left;">
+
 Maxillopoda
 </td>
+
 <td style="text-align:left;">
+
 Calanoida
 </td>
+
 <td style="text-align:left;">
+
 Calanoida
 </td>
+
 <td style="text-align:left;">
+
 Calanoida
 </td>
+
 <td style="text-align:left;">
+
 Calanoida Genus
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 f1ac0c6ce04327d5b85240bfdf8274ac
 </td>
+
 <td style="text-align:left;">
+
 d\_\_Eukaryota
 </td>
+
 <td style="text-align:left;">
+
 Chaetognatha
 </td>
+
 <td style="text-align:left;">
+
 Sagittoidea
 </td>
+
 <td style="text-align:left;">
+
 Aphragmophora
 </td>
+
 <td style="text-align:left;">
+
 Aphragmophora
 </td>
+
 <td style="text-align:left;">
+
 Aphragmophora
 </td>
+
 <td style="text-align:left;">
+
 Sagitta_sp.
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 085dc3c4a227bd9bc912bf0191edbe6a
 </td>
+
 <td style="text-align:left;">
+
 d\_\_Eukaryota
 </td>
+
 <td style="text-align:left;">
+
 Chaetognatha
 </td>
+
 <td style="text-align:left;">
+
 Sagittoidea
 </td>
+
 <td style="text-align:left;">
+
 Aphragmophora
 </td>
+
 <td style="text-align:left;">
+
 Aphragmophora
 </td>
+
 <td style="text-align:left;">
+
 Aphragmophora
 </td>
+
 <td style="text-align:left;">
+
 Sagitta_sp.
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 58d6e0387f7a803141776b0d3e97c3bc
 </td>
+
 <td style="text-align:left;">
+
 d\_\_Eukaryota
 </td>
+
 <td style="text-align:left;">
+
 Chaetognatha
 </td>
+
 <td style="text-align:left;">
+
 Sagittoidea
 </td>
+
 <td style="text-align:left;">
+
 Aphragmophora
 </td>
+
 <td style="text-align:left;">
+
 Aphragmophora
 </td>
+
 <td style="text-align:left;">
+
 Aphragmophora
 </td>
+
 <td style="text-align:left;">
+
 Sagitta_sp.
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 594413b20811ba219ebe866ccbe6c71b
 </td>
+
 <td style="text-align:left;">
+
 d\_\_Eukaryota
 </td>
+
 <td style="text-align:left;">
+
 Chaetognatha
 </td>
+
 <td style="text-align:left;">
+
 Sagittoidea
 </td>
+
 <td style="text-align:left;">
+
 Aphragmophora
 </td>
+
 <td style="text-align:left;">
+
 Aphragmophora
 </td>
+
 <td style="text-align:left;">
+
 Aphragmophora
 </td>
+
 <td style="text-align:left;">
+
 Sagitta_sp.
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 c3862f67c04c92c8a6e6039be9e435ee
 </td>
+
 <td style="text-align:left;">
+
 d\_\_Eukaryota
 </td>
+
 <td style="text-align:left;">
+
 Chaetognatha
 </td>
+
 <td style="text-align:left;">
+
 Sagittoidea
 </td>
+
 <td style="text-align:left;">
+
 Aphragmophora
 </td>
+
 <td style="text-align:left;">
+
 Aphragmophora
 </td>
+
 <td style="text-align:left;">
+
 Aphragmophora
 </td>
+
 <td style="text-align:left;">
+
 Sagitta_sp.
 </td>
+
 </tr>
+
 </tbody>
+
 </table>
 
 </div>
@@ -2785,25 +3515,7 @@ Leray
 ``` r
 #Fix the labels
 Leray_physeq_fix <- tax_fix(Leray_physeq_filt)
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 #View the relabeled tax_table
 knitr::kable(head(tax_table(Leray_physeq_fix))) %>% 
   kableExtra::kable_styling("striped") %>% 
@@ -2813,191 +3525,322 @@ knitr::kable(head(tax_table(Leray_physeq_fix))) %>%
 <div style="border: 1px solid #ddd; padding: 5px; overflow-x: scroll; width:100%; ">
 
 <table class="table table-striped" style="color: black; margin-left: auto; margin-right: auto;">
+
 <thead>
+
 <tr>
+
 <th style="text-align:left;">
+
 </th>
+
 <th style="text-align:left;">
+
 Kingdom
 </th>
+
 <th style="text-align:left;">
+
 Phylum
 </th>
+
 <th style="text-align:left;">
+
 Class
 </th>
+
 <th style="text-align:left;">
+
 Order
 </th>
+
 <th style="text-align:left;">
+
 Family
 </th>
+
 <th style="text-align:left;">
+
 Genus
 </th>
+
 <th style="text-align:left;">
+
 Species
 </th>
+
 </tr>
+
 </thead>
+
 <tbody>
+
 <tr>
+
 <td style="text-align:left;">
+
 9b85804d4e5defac49902b89dee63109
 </td>
+
 <td style="text-align:left;">
+
 Metazoa
 </td>
+
 <td style="text-align:left;">
+
 Metazoa Kingdom
 </td>
+
 <td style="text-align:left;">
+
 Metazoa Kingdom
 </td>
+
 <td style="text-align:left;">
+
 Metazoa Kingdom
 </td>
+
 <td style="text-align:left;">
+
 Metazoa Kingdom
 </td>
+
 <td style="text-align:left;">
+
 Metazoa Kingdom
 </td>
+
 <td style="text-align:left;">
+
 Metazoa Kingdom
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 f3d2b4f711278fe2a1c5e266c65a1f76
 </td>
+
 <td style="text-align:left;">
+
 Unassigned
 </td>
+
 <td style="text-align:left;">
+
 Unassigned Kingdom
 </td>
+
 <td style="text-align:left;">
+
 Unassigned Kingdom
 </td>
+
 <td style="text-align:left;">
+
 Unassigned Kingdom
 </td>
+
 <td style="text-align:left;">
+
 Unassigned Kingdom
 </td>
+
 <td style="text-align:left;">
+
 Unassigned Kingdom
 </td>
+
 <td style="text-align:left;">
+
 Unassigned Kingdom
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 579a7a28903a187b3adbca24ae495e58
 </td>
+
 <td style="text-align:left;">
+
 Metazoa
 </td>
+
 <td style="text-align:left;">
+
 Metazoa Kingdom
 </td>
+
 <td style="text-align:left;">
+
 Metazoa Kingdom
 </td>
+
 <td style="text-align:left;">
+
 Metazoa Kingdom
 </td>
+
 <td style="text-align:left;">
+
 Metazoa Kingdom
 </td>
+
 <td style="text-align:left;">
+
 Metazoa Kingdom
 </td>
+
 <td style="text-align:left;">
+
 Metazoa Kingdom
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 e01f3272cd797fff000a63d9d34096db
 </td>
+
 <td style="text-align:left;">
+
 Metazoa
 </td>
+
 <td style="text-align:left;">
+
 Metazoa Kingdom
 </td>
+
 <td style="text-align:left;">
+
 Metazoa Kingdom
 </td>
+
 <td style="text-align:left;">
+
 Metazoa Kingdom
 </td>
+
 <td style="text-align:left;">
+
 Metazoa Kingdom
 </td>
+
 <td style="text-align:left;">
+
 Metazoa Kingdom
 </td>
+
 <td style="text-align:left;">
+
 Metazoa Kingdom
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 a2c6f3be5f8d4c23ddccc92e127e8c42
 </td>
+
 <td style="text-align:left;">
+
 Metazoa
 </td>
+
 <td style="text-align:left;">
+
 Metazoa Kingdom
 </td>
+
 <td style="text-align:left;">
+
 Metazoa Kingdom
 </td>
+
 <td style="text-align:left;">
+
 Metazoa Kingdom
 </td>
+
 <td style="text-align:left;">
+
 Metazoa Kingdom
 </td>
+
 <td style="text-align:left;">
+
 Metazoa Kingdom
 </td>
+
 <td style="text-align:left;">
+
 Metazoa Kingdom
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 dac20203a9b64b64c35c3ac243bb99f8
 </td>
+
 <td style="text-align:left;">
+
 Metazoa
 </td>
+
 <td style="text-align:left;">
+
 Metazoa Kingdom
 </td>
+
 <td style="text-align:left;">
+
 Metazoa Kingdom
 </td>
+
 <td style="text-align:left;">
+
 Metazoa Kingdom
 </td>
+
 <td style="text-align:left;">
+
 Metazoa Kingdom
 </td>
+
 <td style="text-align:left;">
+
 Metazoa Kingdom
 </td>
+
 <td style="text-align:left;">
+
 Metazoa Kingdom
 </td>
+
 </tr>
+
 </tbody>
+
 </table>
 
 </div>
@@ -3007,387 +3850,79 @@ Metazoa Kingdom
 View(tax_table(Leray_physeq_fix))
 ```
 
-## 3.10 Convert ASVs to OTUs using speedyseq
+## 3.11 Convert ASVs to OTUs using speedyseq
 
-OTUs will be used for the iNEXT rarefaction curves - see the section
-“Rarefaction and extrapolation curves”
+ASVs are clustered at 97% similarity for the OTU-level rarefaction and
+extrapolation analysis reported in the Supplementary Information (Figure
+S5, Table S6). That analysis is a taxonomy-independent check that the
+undersampling seen in the main results is not an artefact of restricting
+the data to named species; it is not used for any species-level
+inference.
+
+The DECIPHER alignment and distance matrix are the slowest step in this
+document, so each clustered object is cached to `Cached objects/` on the
+first run and read back on later knits. Delete the .rds files to force a
+re-run - necessary if the upstream filtering changes, or if DECIPHER is
+updated (the submitted OTU estimates of 544 / 742 / 425 came from an
+older release; the current one gives 542 / 714 / 353).
+
+``` r
+dir.create("Cached objects", showWarnings = FALSE)
+
+#Cluster at 97% similarity and merge, or return the cached result if one exists
+cluster_to_otus <- function(ps, cache_file, nproc = 1) {
+  path <- file.path("Cached objects", cache_file)
+  if (file.exists(path)) {
+    message("reading cached OTUs from ", path)
+    return(readRDS(path))
+  }
+
+  aln <- DECIPHER::AlignSeqs(refseq(ps), processors = nproc)
+  d   <- DECIPHER::DistanceMatrix(aln, processors = nproc)
+  clusters <- DECIPHER::Treeline(
+    myDistMatrix = d,
+    method     = "complete",
+    type       = "clusters",
+    cutoff     = 0.03,   # corresponds to 97% OTUs
+    processors = nproc
+  )
+
+  ps_otu <- merge_taxa_vec(ps, group = clusters$cluster, tax_adjust = 2)
+  saveRDS(ps_otu, path)
+  ps_otu
+}
+```
 
 all18S
 
 ``` r
-dna <- refseq(all18S_physeq_filt)
-nproc <- 1 # Increase to use multiple processors
-aln <- DECIPHER::AlignSeqs(dna, processors = nproc)
+ps_all18S_OTU <- cluster_to_otus(all18S_physeq_filt, "ps_all18S_OTU.rds")
 ```
 
-    ## Determining distance matrix based on shared 8-mers:
-    ## ================================================================================
-    ## 
-    ## Time difference of 12.54 secs
-    ## 
-    ## Clustering into groups by similarity:
-    ## ================================================================================
-    ## 
-    ## Time difference of 0.97 secs
-    ## 
-    ## Aligning Sequences:
-    ## ================================================================================
-    ## 
-    ## Time difference of 138.2 secs
-    ## 
-    ## Iteration 1 of 2:
-    ## 
-    ## Determining distance matrix based on alignment:
-    ## ================================================================================
-    ## 
-    ## Time difference of 9.85 secs
-    ## 
-    ## Reclustering into groups by similarity:
-    ## ================================================================================
-    ## 
-    ## Time difference of 3.87 secs
-    ## 
-    ## Realigning Sequences:
-    ## ================================================================================
-    ## 
-    ## Time difference of 82.94 secs
-    ## 
-    ## Iteration 2 of 2:
-    ## 
-    ## Determining distance matrix based on alignment:
-    ## ================================================================================
-    ## 
-    ## Time difference of 8.58 secs
-    ## 
-    ## Reclustering into groups by similarity:
-    ## ================================================================================
-    ## 
-    ## Time difference of 2.73 secs
-    ## 
-    ## Realigning Sequences:
-    ## ================================================================================
-    ## 
-    ## Time difference of 20.08 secs
-    ## 
-    ## Refining the alignment:
-    ## ================================================================================
-    ## 
-    ## Time difference of 2.45 secs
-
-``` r
-d <- DECIPHER::DistanceMatrix(aln, processors = nproc)
-```
-
-    ## ================================================================================
-    ## 
-    ## Time difference of 7.35 secs
-
-``` r
-clusters <- DECIPHER::TreeLine(
-  myDistMatrix = d, 
-  method = "complete",
-  type = "clusters",
-  cutoff = 0.03, # corresponds to 97% OTUs
-  processors = nproc
-)
-```
-
-    ## ================================================================================
-    ## 
-    ## Time difference of 0.16 secs
-
-``` r
-#Merge taxa to get the merged phyloseq object
-ps_all18S_OTU <- merge_taxa_vec(
-  all18S_physeq_filt, 
-  group = clusters$cluster,
-  tax_adjust = 2
-)
-```
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
+    ## reading cached OTUs from Cached objects/ps_all18S_OTU.rds
 
 SSU
 
-``` r
-dna <- refseq(SSU_physeq)
-nproc <- 1 # Increase to use multiple processors
-aln <- DECIPHER::AlignSeqs(dna, processors = nproc)
-```
-
-    ## Determining distance matrix based on shared 8-mers:
-    ## ================================================================================
-    ## 
-    ## Time difference of 4.32 secs
-    ## 
-    ## Clustering into groups by similarity:
-    ## ================================================================================
-    ## 
-    ## Time difference of 0.25 secs
-    ## 
-    ## Aligning Sequences:
-    ## ================================================================================
-    ## 
-    ## Time difference of 42.71 secs
-    ## 
-    ## Iteration 1 of 2:
-    ## 
-    ## Determining distance matrix based on alignment:
-    ## ================================================================================
-    ## 
-    ## Time difference of 1.19 secs
-    ## 
-    ## Reclustering into groups by similarity:
-    ## ================================================================================
-    ## 
-    ## Time difference of 0.6 secs
-    ## 
-    ## Realigning Sequences:
-    ## ================================================================================
-    ## 
-    ## Time difference of 22.77 secs
-    ## 
-    ## Iteration 2 of 2:
-    ## 
-    ## Determining distance matrix based on alignment:
-    ## ================================================================================
-    ## 
-    ## Time difference of 0.32 secs
-    ## 
-    ## Reclustering into groups by similarity:
-    ## ================================================================================
-    ## 
-    ## Time difference of 0.26 secs
-    ## 
-    ## Realigning Sequences:
-    ## ================================================================================
-    ## 
-    ## Time difference of 10.21 secs
-    ## 
-    ## Refining the alignment:
-    ## ================================================================================
-    ## 
-    ## Time difference of 3.96 secs
+NOTE: this clusters `SSU_physeq` because no SSU sample fell below the
+10,000 read threshold, so there is no `SSU_physeq_filt` to use -
+`SSU_physeq` is already the filtered object for this marker. See “Filter
+samples” above.
 
 ``` r
-d <- DECIPHER::DistanceMatrix(aln, processors = nproc)
+ps_SSU_OTU <- cluster_to_otus(SSU_physeq, "ps_SSU_OTU.rds")
 ```
 
-    ## ================================================================================
-    ## 
-    ## Time difference of 0.36 secs
-
-``` r
-clusters <- DECIPHER::TreeLine(
-  myDistMatrix = d, 
-  method = "complete",
-  type = "clusters",
-  cutoff = 0.03, # corresponds to 97% OTUs
-  processors = nproc
-)
-```
-
-    ## ================================================================================
-    ## 
-    ## Time difference of 0.02 secs
-
-``` r
-#Merge taxa to get the merged phyloseq object
-ps_SSU_OTU <- merge_taxa_vec(
-  SSU_physeq, 
-  group = clusters$cluster,
-  tax_adjust = 2
-)
-```
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
+    ## reading cached OTUs from Cached objects/ps_SSU_OTU.rds
 
 Leray
 
 ``` r
-dna <- refseq(Leray_physeq_filt)
-nproc <- 1 # Increase to use multiple processors
-aln <- DECIPHER::AlignSeqs(dna, processors = nproc)
+ps_Leray_OTU <- cluster_to_otus(Leray_physeq_filt, "ps_Leray_OTU.rds")
 ```
 
-    ## Determining distance matrix based on shared 8-mers:
-    ## ================================================================================
-    ## 
-    ## Time difference of 62.71 secs
-    ## 
-    ## Clustering into groups by similarity:
-    ## ================================================================================
-    ## 
-    ## Time difference of 1.49 secs
-    ## 
-    ## Aligning Sequences:
-    ## ================================================================================
-    ## 
-    ## Time difference of 48.27 secs
-    ## 
-    ## Iteration 1 of 2:
-    ## 
-    ## Determining distance matrix based on alignment:
-    ## ================================================================================
-    ## 
-    ## Time difference of 8.92 secs
-    ## 
-    ## Reclustering into groups by similarity:
-    ## ================================================================================
-    ## 
-    ## Time difference of 1.54 secs
-    ## 
-    ## Realigning Sequences:
-    ## ================================================================================
-    ## 
-    ## Time difference of 26.73 secs
-    ## 
-    ## Iteration 2 of 2:
-    ## 
-    ## Determining distance matrix based on alignment:
-    ## ================================================================================
-    ## 
-    ## Time difference of 10.92 secs
-    ## 
-    ## Reclustering into groups by similarity:
-    ## ================================================================================
-    ## 
-    ## Time difference of 1.63 secs
-    ## 
-    ## Realigning Sequences:
-    ## ================================================================================
-    ## 
-    ## Time difference of 14.87 secs
-    ## 
-    ## Refining the alignment:
-    ## ================================================================================
-    ## 
-    ## Time difference of 10.44 secs
+    ## reading cached OTUs from Cached objects/ps_Leray_OTU.rds
 
-``` r
-d <- DECIPHER::DistanceMatrix(aln, processors = nproc)
-```
-
-    ## ================================================================================
-    ## 
-    ## Time difference of 10.23 secs
-
-``` r
-clusters <- DECIPHER::TreeLine(
-  myDistMatrix = d, 
-  method = "complete",
-  type = "clusters",
-  cutoff = 0.03, # corresponds to 97% OTUs
-  processors = nproc
-)
-```
-
-    ## ================================================================================
-    ## 
-    ## Time difference of 0.58 secs
-
-``` r
-#Merge taxa to get the merged phyloseq object
-ps_Leray_OTU <- merge_taxa_vec(
-  Leray_physeq_filt, 
-  group = clusters$cluster,
-  tax_adjust = 2
-)
-```
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-## 3.11 Agglomerate by species
+## 3.12 Agglomerate by species
 
 This concatenates the data at the species level, rather than having
 multiple ASVs listed for each species.
@@ -3398,29 +3933,8 @@ all18S
 #Examining BCC in each individual sample 
 all18S_physeq_sp <- all18S_physeq_fix %>%
   tax_glom(taxrank = "Species")                  #Agglomerate at species level
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
 
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 #View the tax_table
 View(tax_table(all18S_physeq_sp))
 ```
@@ -3431,29 +3945,8 @@ SSU
 #Examining BCC in each individual sample 
 SSU_physeq_sp <- SSU_physeq_fix %>%
   tax_glom(taxrank = "Species")                   #Agglomerate at species level
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
 
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 #View the tax_table
 View(tax_table(SSU_physeq_sp))
 ```
@@ -3464,29 +3957,8 @@ Leray
 #Examining BCC in each individual sample 
 Leray_physeq_sp <- Leray_physeq_fix %>%
   tax_glom(taxrank = "Species")                   #Agglomerate at species level
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
 
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 #View the tax_table
 View(tax_table(Leray_physeq_sp))
 ```
@@ -3614,9 +4086,14 @@ shannon_box <- ggplot(data=all_marker_alpha, aes(x=marker, y=Shannon), alpha=0.1
         axis.title.x = element_blank())
 ```
 
+    ## Warning in fortify(data, ...): Arguments in `...` must be used.
+    ## ✖ Problematic argument:
+    ## • alpha = 0.1
+    ## ℹ Did you misspell an argument name?
+
     ## Warning: The `size` argument of `element_rect()` is deprecated as of ggplot2 3.4.0.
     ## ℹ Please use the `linewidth` argument instead.
-    ## This warning is displayed once every 8 hours.
+    ## This warning is displayed once per session.
     ## Call `lifecycle::last_lifecycle_warnings()` to see where this warning was
     ## generated.
 
@@ -3647,7 +4124,14 @@ shannon_box_marker <- ggplot(data=all_marker_alpha, aes(x=marker, y=Shannon),
         panel.border = element_rect(colour = "black", fill = NA, size = 0.5), 
         panel.background = element_blank(), 
         axis.title.x = element_blank())
+```
 
+    ## Warning in fortify(data, ...): Arguments in `...` must be used.
+    ## ✖ Problematic argument:
+    ## • alpha = 0.1
+    ## ℹ Did you misspell an argument name?
+
+``` r
 print(shannon_box_marker)
 ```
 
@@ -3674,7 +4158,14 @@ observed_box <- ggplot(data=all_marker_alpha, aes(x=marker, y=Observed),
         panel.border = element_rect(colour = "black", fill = NA, size = 0.5), 
         panel.background = element_blank(), 
         axis.title.x = element_blank())
+```
 
+    ## Warning in fortify(data, ...): Arguments in `...` must be used.
+    ## ✖ Problematic argument:
+    ## • alpha = 0.1
+    ## ℹ Did you misspell an argument name?
+
+``` r
 print(observed_box)
 ```
 
@@ -3701,7 +4192,14 @@ observed_box_marker <- ggplot(data=all_marker_alpha, aes(x=marker, y=Observed),
         panel.border = element_rect(colour = "black", fill = NA, size = 0.5), 
         panel.background = element_blank(), 
         axis.title.x = element_blank())
+```
 
+    ## Warning in fortify(data, ...): Arguments in `...` must be used.
+    ## ✖ Problematic argument:
+    ## • alpha = 0.1
+    ## ℹ Did you misspell an argument name?
+
+``` r
 print(observed_box_marker)
 ```
 
@@ -3770,6 +4268,13 @@ all_marker_w_reads$marker <- factor(all_marker_w_reads$marker,
 ### 4.4.1 Reads: tank and marker type
 
 ``` r
+#========================================================================
+# SUPPLEMENTARY FIGURE S2, panel A
+# Average number of reads per marker AND tank, before rarefying (samples
+# excluded from the analysis have already been removed).
+# Output: R output/reads_boxplot_tank_marker_no_rarefy.svg
+#========================================================================
+
 #Plot
 reads_tank_box <- ggplot(data=all_marker_w_reads, 
                     aes(x=marker, y=reads), alpha=0.1) + 
@@ -3786,7 +4291,14 @@ reads_tank_box <- ggplot(data=all_marker_w_reads,
         panel.background = element_blank(),
         axis.title.x = element_blank(),
         axis.text.x = element_text(angle = 30, vjust = 1, hjust = 1))
+```
 
+    ## Warning in fortify(data, ...): Arguments in `...` must be used.
+    ## ✖ Problematic argument:
+    ## • alpha = 0.1
+    ## ℹ Did you misspell an argument name?
+
+``` r
 print(reads_tank_box)
 ```
 
@@ -3800,6 +4312,12 @@ ggsave(filename="R output/reads_boxplot_tank_marker_no_rarefy.svg",
 ### 4.4.2 Reads: marker type
 
 ``` r
+#========================================================================
+# SUPPLEMENTARY FIGURE S3, panel A
+# Average number of reads per marker (no tank split), before rarefying.
+# Output: R output/reads_boxplot_marker_no_rarefy.svg
+#========================================================================
+
 #Plot
 reads_marker_box <- ggplot(data=all_marker_w_reads, 
                     aes(x=marker, y=reads), alpha=0.1) + 
@@ -3815,7 +4333,14 @@ reads_marker_box <- ggplot(data=all_marker_w_reads,
         panel.background = element_blank(),
         axis.title.x = element_blank(),
         axis.text.x = element_text(angle = 30, vjust = 1, hjust = 1))
+```
 
+    ## Warning in fortify(data, ...): Arguments in `...` must be used.
+    ## ✖ Problematic argument:
+    ## • alpha = 0.1
+    ## ℹ Did you misspell an argument name?
+
+``` r
 print(reads_marker_box)
 ```
 
@@ -3846,30 +4371,10 @@ all18S_rare_ASV <- rarefy_even_depth(all18S_physeq_fix, rngseed = 1643, sample.s
 
     ## ...
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
     ## 16OTUs were removed because they are no longer 
     ## present in any sample after random subsampling
 
     ## ...
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
 
 ``` r
 SSU_rare_ASV <- rarefy_even_depth(SSU_physeq_fix, rngseed = 1643, sample.size = 14156)
@@ -3883,30 +4388,10 @@ SSU_rare_ASV <- rarefy_even_depth(SSU_physeq_fix, rngseed = 1643, sample.size = 
 
     ## ...
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## 15OTUs were removed because they are no longer 
+    ## 13OTUs were removed because they are no longer 
     ## present in any sample after random subsampling
 
     ## ...
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
 
 ``` r
 Leray_rare_ASV <- rarefy_even_depth(Leray_physeq_fix, rngseed = 1643, sample.size = 14156)
@@ -3920,107 +4405,28 @@ Leray_rare_ASV <- rarefy_even_depth(Leray_physeq_fix, rngseed = 1643, sample.siz
 
     ## ...
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## 116OTUs were removed because they are no longer 
+    ## 118OTUs were removed because they are no longer 
     ## present in any sample after random subsampling
 
     ## ...
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
 
 ``` r
 #Then agglomerate
 all18S_rare <- all18S_rare_ASV %>%
   tax_glom(taxrank = "Species")
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 SSU_rare <- SSU_rare_ASV %>%
   tax_glom(taxrank = "Species")
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 Leray_rare <- Leray_rare_ASV %>%
   tax_glom(taxrank = "Species")
 ```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
+## 5.1 Rarefy OTUs
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-# 6 Rarefy OTUs
-
-Analyses under this section are done using OTUs.
+Rarefied at the same depth as the species-level data (14,156 reads) so
+the two analyses are comparable. Used only by the supplementary OTU
+analysis.
 
 ``` r
 all18S_rare_OTU <- rarefy_even_depth(ps_all18S_OTU, rngseed = 1643, sample.size = 14156)
@@ -4034,33 +4440,13 @@ all18S_rare_OTU <- rarefy_even_depth(ps_all18S_OTU, rngseed = 1643, sample.size 
 
     ## ...
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
     ## 7OTUs were removed because they are no longer 
     ## present in any sample after random subsampling
 
     ## ...
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
 ``` r
-SSU_rare_OTU <- rarefy_even_depth(ps_SSU_OTU, rngseed = 1643, sample.size = 14156)
+SSU_rare_OTU    <- rarefy_even_depth(ps_SSU_OTU,    rngseed = 1643, sample.size = 14156)
 ```
 
     ## `set.seed(1643)` was used to initialize repeatable random subsampling.
@@ -4071,33 +4457,13 @@ SSU_rare_OTU <- rarefy_even_depth(ps_SSU_OTU, rngseed = 1643, sample.size = 1415
 
     ## ...
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## 13OTUs were removed because they are no longer 
+    ## 12OTUs were removed because they are no longer 
     ## present in any sample after random subsampling
 
     ## ...
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
 ``` r
-Leray_rare_OTU <- rarefy_even_depth(ps_Leray_OTU, rngseed = 1643, sample.size = 14156)
+Leray_rare_OTU  <- rarefy_even_depth(ps_Leray_OTU,  rngseed = 1643, sample.size = 14156)
 ```
 
     ## `set.seed(1643)` was used to initialize repeatable random subsampling.
@@ -4107,50 +4473,103 @@ Leray_rare_OTU <- rarefy_even_depth(ps_Leray_OTU, rngseed = 1643, sample.size = 
     ## Try `set.seed(1643); .Random.seed` for the full vector
 
     ## ...
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
 
     ## 54OTUs were removed because they are no longer 
     ## present in any sample after random subsampling
 
     ## ...
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
 ``` r
-#View the tax_tables
-View(tax_table(all18S_rare_OTU))
-View(tax_table(SSU_rare_OTU))
-View(tax_table(Leray_rare_OTU))
+cat("OTUs retained after rarefying:\n")
 ```
 
-## 6.1 Alpha diversity - with rarefaction
+    ## OTUs retained after rarefying:
 
-### 6.1.1 Calculate Shannon diversity and the number of species observed per sample
+``` r
+cat("  all18S:", ntaxa(all18S_rare_OTU), "\n")
+```
+
+    ##   all18S: 495
+
+``` r
+cat("  SSU   :", ntaxa(SSU_rare_OTU),    "\n")
+```
+
+    ##   SSU   : 200
+
+``` r
+cat("  COI   :", ntaxa(Leray_rare_OTU),  "\n")
+```
+
+    ##   COI   : 418
+
+## 5.2 Species-level subsets
+
+The alpha diversity comparisons and the tank comparisons below use only
+those ASVs that received a species-level assignment, so that they report
+the same unit as the main results. The `*_rare` objects still contain
+placeholder labels left by `tax_fix` (e.g. “Polychaeta Class”, “Acartia
+Genus”, “uncultured eukaryote”) for ASVs the classifier could not name
+to species; those are excluded here.
+
+``` r
+#NOTE: do NOT rewrite Species names in *_rare here. Two taxonomy corrections
+#further down match on underscored names (Anthopleura_elegantissima,
+#Ditylum_brightwellii) and silently stop firing if the underscores are removed
+#early. is_species_label() normalises internally instead.
+
+#TRUE for a binomial species name, FALSE for a rank placeholder or an
+#uninformative label. Checked against the hard-coded exclusion lists used for the
+#intersection analysis - see the verification chunk in that section.
+is_species_label <- function(x) {
+  x <- trimws(gsub("_", " ", as.character(x)))
+  grepl("[[:space:]]", x) &
+    !grepl("(Kingdom|Phylum|Class|Order|Family|Genus|Clade)$", x) &
+    #"sp"/"cf" must be followed by a period, whitespace or end of string, so that
+    #real epithets beginning with those letters (e.g. Ophiothrix spiculata) are kept
+    !grepl("(^|[[:space:]])(sp|cf)([.]|[[:space:]]|$)", x, ignore.case = TRUE) &
+    !grepl("(^|[[:space:]])(uncultured|unidentified|environmental|metagenome|Unassigned|Haplosporidian)",
+           x, ignore.case = TRUE)
+}
+
+all18S_rare_sp <- subset_taxa(all18S_rare, is_species_label(Species))
+SSU_rare_sp    <- subset_taxa(SSU_rare,    is_species_label(Species))
+Leray_rare_sp  <- subset_taxa(Leray_rare,  is_species_label(Species))
+
+cat("species-level taxa retained / total taxa in *_rare:\n")
+```
+
+    ## species-level taxa retained / total taxa in *_rare:
+
+``` r
+cat("  all18S:", ntaxa(all18S_rare_sp), "/", ntaxa(all18S_rare), "\n")
+```
+
+    ##   all18S: 41 / 93
+
+``` r
+cat("  SSU   :", ntaxa(SSU_rare_sp),    "/", ntaxa(SSU_rare),    "\n")
+```
+
+    ##   SSU   : 61 / 117
+
+``` r
+cat("  COI   :", ntaxa(Leray_rare_sp),  "/", ntaxa(Leray_rare),  "\n")
+```
+
+    ##   COI   : 107 / 175
+
+## 5.3 Alpha diversity - with rarefaction
+
+### 5.3.1 Calculate Shannon diversity and the number of species observed per sample
 
 First, creating copies of the rarefied physeq objects so that changes
 applied here don’t affect later code.
 
 ``` r
-all18S_rare_alpha <- all18S_rare_OTU
-SSU_rare_alpha <- SSU_rare_OTU
-Leray_rare_alpha <- Leray_rare_OTU
+all18S_rare_alpha <- all18S_rare_sp
+SSU_rare_alpha <- SSU_rare_sp
+Leray_rare_alpha <- Leray_rare_sp
 ```
 
 all18S
@@ -4162,7 +4581,7 @@ sample_names(all18S_rare_alpha) <- paste(gsub("-", "_", sample_names(all18S_rare
 #Calculating richness - Shannon diversity and number of observations (Observed) in a new dataframe
 all18S_richness_rare <- data.frame(estimate_richness(all18S_rare_alpha, measures = c("Shannon", "Observed")))
 
-all18S_richness_rare <- setNames(cbind(rownames(all18S_richness_rare), all18S_richness_rare, row.names = NULL), 
+all18S_richness_rare <- setNames(cbind(rownames(all18S_richness_rare), all18S_richness_rare, row.names = NULL),
                      c("ID", "Observed", "Shannon"))
 
 #Add the sample metadata to the dataframe
@@ -4236,11 +4655,18 @@ all_marker_alpha_rare$marker <- factor(all_marker_alpha_rare$marker,
                       labels = c("all18S", "SSU", "Leray"))
 ```
 
-### 6.1.2 Create alpha diversity boxplots
+### 5.3.2 Create alpha diversity boxplots
 
-#### 6.1.2.1 Shannon diversity: tank and marker type
+#### 5.3.2.1 Shannon diversity: tank and marker type
 
 ``` r
+#========================================================================
+# SUPPLEMENTARY FIGURE S2, panel C
+# Average Shannon diversity per marker and tank, after rarefying.
+# NOTE: now species-level assignments only (*_rare_sp); was OTU-based before.
+# Output: R output/shannon_boxplot_tank_marker_rarefy.svg
+#========================================================================
+
 #Plot
 shannon_box_rare <- ggplot(data=all_marker_alpha_rare, 
                            aes(x=marker, y=Shannon), alpha=0.1) +   
@@ -4254,7 +4680,14 @@ shannon_box_rare <- ggplot(data=all_marker_alpha_rare,
         panel.border = element_rect(colour = "black", fill = NA, size = 0.5), 
         panel.background = element_blank(), 
         axis.title.x = element_blank())
+```
 
+    ## Warning in fortify(data, ...): Arguments in `...` must be used.
+    ## ✖ Problematic argument:
+    ## • alpha = 0.1
+    ## ℹ Did you misspell an argument name?
+
+``` r
 print(shannon_box_rare)
 ```
 
@@ -4265,9 +4698,16 @@ ggsave(filename="R output/shannon_boxplot_tank_marker_rarefy.svg",
        plot=shannon_box_rare, width=6, height=4, device=svg)
 ```
 
-#### 6.1.2.2 Shannon diversity: marker type
+#### 5.3.2.2 Shannon diversity: marker type
 
 ``` r
+#========================================================================
+# SUPPLEMENTARY FIGURE S3, panel C
+# Average Shannon diversity per marker (no tank split), after rarefying.
+# NOTE: now species-level assignments only (*_rare_sp); was OTU-based before.
+# Output: R output/shannon_boxplot_marker_rarefy.svg
+#========================================================================
+
 #Plot
 shannon_box_marker_rare <- ggplot(data=all_marker_alpha_rare, 
                                   aes(x=marker, y=Shannon), 
@@ -4282,7 +4722,14 @@ shannon_box_marker_rare <- ggplot(data=all_marker_alpha_rare,
         panel.border = element_rect(colour = "black", fill = NA, size = 0.5), 
         panel.background = element_blank(), 
         axis.title.x = element_blank())
+```
 
+    ## Warning in fortify(data, ...): Arguments in `...` must be used.
+    ## ✖ Problematic argument:
+    ## • alpha = 0.1
+    ## ℹ Did you misspell an argument name?
+
+``` r
 print(shannon_box_marker_rare)
 ```
 
@@ -4298,22 +4745,34 @@ boxplot_shannon_marker_stats <- as.data.frame(layer_data(shannon_box_marker_rare
 boxplot_shannon_marker_stats
 ```
 
-    ##      fill      ymin    lower   middle    upper     ymax     outliers notchupper
-    ## 1 #E69F00 1.1125394 1.711236 2.310067 2.483648 2.836833 0.278613....   2.590048
-    ## 2 #009E73 0.1716763 1.237023 1.769209 2.077144 2.534373                2.066022
-    ## 3 #56B4E9 2.3251184 2.569694 2.701744 2.845566 3.249560                2.814287
-    ##   notchlower x flipped_aes PANEL group ymin_final ymax_final  xmin  xmax xid
-    ## 1   2.030085 1       FALSE     1     1  0.2786133   2.836833 0.625 1.375   1
-    ## 2   1.472395 2       FALSE     1     2  0.1716763   2.534373 1.625 2.375   2
-    ## 3   2.589201 3       FALSE     1     3  2.3251184   3.249560 2.625 3.375   3
-    ##   newx new_width weight colour alpha shape linetype linewidth
-    ## 1    1      0.75      1 grey20    NA    19    solid       0.5
-    ## 2    2      0.75      1 grey20    NA    19    solid       0.5
-    ## 3    3      0.75      1 grey20    NA    19    solid       0.5
+    ##       ymin     lower    middle     upper     ymax     outliers notchupper
+    ## 1 0.405059 0.6840189 0.7370712 0.8881337 1.151115 1.265304....  0.8110581
+    ## 2 0.979001 1.7328267 2.1066902 2.3130641 2.568782 0.803987....  2.3116873
+    ## 3 1.303993 1.4917086 1.8891203 2.1923691 2.544361               2.1749578
+    ##   notchlower x flipped_aes    fill PANEL group ymin_final ymax_final  xmin
+    ## 1  0.6630843 1       FALSE #E69F00     1     1  0.4050590   1.265305 0.625
+    ## 2  1.9016930 2       FALSE #009E73     1     2  0.8039872   2.568782 1.625
+    ## 3  1.6032829 3       FALSE #56B4E9     1     3  1.3039927   2.544361 2.625
+    ##    xmax order xid newx new_width weight    colour size alpha shape linetype
+    ## 1 1.375     1   1    1      0.75      1 #333333FF  1.5    NA    19        1
+    ## 2 2.375     1   2    2      0.75      1 #333333FF  1.5    NA    19        1
+    ## 3 3.375     1   3    3      0.75      1 #333333FF  1.5    NA    19        1
+    ##   linewidth width
+    ## 1       0.5   0.9
+    ## 2       0.5   0.9
+    ## 3       0.5   0.9
 
-#### 6.1.2.3 Richness: tank and marker type
+#### 5.3.2.3 Richness: tank and marker type
 
 ``` r
+#========================================================================
+# SUPPLEMENTARY FIGURE S2, panel B
+# Average richness per marker and tank, after rarefying.
+# NOTE: now species-level assignments only (*_rare_sp); was OTU richness in the
+# version, so both the caption and the axis label need updating.
+# Output: R output/observed_boxplot_tank_marker_rarefy.svg
+#========================================================================
+
 #Plot
 observed_box_rare <- ggplot(data=all_marker_alpha_rare, aes(x=marker, y=Observed), 
                       alpha=0.1) +   
@@ -4327,7 +4786,14 @@ observed_box_rare <- ggplot(data=all_marker_alpha_rare, aes(x=marker, y=Observed
         panel.border = element_rect(colour = "black", fill = NA, size = 0.5), 
         panel.background = element_blank(), 
         axis.title.x = element_blank())
+```
 
+    ## Warning in fortify(data, ...): Arguments in `...` must be used.
+    ## ✖ Problematic argument:
+    ## • alpha = 0.1
+    ## ℹ Did you misspell an argument name?
+
+``` r
 print(observed_box_rare)
 ```
 
@@ -4338,9 +4804,18 @@ ggsave(filename="R output/observed_boxplot_tank_marker_rarefy.svg",
        plot=observed_box_rare, width=6, height=4, device=svg)
 ```
 
-#### 6.1.2.4 Richness: marker type
+#### 5.3.2.4 Richness: marker type
 
 ``` r
+#========================================================================
+# SUPPLEMENTARY FIGURE S3, panel B
+# Average richness per marker (no tank split), after rarefying. This is the
+# source of the marker richness comparison reported in the Results.
+# NOTE: now species-level assignments only (*_rare_sp); was OTU richness
+# the submitted version - that value must be recomputed.
+# Output: R output/observed_boxplot_marker_rarefy.svg
+#========================================================================
+
 #Plot
 observed_box_marker_rare <- ggplot(data=all_marker_alpha_rare, 
                                    aes(x=marker, y=Observed), 
@@ -4355,7 +4830,14 @@ observed_box_marker_rare <- ggplot(data=all_marker_alpha_rare,
         panel.border = element_rect(colour = "black", fill = NA, size = 0.5), 
         panel.background = element_blank(), 
         axis.title.x = element_blank())
+```
 
+    ## Warning in fortify(data, ...): Arguments in `...` must be used.
+    ## ✖ Problematic argument:
+    ## • alpha = 0.1
+    ## ℹ Did you misspell an argument name?
+
+``` r
 print(observed_box_marker_rare)
 ```
 
@@ -4371,20 +4853,20 @@ boxplot_richness_marker_stats <- as.data.frame(layer_data(observed_box_marker_ra
 boxplot_richness_marker_stats
 ```
 
-    ##      fill ymin lower middle  upper ymax outliers notchupper notchlower x
-    ## 1 #E69F00   17    46     61  67.00   75            68.61201   53.38799 1
-    ## 2 #009E73   31    42     53  58.75   71            58.91775   47.08225 2
-    ## 3 #56B4E9   80    89     98 118.00  148           109.83067   86.16933 3
-    ##   flipped_aes PANEL group ymin_final ymax_final  xmin  xmax xid newx new_width
-    ## 1       FALSE     1     1         17         75 0.625 1.375   1    1      0.75
-    ## 2       FALSE     1     2         31         71 1.625 2.375   2    2      0.75
-    ## 3       FALSE     1     3         80        148 2.625 3.375   3    3      0.75
-    ##   weight colour alpha shape linetype linewidth
-    ## 1      1 grey20    NA    19    solid       0.5
-    ## 2      1 grey20    NA    19    solid       0.5
-    ## 3      1 grey20    NA    19    solid       0.5
+    ##   ymin lower middle upper ymax outliers notchupper notchlower x flipped_aes
+    ## 1    3  6.00   10.0  14.0   17            12.89981   7.100185 1       FALSE
+    ## 2    6 14.75   17.5  21.5   29            19.88477  15.115234 2       FALSE
+    ## 3   16 22.50   26.0  31.5   40            29.67159  22.328412 3       FALSE
+    ##      fill PANEL group ymin_final ymax_final  xmin  xmax order xid newx
+    ## 1 #E69F00     1     1          3         17 0.625 1.375     1   1    1
+    ## 2 #009E73     1     2          6         29 1.625 2.375     1   2    2
+    ## 3 #56B4E9     1     3         16         40 2.625 3.375     1   3    3
+    ##   new_width weight    colour size alpha shape linetype linewidth width
+    ## 1      0.75      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 2      0.75      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 3      0.75      1 #333333FF  1.5    NA    19        1       0.5   0.9
 
-## 6.2 Alpha diversity statistics
+## 5.4 Alpha diversity statistics
 
 Use section 7.2
 <https://microbiome.github.io/course_2021_radboud/alpha-diversity.html>
@@ -4397,9 +4879,16 @@ tests, such as the t test, which assumes normally distributed
 observations. Wilcoxon test can be used to estimate whether the
 differences between two groups is statistically significant.”
 
-### 6.2.1 Pairwise Shannon diversity
+### 5.4.1 Pairwise Shannon diversity
 
 ``` r
+#========================================================================
+# SUPPLEMENTARY TABLE S2, part b
+# Pairwise Wilcoxon Rank Sum tests of SHANNON DIVERSITY between the three
+# amplicons (Benjamini-Hochberg / fdr adjusted).
+# NOTE: now species-level assignments only (*_rare_sp); was OTU-based before.
+#========================================================================
+
 #Wilcoxon pairwise test - marker
 marker.shan.wil <- pairwise.wilcox.test(all_marker_alpha_rare$Shannon, all_marker_alpha_rare$marker, p.adjust.method="fdr", paired=FALSE) 
 marker.shan.wil
@@ -4410,9 +4899,9 @@ marker.shan.wil
     ## 
     ## data:  all_marker_alpha_rare$Shannon and all_marker_alpha_rare$marker 
     ## 
-    ##       all18S  SSU    
-    ## SSU   0.03279 -      
-    ## Leray 0.00014 3.5e-08
+    ##       all18S  SSU 
+    ## SSU   2.2e-08 -   
+    ## Leray 3.2e-09 0.68
     ## 
     ## P value adjustment method: fdr
 
@@ -4430,49 +4919,87 @@ knitr::kable(marker.shan.wil) %>%
 <div style="border: 1px solid #ddd; padding: 5px; overflow-x: scroll; width:100%; ">
 
 <table class="table table-striped" style="color: black; margin-left: auto; margin-right: auto;">
+
 <thead>
+
 <tr>
+
 <th style="text-align:left;">
+
 </th>
+
 <th style="text-align:right;">
+
 all18S
 </th>
+
 <th style="text-align:right;">
+
 SSU
 </th>
+
 </tr>
+
 </thead>
+
 <tbody>
+
 <tr>
+
 <td style="text-align:left;">
+
 SSU
 </td>
+
 <td style="text-align:right;">
-0.0327887
-</td>
-<td style="text-align:right;">
-NA
-</td>
-</tr>
-<tr>
-<td style="text-align:left;">
-Leray
-</td>
-<td style="text-align:right;">
-0.0001371
-</td>
-<td style="text-align:right;">
+
 0
 </td>
+
+<td style="text-align:right;">
+
+NA
+</td>
+
 </tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+Leray
+</td>
+
+<td style="text-align:right;">
+
+0
+</td>
+
+<td style="text-align:right;">
+
+0.6807783
+</td>
+
+</tr>
+
 </tbody>
+
 </table>
 
 </div>
 
-### 6.2.2 Pairwise richness
+### 5.4.2 Pairwise richness
 
 ``` r
+#========================================================================
+# SUPPLEMENTARY TABLE S2, part a
+# Pairwise Wilcoxon Rank Sum tests of RICHNESS (Observed) between the three
+# amplicons (Benjamini-Hochberg / fdr adjusted). Also the source of the
+# Results statement that richness is significantly higher for COI.
+# NOTE: now species-level assignments only (*_rare_sp); was OTU richness in the
+# version, so the reported median (98) must be recomputed.
+#========================================================================
+
 #Wilcoxon pairwise test - marker
 marker.rich.wil <- pairwise.wilcox.test(all_marker_alpha_rare$Observed, all_marker_alpha_rare$marker, p.adjust.method="fdr", paired=FALSE) 
 ```
@@ -4494,8 +5021,8 @@ marker.rich.wil
     ## data:  all_marker_alpha_rare$Observed and all_marker_alpha_rare$marker 
     ## 
     ##       all18S  SSU    
-    ## SSU   0.23    -      
-    ## Leray 1.2e-06 1.2e-06
+    ## SSU   0.00044 -      
+    ## Leray 4.1e-06 0.00144
     ## 
     ## P value adjustment method: fdr
 
@@ -4513,49 +5040,85 @@ knitr::kable(marker.rich.wil) %>%
 <div style="border: 1px solid #ddd; padding: 5px; overflow-x: scroll; width:100%; ">
 
 <table class="table table-striped" style="color: black; margin-left: auto; margin-right: auto;">
+
 <thead>
+
 <tr>
+
 <th style="text-align:left;">
+
 </th>
+
 <th style="text-align:right;">
+
 all18S
 </th>
+
 <th style="text-align:right;">
+
 SSU
 </th>
+
 </tr>
+
 </thead>
+
 <tbody>
+
 <tr>
+
 <td style="text-align:left;">
+
 SSU
 </td>
+
 <td style="text-align:right;">
-0.2320184
+
+0.0004361
 </td>
+
 <td style="text-align:right;">
+
 NA
 </td>
+
 </tr>
+
 <tr>
+
 <td style="text-align:left;">
+
 Leray
 </td>
+
 <td style="text-align:right;">
-0.0000012
+
+0.0000041
 </td>
+
 <td style="text-align:right;">
-1.2e-06
+
+0.0014425
 </td>
+
 </tr>
+
 </tbody>
+
 </table>
 
 </div>
 
-### 6.2.3 Shannon - Tank
+### 5.4.3 Shannon - Tank
 
 ``` r
+#========================================================================
+# SUPPLEMENTARY TABLE S1, Shannon rows
+# Wilcoxon Rank Sum tests comparing SHANNON DIVERSITY between the two tanks,
+# separately for each amplicon. Supports pooling samples across tanks.
+# NOTE: now species-level assignments only (*_rare_sp); was OTU-based before.
+#========================================================================
+
 #Filter into seperate dataframes for each marker
 marker_all18S_alpha <- all_marker_alpha_rare %>% 
   filter(marker %in% c("all18S"))
@@ -4576,7 +5139,7 @@ wilcoxon_shannon_tank_all18S
     ##  Wilcoxon rank sum exact test
     ## 
     ## data:  Shannon by Tank
-    ## W = 61, p-value = 0.211
+    ## W = 59, p-value = 0.2775
     ## alternative hypothesis: true location shift is not equal to 0
 
 ``` r
@@ -4589,7 +5152,7 @@ wilcoxon_shannon_tank_SSU
     ##  Wilcoxon rank sum exact test
     ## 
     ## data:  Shannon by Tank
-    ## W = 70, p-value = 0.1431
+    ## W = 39, p-value = 0.4359
     ## alternative hypothesis: true location shift is not equal to 0
 
 ``` r
@@ -4602,12 +5165,20 @@ wilcoxon_shannon_tank_Leray
     ##  Wilcoxon rank sum exact test
     ## 
     ## data:  Shannon by Tank
-    ## W = 42, p-value = 0.1206
+    ## W = 35, p-value = 0.4634
     ## alternative hypothesis: true location shift is not equal to 0
 
-### 6.2.4 Richness - Tank
+### 5.4.4 Richness - Tank
 
 ``` r
+#========================================================================
+# SUPPLEMENTARY TABLE S1, Observed rows
+# Wilcoxon Rank Sum tests comparing RICHNESS (Observed) between the two tanks,
+# separately for each amplicon. The COI comparison is the one reported as
+# significant in the Results.
+# NOTE: now species-level assignments only (*_rare_sp); was OTU-based before.
+#========================================================================
+
 #Using the same dataframes here as were created above to examine Shannon diversity
 
 #Test for differences between tanks - all18S
@@ -4625,7 +5196,7 @@ wilcoxon_observed_tank_all18S
     ##  Wilcoxon rank sum test with continuity correction
     ## 
     ## data:  Observed by Tank
-    ## W = 50, p-value = 0.7129
+    ## W = 55.5, p-value = 0.4107
     ## alternative hypothesis: true location shift is not equal to 0
 
 ``` r
@@ -4644,7 +5215,7 @@ wilcoxon_observed_tank_SSU
     ##  Wilcoxon rank sum test with continuity correction
     ## 
     ## data:  Observed by Tank
-    ## W = 63.5, p-value = 0.3252
+    ## W = 69, p-value = 0.161
     ## alternative hypothesis: true location shift is not equal to 0
 
 ``` r
@@ -4663,222 +5234,85 @@ wilcoxon_observed_tank_Leray
     ##  Wilcoxon rank sum test with continuity correction
     ## 
     ## data:  Observed by Tank
-    ## W = 47.5, p-value = 0.02706
+    ## W = 44, p-value = 0.07234
     ## alternative hypothesis: true location shift is not equal to 0
 
-## 6.3 Rarefaction and extrapolation curves
+## 5.5 Rarefaction and extrapolation curves
 
-### 6.3.1 Combined R+E curves
-
-Using the rarefied data sets here to ensure that the number of reads
-doesn’t influence the R&E curves.
+The colour palette used by every marker-level plot below.
 
 ``` r
-library(iNEXT)
-
-#Need species as row, number of samples each species occurs in as data
-
-#calculate average abundance of each species in each sample and remove unessessary columns
-all18S_rare_sample_occurrance_OTU <- all18S_rare_OTU %>%
-  psmelt() %>% #Melt to long format
-  select(!c(Kingdom, Phylum, Class, Order, Family, Genus, Species)) %>%
-  group_by(ID,
-           OTU) %>%
-  dplyr::summarize(Mean = mean(Abundance, na.rm=TRUE), 
-                   .groups = "keep") #Calculate average
-
-SSU_rare_sample_occurrance_OTU <- SSU_rare_OTU %>%
-  psmelt() %>% #Melt to long format
-  select(!c(Kingdom, Phylum, Class, Order, Family, Genus, Species)) %>%
-  group_by(ID,
-           OTU) %>%
-  dplyr::summarize(Mean = mean(Abundance, na.rm=TRUE), 
-                   .groups = "keep") #Calculate average
-
-Leray_rare_sample_occurrance_OTU <- Leray_rare_OTU %>%
-  psmelt() %>% #Melt to long format
-  select(!c(Kingdom, Phylum, Class, Order, Family, Genus, Species)) %>%
-  group_by(ID,
-           OTU) %>%
-  dplyr::summarize(Mean = mean(Abundance, na.rm=TRUE), 
-                   .groups = "keep") #Calculate average
-
-
-#Remove any species with a Mean value of 0 
-all18S_rare_sample_occurrance_clean_OTU <- filter(all18S_rare_sample_occurrance_OTU, 
-                                              Mean > 0)
-
-SSU_rare_sample_occurrance_clean_OTU <- filter(SSU_rare_sample_occurrance_OTU, 
-                                              Mean > 0)
-
-Leray_rare_sample_occurrance_clean_OTU <- filter(Leray_rare_sample_occurrance_OTU, 
-                                              Mean > 0)
-
-
-#Calculate the frequency of species occurance across samples
-all18S_rare_occ_OTU <- all18S_rare_sample_occurrance_clean_OTU %>%
-  group_by(OTU) %>%
-  #Count samples by species
-  dplyr::summarize(all18S=n_distinct(ID, na.rm=TRUE), 
-                   .groups = "keep") %>%
-  column_to_rownames("OTU")
-
-SSU_rare_occ_OTU <- SSU_rare_sample_occurrance_clean_OTU %>%
-  group_by(OTU) %>%
-  #Count samples by species
-  dplyr::summarize(SSU=n_distinct(ID, na.rm=TRUE), 
-                   .groups = "keep") %>%
-  column_to_rownames("OTU")
-
-Leray_rare_occ_OTU <- Leray_rare_sample_occurrance_clean_OTU %>%
-  group_by(OTU) %>%
-  #Count samples by species
-  dplyr::summarize(Leray=n_distinct(ID, na.rm=TRUE), 
-                   .groups = "keep") %>%
-  column_to_rownames("OTU")
-
-
-
-#The first entry of each column should be the total number of sampling units
-#Step 1: Calculate the abundance of each species, averaging between duplicate samples
-iNEXT_s1 <- all18S_rare_OTU %>%
-  psmelt() %>% #Melt to long format
-  select(!c(Phylum, Class, Order, Family, Genus, Species)) %>%
-  group_by(ID,
-           OTU) %>%
-  dplyr::summarize(Mean = mean(Abundance, na.rm=TRUE), 
-                   .groups = "keep")
-
-iNEXT_s2 <- SSU_rare_OTU %>%
-  psmelt() %>% #Melt to long format
-  select(!c(Phylum, Class, Order, Family, Genus, Species)) %>%
-  group_by(ID,
-           OTU) %>%
-  dplyr::summarize(Mean = mean(Abundance, na.rm=TRUE), 
-                   .groups = "keep")
-
-iNEXT_s4 <- Leray_rare_OTU %>%
-  psmelt() %>% #Melt to long format
-  select(!c(Phylum, Class, Order, Family, Genus, Species)) %>%
-  group_by(ID,
-           OTU) %>%
-  dplyr::summarize(Mean = mean(Abundance, na.rm=TRUE), 
-                   .groups = "keep")
-
-#Step 2; find number of samples and change the output dataframe's column to the same name as the columns in the above dataframes
-all18S_sites <- as.data.frame(n_distinct(iNEXT_s1$ID, na.rm=TRUE))
-colnames(all18S_sites)[1] <- "all18S" 
-
-SSU_sites <- as.data.frame(n_distinct(iNEXT_s2$ID, na.rm=TRUE))
-colnames(SSU_sites)[1] <- "SSU" 
-
-Leray_sites <- as.data.frame(n_distinct(iNEXT_s4$ID, na.rm=TRUE))
-colnames(Leray_sites)[1] <- "Leray"
-
-#Step 3: Add to the dataframes; number of sites MUST be the first row
-all18S_iNEXT_final <- rbind(all18S_sites, all18S_rare_occ_OTU[])
-SSU_iNEXT_final <- rbind(SSU_sites, SSU_rare_occ_OTU[])
-Leray_iNEXT_final <- rbind(Leray_sites, Leray_rare_occ_OTU[])
-
-
-
-#For use in iNEXT, dataframes must be combined into a list
-#Step 1: Make each dataframe into a list
-list_iNEXT_all18S <- list(all18S_iNEXT_final$all18S)
-list_iNEXT_SSU <- list(SSU_iNEXT_final$SSU)
-list_iNEXT_Leray <- list(Leray_iNEXT_final$Leray)
-
-#Step 2: Make list for iNEXT
-iNEXT_all_primers <- list(list_iNEXT_all18S[[1]], list_iNEXT_SSU[[1]], list_iNEXT_Leray[[1]]) %>%
-  setNames(c("all18S", "SSU", "Leray"))
-
-
-
-#Create iNEXT object
-primers.out.inc <- iNEXT(iNEXT_all_primers, q=0, datatype="incidence_freq", endpoint = 50)
-
-#Choose color palette (these are colorblind-friendly)
+#Colorblind-friendly palette, shared by the tank-level and species-level R+E
+#curves and the phylum bar charts
 molecular_cols <- c("all18S" = "#E69F00", "SSU" = "#009E73", "Leray"= "#56B4E9")
-
-#Sample‐size‐based R/E curves
-all_rarecurve <- ggiNEXT(primers.out.inc, type=1, color.var="Assemblage") + 
-  scale_colour_manual(values = molecular_cols) +
-  scale_fill_manual(values = molecular_cols) +
-  theme_minimal()+
-  theme(panel.border = element_rect(fill=NA, colour = "black"), 
-        panel.grid.minor = element_blank(), 
-        panel.grid.major = element_blank(), 
-        axis.text.x  = element_text(vjust = 0.5, hjust=1, 
-                                    size=8, colour="black"), 
-        axis.text.y = element_text(size=8, colour="black"), 
-        plot.title = element_text(hjust = 0.5), 
-        axis.ticks.x = element_line(colour="#000000", linewidth = 0.1), 
-        axis.ticks.y = element_line(colour="#000000", linewidth = 0.1),
-        legend.text = element_text(size = 7)) +
-  labs(y = "OTU richness")
 ```
 
-    ## Scale for colour is already present.
-    ## Adding another scale for colour, which will replace the existing scale.
-    ## Scale for fill is already present.
-    ## Adding another scale for fill, which will replace the existing scale.
+### 5.5.1 Combined R+E curves (OTU level)
+
+Taxonomy-independent rarefaction and extrapolation, on the rarefied OTU
+data so that read depth does not influence the curves. Reported in the
+Supplementary Information as Figure S5 and Table S6 - see “Convert ASVs
+to OTUs using speedyseq” above for why these are kept out of the main
+results.
 
 ``` r
-print(all_rarecurve)
-```
+#========================================================================
+# SUPPLEMENTARY FIGURE S5, panels A-B
+# OTU-level accumulation (panel A) and sample-coverage (panel B) curves,
+# from ASVs clustered at 97% similarity and rarefied at 14,156 reads.
+# Output: R output/FigS5_OTU_rarecurve.svg
+#========================================================================
 
-![](QIIME2-multi-locus-analysis-R_files/figure-gfm/curves-1.png)<!-- -->
+set.seed(163984)  #reproducible bootstrap CIs
 
-Now create a second plot showing the sample coverage (type=2):
+#iNEXT incidence_freq input: the number of sampling units, followed by the
+#number of samples each OTU occurs in
+otu_incidence <- function(ps) {
+  melted <- ps %>%
+    psmelt() %>%
+    group_by(ID, OTU) %>%
+    dplyr::summarize(Mean = mean(Abundance, na.rm = TRUE), .groups = "drop")
 
-``` r
-#Sample‐size‐based R/E curves
-sample_cov_rarecurve <- ggiNEXT(primers.out.inc, type=2, color.var="Assemblage") + 
-  scale_colour_manual(values = molecular_cols) +
-  scale_fill_manual(values = molecular_cols) +
-  theme_minimal()+
-  theme(panel.border = element_rect(fill=NA, colour = "black"), 
-        panel.grid.minor = element_blank(), 
-        panel.grid.major = element_blank(), 
-        axis.text.x  = element_text(vjust = 0.5, hjust=1, 
-                                    size=8, colour="black"), 
-        axis.text.y = element_text(size=8, colour="black"), 
-        plot.title = element_text(hjust = 0.5), 
-        axis.ticks.x = element_line(colour="#000000", linewidth = 0.1), 
-        axis.ticks.y = element_line(colour="#000000", linewidth = 0.1),
+  #Counted before absences are dropped, so it matches the sample count reported
+  #elsewhere even if some sample held no OTUs at all
+  n_samples <- n_distinct(melted$ID, na.rm = TRUE)
+
+  freq <- melted %>%
+    dplyr::filter(Mean > 0) %>%
+    group_by(OTU) %>%
+    dplyr::summarize(n = n_distinct(ID, na.rm = TRUE), .groups = "drop") %>%
+    pull(n)
+
+  c(n_samples, freq)
+}
+
+iNEXT_all_primers <- list(
+  all18S = otu_incidence(all18S_rare_OTU),
+  SSU    = otu_incidence(SSU_rare_OTU),
+  Leray  = otu_incidence(Leray_rare_OTU))
+
+primers.out.inc <- iNEXT(iNEXT_all_primers, q = 0,
+                         datatype = "incidence_freq", endpoint = 50)
+
+#Shared theme for the two panels
+otu_curve_theme <- theme_minimal() +
+  theme(panel.border = element_rect(fill = NA, colour = "black"),
+        panel.grid.minor = element_blank(),
+        panel.grid.major = element_blank(),
+        axis.text.x = element_text(vjust = 0.5, hjust = 1, size = 8, colour = "black"),
+        axis.text.y = element_text(size = 8, colour = "black"),
+        plot.title  = element_text(hjust = 0.5),
+        axis.ticks.x = element_line(colour = "#000000", linewidth = 0.1),
+        axis.ticks.y = element_line(colour = "#000000", linewidth = 0.1),
         legend.text = element_text(size = 7))
-```
 
-    ## Scale for colour is already present.
-    ## Adding another scale for colour, which will replace the existing scale.
-    ## Scale for fill is already present.
-    ## Adding another scale for fill, which will replace the existing scale.
-
-``` r
-print(sample_cov_rarecurve)
-```
-
-![](QIIME2-multi-locus-analysis-R_files/figure-gfm/sample%20coverage%20curve-1.png)<!-- -->
-
-Combine these plots:
-
-``` r
-#Remove legend from the first plot
-all_rarecurve2 <- ggiNEXT(primers.out.inc, type=1, color.var="Assemblage") + 
+#Panel A: OTU richness. The legend lives on panel B only.
+otu_rarecurve <- ggiNEXT(primers.out.inc, type = 1, color.var = "Assemblage") +
   scale_colour_manual(values = molecular_cols) +
   scale_fill_manual(values = molecular_cols) +
-  theme_minimal()+
-  theme(panel.border = element_rect(fill=NA, colour = "black"), 
-        panel.grid.minor = element_blank(), 
-        panel.grid.major = element_blank(), 
-        axis.text.x  = element_text(vjust = 0.5, hjust=1, 
-                                    size=8, colour="black"), 
-        axis.text.y = element_text(size=8, colour="black"), 
-        plot.title = element_text(hjust = 0.5), 
-        axis.ticks.x = element_line(colour="#000000", linewidth = 0.1), 
-        axis.ticks.y = element_line(colour="#000000", linewidth = 0.1),
-        legend.position="none") +
-  labs(y = "OTU richness")
+  otu_curve_theme +
+  labs(y = "OTU richness") +
+  theme(legend.position = "none")
 ```
 
     ## Scale for colour is already present.
@@ -4887,522 +5321,666 @@ all_rarecurve2 <- ggiNEXT(primers.out.inc, type=1, color.var="Assemblage") +
     ## Adding another scale for fill, which will replace the existing scale.
 
 ``` r
-print(all_rarecurve2)
+#Panel B: sample coverage
+otu_cov_rarecurve <- ggiNEXT(primers.out.inc, type = 2, color.var = "Assemblage") +
+  scale_colour_manual(values = molecular_cols) +
+  scale_fill_manual(values = molecular_cols) +
+  otu_curve_theme
 ```
 
-![](QIIME2-multi-locus-analysis-R_files/figure-gfm/curve%20combine%20OTU-1.png)<!-- -->
+    ## Scale for colour is already present.
+    ## Adding another scale for colour, which will replace the existing scale.
+    ## Scale for fill is already present.
+    ## Adding another scale for fill, which will replace the existing scale.
 
 ``` r
-#Combine with the sample coverage plot using patchwork
-rarecurve_combo <- all_rarecurve2 + sample_cov_rarecurve
-
-#Save as an png file
-ggsave(filename="R output/Fig1_combined_rarecurve_OTU.png", 
-       plot=rarecurve_combo, width=10, height=4, device=png)
+print(otu_rarecurve)
 ```
 
-#### 6.3.1.1 Print sample coverage values
+![](QIIME2-multi-locus-analysis-R_files/figure-gfm/OTU%20curves-1.png)<!-- -->
 
 ``` r
-sample_cov_rarecurve_values <- as.data.frame(sample_cov_rarecurve$data)
-sample_cov_rarecurve_values
+print(otu_cov_rarecurve)
 ```
 
-    ##      datatype plottype Assemblage        Method Order.q  x         y     y.lwr
-    ## 1   incidence        2     all18S   Rarefaction       0  1 0.1044571 0.0925519
-    ## 2   incidence        2     all18S   Rarefaction       0  2 0.1881694 0.1708371
-    ## 3   incidence        2     all18S   Rarefaction       0  3 0.2614674 0.2408989
-    ## 4   incidence        2     all18S   Rarefaction       0  4 0.3274109 0.3049424
-    ## 5   incidence        2     all18S   Rarefaction       0  5 0.3872702 0.3636601
-    ## 6   incidence        2     all18S   Rarefaction       0  6 0.4418630 0.4175411
-    ## 7   incidence        2     all18S   Rarefaction       0  7 0.4918329 0.4670643
-    ## 8   incidence        2     all18S   Rarefaction       0  8 0.5377181 0.5126889
-    ## 9   incidence        2     all18S   Rarefaction       0  9 0.5799832 0.5548397
-    ## 10  incidence        2     all18S   Rarefaction       0 10 0.6190404 0.5939039
-    ## 11  incidence        2     all18S   Rarefaction       0 11 0.6552626 0.6302315
-    ## 12  incidence        2     all18S   Rarefaction       0 12 0.6889917 0.6641398
-    ## 13  incidence        2     all18S   Rarefaction       0 13 0.7205450 0.6959164
-    ## 14  incidence        2     all18S   Rarefaction       0 14 0.7502190 0.7258250
-    ## 15  incidence        2     all18S   Rarefaction       0 15 0.7782934 0.7541085
-    ## 16  incidence        2     all18S   Rarefaction       0 16 0.8050337 0.7809939
-    ## 17  incidence        2     all18S   Rarefaction       0 17 0.8306929 0.8066955
-    ## 18  incidence        2     all18S   Rarefaction       0 18 0.8555133 0.8314177
-    ## 19  incidence        2     all18S   Rarefaction       0 19 0.8766951 0.8525289
-    ## 20  incidence        2     all18S Extrapolation       0 20 0.8947716 0.8705994
-    ## 21  incidence        2     all18S Extrapolation       0 21 0.9101981 0.8861031
-    ## 22  incidence        2     all18S Extrapolation       0 23 0.9345980 0.9109239
-    ## 23  incidence        2     all18S Extrapolation       0 24 0.9441860 0.9208486
-    ## 24  incidence        2     all18S Extrapolation       0 26 0.9593511 0.9369011
-    ## 25  incidence        2     all18S Extrapolation       0 27 0.9653103 0.9433920
-    ## 26  incidence        2     all18S Extrapolation       0 29 0.9747358 0.9540109
-    ## 27  incidence        2     all18S Extrapolation       0 31 0.9816003 0.9621861
-    ## 28  incidence        2     all18S Extrapolation       0 32 0.9842977 0.9655647
-    ## 29  incidence        2     all18S Extrapolation       0 34 0.9885641 0.9712154
-    ## 30  incidence        2     all18S Extrapolation       0 35 0.9902406 0.9735852
-    ## 31  incidence        2     all18S Extrapolation       0 37 0.9928923 0.9776062
-    ## 32  incidence        2     all18S Extrapolation       0 38 0.9939343 0.9793179
-    ## 33  incidence        2     all18S Extrapolation       0 40 0.9955824 0.9822641
-    ## 34  incidence        2     all18S Extrapolation       0 42 0.9967827 0.9846960
-    ## 35  incidence        2     all18S Extrapolation       0 43 0.9972544 0.9857556
-    ## 36  incidence        2     all18S Extrapolation       0 45 0.9980004 0.9876183
-    ## 37  incidence        2     all18S Extrapolation       0 46 0.9982935 0.9884394
-    ## 38  incidence        2     all18S Extrapolation       0 48 0.9987572 0.9898977
-    ## 39  incidence        2     all18S Extrapolation       0 50 0.9990949 0.9911491
-    ## 40  incidence        2        SSU   Rarefaction       0  1 0.5675191 0.5453227
-    ## 41  incidence        2        SSU   Rarefaction       0  2 0.6895745 0.6689698
-    ## 42  incidence        2        SSU   Rarefaction       0  3 0.7484714 0.7282870
-    ## 43  incidence        2        SSU   Rarefaction       0  4 0.7840371 0.7641910
-    ## 44  incidence        2        SSU   Rarefaction       0  5 0.8080267 0.7886573
-    ## 45  incidence        2        SSU   Rarefaction       0  6 0.8252372 0.8064141
-    ## 46  incidence        2        SSU   Rarefaction       0  7 0.8381557 0.8198709
-    ## 47  incidence        2        SSU   Rarefaction       0  8 0.8482386 0.8304443
-    ## 48  incidence        2        SSU   Rarefaction       0  9 0.8563867 0.8390235
-    ## 49  incidence        2        SSU   Rarefaction       0 10 0.8631717 0.8461830
-    ## 50  incidence        2        SSU   Rarefaction       0 11 0.8689636 0.8523012
-    ## 51  incidence        2        SSU   Rarefaction       0 12 0.8740074 0.8576329
-    ## 52  incidence        2        SSU   Rarefaction       0 13 0.8784699 0.8623537
-    ## 53  incidence        2        SSU   Rarefaction       0 14 0.8824682 0.8665878
-    ## 54  incidence        2        SSU   Rarefaction       0 15 0.8860868 0.8704239
-    ## 55  incidence        2        SSU   Rarefaction       0 16 0.8893870 0.8739248
-    ## 56  incidence        2        SSU   Rarefaction       0 17 0.8924136 0.8771330
-    ## 57  incidence        2        SSU   Rarefaction       0 18 0.8951981 0.8800743
-    ## 58  incidence        2        SSU   Rarefaction       0 19 0.8977605 0.8827592
-    ## 59  incidence        2        SSU   Rarefaction       0 20 0.9002602 0.8853448
-    ## 60  incidence        2        SSU Extrapolation       0 21 0.9026988 0.8878401
-    ## 61  incidence        2        SSU Extrapolation       0 22 0.9050778 0.8902536
-    ## 62  incidence        2        SSU Extrapolation       0 24 0.9096628 0.8948634
-    ## 63  incidence        2        SSU Extrapolation       0 25 0.9118715 0.8970718
-    ## 64  incidence        2        SSU Extrapolation       0 27 0.9161283 0.9013201
-    ## 65  incidence        2        SSU Extrapolation       0 28 0.9181789 0.9033678
-    ## 66  incidence        2        SSU Extrapolation       0 30 0.9221310 0.9073264
-    ## 67  incidence        2        SSU Extrapolation       0 31 0.9240349 0.9092422
-    ## 68  incidence        2        SSU Extrapolation       0 33 0.9277042 0.9129569
-    ## 69  incidence        2        SSU Extrapolation       0 34 0.9294718 0.9147590
-    ## 70  incidence        2        SSU Extrapolation       0 36 0.9328785 0.9182595
-    ## 71  incidence        2        SSU Extrapolation       0 37 0.9345196 0.9199600
-    ## 72  incidence        2        SSU Extrapolation       0 39 0.9376824 0.9232660
-    ## 73  incidence        2        SSU Extrapolation       0 40 0.9392061 0.9248731
-    ## 74  incidence        2        SSU Extrapolation       0 42 0.9421425 0.9279985
-    ## 75  incidence        2        SSU Extrapolation       0 43 0.9435571 0.9295180
-    ## 76  incidence        2        SSU Extrapolation       0 45 0.9462834 0.9324732
-    ## 77  incidence        2        SSU Extrapolation       0 46 0.9475968 0.9339098
-    ## 78  incidence        2        SSU Extrapolation       0 48 0.9501280 0.9367033
-    ## 79  incidence        2        SSU Extrapolation       0 50 0.9525369 0.9393930
-    ## 80  incidence        2      Leray   Rarefaction       0  1 0.5387781 0.5220717
-    ## 81  incidence        2      Leray   Rarefaction       0  2 0.6487738 0.6323088
-    ## 82  incidence        2      Leray   Rarefaction       0  3 0.7074616 0.6916713
-    ## 83  incidence        2      Leray   Rarefaction       0  4 0.7449107 0.7296739
-    ## 84  incidence        2      Leray   Rarefaction       0  5 0.7713407 0.7565137
-    ## 85  incidence        2      Leray   Rarefaction       0  6 0.7913518 0.7768287
-    ## 86  incidence        2      Leray   Rarefaction       0  7 0.8072580 0.7929665
-    ## 87  incidence        2      Leray   Rarefaction       0  8 0.8203322 0.8062256
-    ## 88  incidence        2      Leray   Rarefaction       0  9 0.8313358 0.8173841
-    ## 89  incidence        2      Leray   Rarefaction       0 10 0.8407578 0.8269361
-    ## 90  incidence        2      Leray   Rarefaction       0 11 0.8489328 0.8352084
-    ## 91  incidence        2      Leray   Rarefaction       0 12 0.8561016 0.8424253
-    ## 92  incidence        2      Leray   Rarefaction       0 13 0.8624474 0.8487470
-    ## 93  incidence        2      Leray   Rarefaction       0 14 0.8681178 0.8542958
-    ## 94  incidence        2      Leray   Rarefaction       0 15 0.8735544 0.8595437
-    ## 95  incidence        2      Leray Extrapolation       0 16 0.8787669 0.8645325
-    ## 96  incidence        2      Leray Extrapolation       0 17 0.8837646 0.8692955
-    ## 97  incidence        2      Leray Extrapolation       0 19 0.8931503 0.8782432
-    ## 98  incidence        2      Leray Extrapolation       0 21 0.9017781 0.8865340
-    ## 99  incidence        2      Leray Extrapolation       0 23 0.9097093 0.8942602
-    ## 100 incidence        2      Leray Extrapolation       0 24 0.9134314 0.8979313
-    ## 101 incidence        2      Leray Extrapolation       0 26 0.9204216 0.9049183
-    ## 102 incidence        2      Leray Extrapolation       0 28 0.9268473 0.9114616
-    ## 103 incidence        2      Leray Extrapolation       0 30 0.9327542 0.9175909
-    ## 104 incidence        2      Leray Extrapolation       0 32 0.9381842 0.9233312
-    ## 105 incidence        2      Leray Extrapolation       0 33 0.9407324 0.9260627
-    ## 106 incidence        2      Leray Extrapolation       0 35 0.9455181 0.9312610
-    ## 107 incidence        2      Leray Extrapolation       0 37 0.9499174 0.9361230
-    ## 108 incidence        2      Leray Extrapolation       0 39 0.9539614 0.9406674
-    ## 109 incidence        2      Leray Extrapolation       0 41 0.9576789 0.9449120
-    ## 110 incidence        2      Leray Extrapolation       0 42 0.9594235 0.9469272
-    ## 111 incidence        2      Leray Extrapolation       0 44 0.9627000 0.9507538
-    ## 112 incidence        2      Leray Extrapolation       0 46 0.9657119 0.9543219
-    ## 113 incidence        2      Leray Extrapolation       0 48 0.9684806 0.9576468
-    ## 114 incidence        2      Leray Extrapolation       0 50 0.9710257 0.9607433
-    ##         y.upr  shape    col           lty
-    ## 1   0.1163623 all18S all18S   Rarefaction
-    ## 2   0.2055018 all18S all18S   Rarefaction
-    ## 3   0.2820360 all18S all18S   Rarefaction
-    ## 4   0.3498794 all18S all18S   Rarefaction
-    ## 5   0.4108803 all18S all18S   Rarefaction
-    ## 6   0.4661848 all18S all18S   Rarefaction
-    ## 7   0.5166015 all18S all18S   Rarefaction
-    ## 8   0.5627473 all18S all18S   Rarefaction
-    ## 9   0.6051267 all18S all18S   Rarefaction
-    ## 10  0.6441770 all18S all18S   Rarefaction
-    ## 11  0.6802936 all18S all18S   Rarefaction
-    ## 12  0.7138437 all18S all18S   Rarefaction
-    ## 13  0.7451735 all18S all18S   Rarefaction
-    ## 14  0.7746131 all18S all18S   Rarefaction
-    ## 15  0.8024784 all18S all18S   Rarefaction
-    ## 16  0.8290735 all18S all18S   Rarefaction
-    ## 17  0.8546902 all18S all18S   Rarefaction
-    ## 18  0.8796089 all18S all18S   Rarefaction
-    ## 19  0.9008613 all18S all18S   Rarefaction
-    ## 20  0.9189437 all18S all18S Extrapolation
-    ## 21  0.9342931 all18S all18S Extrapolation
-    ## 22  0.9582722 all18S all18S Extrapolation
-    ## 23  0.9675233 all18S all18S Extrapolation
-    ## 24  0.9818011 all18S all18S Extrapolation
-    ## 25  0.9872285 all18S all18S Extrapolation
-    ## 26  0.9954606 all18S all18S Extrapolation
-    ## 27  1.0000000 all18S all18S Extrapolation
-    ## 28  1.0000000 all18S all18S Extrapolation
-    ## 29  1.0000000 all18S all18S Extrapolation
-    ## 30  1.0000000 all18S all18S Extrapolation
-    ## 31  1.0000000 all18S all18S Extrapolation
-    ## 32  1.0000000 all18S all18S Extrapolation
-    ## 33  1.0000000 all18S all18S Extrapolation
-    ## 34  1.0000000 all18S all18S Extrapolation
-    ## 35  1.0000000 all18S all18S Extrapolation
-    ## 36  1.0000000 all18S all18S Extrapolation
-    ## 37  1.0000000 all18S all18S Extrapolation
-    ## 38  1.0000000 all18S all18S Extrapolation
-    ## 39  1.0000000 all18S all18S Extrapolation
-    ## 40  0.5897155    SSU    SSU   Rarefaction
-    ## 41  0.7101791    SSU    SSU   Rarefaction
-    ## 42  0.7686558    SSU    SSU   Rarefaction
-    ## 43  0.8038833    SSU    SSU   Rarefaction
-    ## 44  0.8273960    SSU    SSU   Rarefaction
-    ## 45  0.8440602    SSU    SSU   Rarefaction
-    ## 46  0.8564404    SSU    SSU   Rarefaction
-    ## 47  0.8660329    SSU    SSU   Rarefaction
-    ## 48  0.8737499    SSU    SSU   Rarefaction
-    ## 49  0.8801604    SSU    SSU   Rarefaction
-    ## 50  0.8856260    SSU    SSU   Rarefaction
-    ## 51  0.8903819    SSU    SSU   Rarefaction
-    ## 52  0.8945861    SSU    SSU   Rarefaction
-    ## 53  0.8983486    SSU    SSU   Rarefaction
-    ## 54  0.9017496    SSU    SSU   Rarefaction
-    ## 55  0.9048492    SSU    SSU   Rarefaction
-    ## 56  0.9076942    SSU    SSU   Rarefaction
-    ## 57  0.9103219    SSU    SSU   Rarefaction
-    ## 58  0.9127617    SSU    SSU   Rarefaction
-    ## 59  0.9151756    SSU    SSU   Rarefaction
-    ## 60  0.9175575    SSU    SSU Extrapolation
-    ## 61  0.9199021    SSU    SSU Extrapolation
-    ## 62  0.9244621    SSU    SSU Extrapolation
-    ## 63  0.9266712    SSU    SSU Extrapolation
-    ## 64  0.9309365    SSU    SSU Extrapolation
-    ## 65  0.9329900    SSU    SSU Extrapolation
-    ## 66  0.9369357    SSU    SSU Extrapolation
-    ## 67  0.9388277    SSU    SSU Extrapolation
-    ## 68  0.9424515    SSU    SSU Extrapolation
-    ## 69  0.9441846    SSU    SSU Extrapolation
-    ## 70  0.9474974    SSU    SSU Extrapolation
-    ## 71  0.9490791    SSU    SSU Extrapolation
-    ## 72  0.9520988    SSU    SSU Extrapolation
-    ## 73  0.9535391    SSU    SSU Extrapolation
-    ## 74  0.9562866    SSU    SSU Extrapolation
-    ## 75  0.9575963    SSU    SSU Extrapolation
-    ## 76  0.9600937    SSU    SSU Extrapolation
-    ## 77  0.9612838    SSU    SSU Extrapolation
-    ## 78  0.9635527    SSU    SSU Extrapolation
-    ## 79  0.9656808    SSU    SSU Extrapolation
-    ## 80  0.5554845  Leray  Leray   Rarefaction
-    ## 81  0.6652388  Leray  Leray   Rarefaction
-    ## 82  0.7232518  Leray  Leray   Rarefaction
-    ## 83  0.7601474  Leray  Leray   Rarefaction
-    ## 84  0.7861677  Leray  Leray   Rarefaction
-    ## 85  0.8058750  Leray  Leray   Rarefaction
-    ## 86  0.8215496  Leray  Leray   Rarefaction
-    ## 87  0.8344389  Leray  Leray   Rarefaction
-    ## 88  0.8452874  Leray  Leray   Rarefaction
-    ## 89  0.8545796  Leray  Leray   Rarefaction
-    ## 90  0.8626571  Leray  Leray   Rarefaction
-    ## 91  0.8697780  Leray  Leray   Rarefaction
-    ## 92  0.8761478  Leray  Leray   Rarefaction
-    ## 93  0.8819398  Leray  Leray   Rarefaction
-    ## 94  0.8875652  Leray  Leray   Rarefaction
-    ## 95  0.8930014  Leray  Leray Extrapolation
-    ## 96  0.8982336  Leray  Leray Extrapolation
-    ## 97  0.9080574  Leray  Leray Extrapolation
-    ## 98  0.9170222  Leray  Leray Extrapolation
-    ## 99  0.9251584  Leray  Leray Extrapolation
-    ## 100 0.9289315  Leray  Leray Extrapolation
-    ## 101 0.9359249  Leray  Leray Extrapolation
-    ## 102 0.9422331  Leray  Leray Extrapolation
-    ## 103 0.9479176  Leray  Leray Extrapolation
-    ## 104 0.9530371  Leray  Leray Extrapolation
-    ## 105 0.9554022  Leray  Leray Extrapolation
-    ## 106 0.9597753  Leray  Leray Extrapolation
-    ## 107 0.9637118  Leray  Leray Extrapolation
-    ## 108 0.9672555  Leray  Leray Extrapolation
-    ## 109 0.9704459  Leray  Leray Extrapolation
-    ## 110 0.9719199  Leray  Leray Extrapolation
-    ## 111 0.9746462  Leray  Leray Extrapolation
-    ## 112 0.9771018  Leray  Leray Extrapolation
-    ## 113 0.9793143  Leray  Leray Extrapolation
-    ## 114 0.9813080  Leray  Leray Extrapolation
-
-#### 6.3.1.2 Point estimation function
+![](QIIME2-multi-locus-analysis-R_files/figure-gfm/OTU%20curves-2.png)<!-- -->
 
 ``` r
-#estimate number of samples needed to achieve  50% coverage
-estimateD(iNEXT_all_primers, datatype = "incidence_freq", base = "coverage", level = 0.50, conf = 0.95)
+otu_rarecurve_combo <- otu_rarecurve + otu_cov_rarecurve
+
+ggsave(filename = "R output/FigS5_OTU_rarecurve.svg",
+       plot = otu_rarecurve_combo, width = 10, height = 4, device = svg)
 ```
 
-    ##   Assemblage        t      Method Order.q        SC       qD    qD.LCL
-    ## 1     all18S 7.171918 Rarefaction       0 0.4999984 297.7008 286.86585
-    ## 2     all18S 7.171918 Rarefaction       1 0.4999984 271.6802 261.85275
-    ## 3     all18S 7.171918 Rarefaction       2 0.4999984 241.2815 232.49744
-    ## 4        SSU 1.000000 Rarefaction       0 0.5675191  51.3500  49.79165
-    ## 5        SSU 1.000000 Rarefaction       1 0.5675191  51.3500  49.79165
-    ## 6        SSU 1.000000 Rarefaction       2 0.5675191  51.3500  49.79165
-    ## 7      Leray 1.000000 Rarefaction       0 0.5387781 104.1333 101.12232
-    ## 8      Leray 1.000000 Rarefaction       1 0.5387781 104.1333 101.12232
-    ## 9      Leray 1.000000 Rarefaction       2 0.5387781 104.1333 101.12232
-    ##      qD.UCL
-    ## 1 308.53567
-    ## 2 281.50771
-    ## 3 250.06564
-    ## 4  52.90835
-    ## 5  52.90835
-    ## 6  52.90835
-    ## 7 107.14434
-    ## 8 107.14434
-    ## 9 107.14434
+#### 5.5.1.1 Table S6 - OTU level sampling requirements
+
+Table S6a: samples needed to reach each level of sample coverage. Table
+S6b: coverage achieved with one to five samples. Same form as the
+species-level Tables 2 and 3, from the iNEXT object built above.
 
 ``` r
-#estimate number of samples needed to achieve 90% coverage
-estimateD(iNEXT_all_primers, datatype = "incidence_freq", base = "coverage", level = 0.90, conf = 0.95)
+#========================================================================
+# SUPPLEMENTARY TABLE S6
+# a: samples required per coverage level; b: coverage at n = 1-5.
+# Also prints observed/estimated OTU richness for the supplementary text.
+# Outputs: R output/table_S6a_OTU_samples.csv, table_S6b_OTU_coverage.csv,
+#          R output/otu_richness_per_marker.csv, otu_coverage_at_full_n.csv
+#========================================================================
+
+set.seed(163984)  #reproducible bootstrap CIs
+
+marker_labels_otu <- c(all18S = "all18S", SSU = "SSU", Leray = "COI")
+
+#Observed number of samples per marker, read off the iNEXT input itself so it
+#cannot drift from the data
+observed_n_otu <- tibble(
+  Locus      = unname(marker_labels_otu[names(iNEXT_all_primers)]),
+  Observed_n = vapply(iNEXT_all_primers, function(x) x[1], numeric(1)))
+
+tableS6a <- purrr::map_dfr(c(0.50, 0.90, 0.95, 0.99), function(lvl) {
+  estimateD(iNEXT_all_primers, datatype = "incidence_freq",
+            base = "coverage", level = lvl, conf = 0.95) %>%
+    dplyr::filter(Order.q == 0) %>%
+    transmute(Locus         = unname(marker_labels_otu[as.character(Assemblage)]),
+              Coverage      = paste0(lvl * 100, "%"),
+              Samples_exact = t,
+              Samples       = round(t),
+              Method        = Method)
+}) %>%
+  left_join(observed_n_otu, by = "Locus") %>%
+  #Flag estimates needing more than twice the observed number of samples
+  mutate(Uncertain = Samples_exact > 2 * Observed_n)
+
+tableS6a_wide <- tableS6a %>%
+  mutate(Samples = ifelse(Uncertain, paste0(Samples, "*"), as.character(Samples))) %>%
+  dplyr::select(Locus, Coverage, Samples) %>%
+  pivot_wider(names_from = Coverage, values_from = Samples)
+
+knitr::kable(tableS6a_wide,
+             caption = "Table S6a: samples required per coverage level (OTU level)") %>%
+  kableExtra::kable_styling("striped")
 ```
 
-    ##   Assemblage        t        Method Order.q        SC        qD    qD.LCL
-    ## 1     all18S 20.32148 Extrapolation       0 0.9000000 505.80188 481.79841
-    ## 2     all18S 20.32148 Extrapolation       1 0.9000000 441.81729 424.11796
-    ## 3     all18S 20.32148 Extrapolation       2 0.9000000 372.78629 354.81588
-    ## 4        SSU 18.21112   Rarefaction       0 0.8977605 206.50457 169.69134
-    ## 5        SSU 18.21112   Rarefaction       1 0.8977605 118.21875 108.26485
-    ## 6        SSU 18.21112   Rarefaction       2 0.8977605  86.84573  82.24811
-    ## 7      Leray 20.57381 Extrapolation       0 0.9000000 489.80344 427.30750
-    ## 8      Leray 20.57381 Extrapolation       1 0.9000000 269.66390 251.81780
-    ## 9      Leray 20.57381 Extrapolation       2 0.9000000 185.55607 177.10409
-    ##      qD.UCL
-    ## 1 529.80535
-    ## 2 459.51662
-    ## 3 390.75671
-    ## 4 243.31780
-    ## 5 128.17265
-    ## 6  91.44334
-    ## 7 552.29938
-    ## 8 287.50999
-    ## 9 194.00806
+<table class="table table-striped" style="color: black; margin-left: auto; margin-right: auto;">
+
+<caption>
+
+Table S6a: samples required per coverage level (OTU level)
+</caption>
+
+<thead>
+
+<tr>
+
+<th style="text-align:left;">
+
+Locus
+</th>
+
+<th style="text-align:left;">
+
+50%
+</th>
+
+<th style="text-align:left;">
+
+90%
+</th>
+
+<th style="text-align:left;">
+
+95%
+</th>
+
+<th style="text-align:left;">
+
+99%
+</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:left;">
+
+7
+</td>
+
+<td style="text-align:left;">
+
+20
+</td>
+
+<td style="text-align:left;">
+
+25
+</td>
+
+<td style="text-align:left;">
+
+35
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+SSU
+</td>
+
+<td style="text-align:left;">
+
+1
+</td>
+
+<td style="text-align:left;">
+
+15
+</td>
+
+<td style="text-align:left;">
+
+39
+</td>
+
+<td style="text-align:left;">
+
+96\*
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+COI
+</td>
+
+<td style="text-align:left;">
+
+1
+</td>
+
+<td style="text-align:left;">
+
+20
+</td>
+
+<td style="text-align:left;">
+
+35\*
+</td>
+
+<td style="text-align:left;">
+
+72\*
+</td>
+
+</tr>
+
+</tbody>
+
+</table>
 
 ``` r
-#estimate number of samples needed to achieve 95% coverage
-estimateD(iNEXT_all_primers, datatype = "incidence_freq", base = "coverage", level = 0.95, conf = 0.95)
+tableS6b <- purrr::map_dfr(1:5, function(n) {
+  estimateD(iNEXT_all_primers, datatype = "incidence_freq",
+            base = "size", level = n, conf = 0.95) %>%
+    dplyr::filter(Order.q == 0) %>%
+    transmute(Locus    = unname(marker_labels_otu[as.character(Assemblage)]),
+              Samples  = n,
+              Percent  = round(SC * 100),
+              Richness = round(qD, 1))
+})
+
+tableS6b_wide <- tableS6b %>%
+  dplyr::select(Locus, Samples, Percent) %>%
+  pivot_wider(names_from = Samples, values_from = Percent)
+
+knitr::kable(tableS6b_wide,
+             caption = "Table S6b: percent coverage at n = 1-5 samples (OTU level)") %>%
+  kableExtra::kable_styling("striped")
 ```
 
-    ## Warning in FUN(X[[i]], ...): The maximum size of the extrapolation exceeds
-    ## double reference sample size, the results for q = 0 may be subject to large
-    ## prediction bias.
-    ## Warning in FUN(X[[i]], ...): The maximum size of the extrapolation exceeds
-    ## double reference sample size, the results for q = 0 may be subject to large
-    ## prediction bias.
+<table class="table table-striped" style="color: black; margin-left: auto; margin-right: auto;">
 
-    ##   Assemblage        t        Method Order.q   SC        qD    qD.LCL    qD.UCL
-    ## 1     all18S 24.69390 Extrapolation       0 0.95 524.68605 491.15895 558.21314
-    ## 2     all18S 24.69390 Extrapolation       1 0.95 468.05270 447.64876 488.45664
-    ## 3     all18S 24.69390 Extrapolation       2 0.95 393.45716 376.36129 410.55303
-    ## 4        SSU 47.89646 Extrapolation       0 0.95 320.46425 264.37427 376.55423
-    ## 5        SSU 47.89646 Extrapolation       1 0.95 134.83406 126.36340 143.30472
-    ## 6        SSU 47.89646 Extrapolation       2 0.95  89.06448  85.07374  93.05522
-    ## 7      Leray 37.03921 Extrapolation       0 0.95 616.10710 555.77986 676.43434
-    ## 8      Leray 37.03921 Extrapolation       1 0.95 296.18057 281.80298 310.55816
-    ## 9      Leray 37.03921 Extrapolation       2 0.95 188.91073 181.32677 196.49469
+<caption>
+
+Table S6b: percent coverage at n = 1-5 samples (OTU level)
+</caption>
+
+<thead>
+
+<tr>
+
+<th style="text-align:left;">
+
+Locus
+</th>
+
+<th style="text-align:right;">
+
+1
+</th>
+
+<th style="text-align:right;">
+
+2
+</th>
+
+<th style="text-align:right;">
+
+3
+</th>
+
+<th style="text-align:right;">
+
+4
+</th>
+
+<th style="text-align:right;">
+
+5
+</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:right;">
+
+10
+</td>
+
+<td style="text-align:right;">
+
+19
+</td>
+
+<td style="text-align:right;">
+
+26
+</td>
+
+<td style="text-align:right;">
+
+32
+</td>
+
+<td style="text-align:right;">
+
+38
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+SSU
+</td>
+
+<td style="text-align:right;">
+
+58
+</td>
+
+<td style="text-align:right;">
+
+70
+</td>
+
+<td style="text-align:right;">
+
+76
+</td>
+
+<td style="text-align:right;">
+
+79
+</td>
+
+<td style="text-align:right;">
+
+82
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+COI
+</td>
+
+<td style="text-align:right;">
+
+54
+</td>
+
+<td style="text-align:right;">
+
+65
+</td>
+
+<td style="text-align:right;">
+
+71
+</td>
+
+<td style="text-align:right;">
+
+75
+</td>
+
+<td style="text-align:right;">
+
+78
+</td>
+
+</tr>
+
+</tbody>
+
+</table>
 
 ``` r
-#estimate number of samples needed to achieve 99% coverage
-estimateD(iNEXT_all_primers, datatype = "incidence_freq", base = "coverage", level = 0.99, conf = 0.95)
+#Observed and asymptotic OTU richness, quoted in the supplementary text
+otu_richness <- primers.out.inc$AsyEst %>%
+  dplyr::filter(Diversity == "Species richness") %>%
+  transmute(Locus     = unname(marker_labels_otu[as.character(Assemblage)]),
+            Observed  = round(Observed, 0),
+            Estimated = round(Estimator, 0),
+            LCL       = round(LCL, 0),
+            UCL       = round(UCL, 0))
+
+knitr::kable(otu_richness,
+             caption = "Estimated OTU richness per marker (97% clustering)") %>%
+  kableExtra::kable_styling("striped")
 ```
 
-    ## Warning in FUN(X[[i]], ...): The maximum size of the extrapolation exceeds
-    ## double reference sample size, the results for q = 0 may be subject to large
-    ## prediction bias.
-    ## Warning in FUN(X[[i]], ...): The maximum size of the extrapolation exceeds
-    ## double reference sample size, the results for q = 0 may be subject to large
-    ## prediction bias.
+<table class="table table-striped" style="color: black; margin-left: auto; margin-right: auto;">
 
-    ##   Assemblage         t        Method Order.q   SC        qD    qD.LCL    qD.UCL
-    ## 1     all18S  34.84635 Extrapolation       0 0.99 539.79338 501.84667 577.74009
-    ## 2     all18S  34.84635 Extrapolation       1 0.99 509.47095 487.18545 531.75644
-    ## 3     all18S  34.84635 Extrapolation       2 0.99 425.39758 406.31118 444.48397
-    ## 4        SSU 112.91443 Extrapolation       0 0.99 404.47285 312.64225 496.30345
-    ## 5        SSU 112.91443 Extrapolation       1 0.99 143.14676 132.07685 154.21667
-    ## 6        SSU 112.91443 Extrapolation       2 0.99  89.87497  84.73082  95.01913
-    ## 7      Leray  75.27070 Extrapolation       0 0.99 717.15002 648.72981 785.57023
-    ## 8      Leray  75.27070 Extrapolation       1 0.99 314.22822 298.31114 330.14529
-    ## 9      Leray  75.27070 Extrapolation       2 0.99 191.10343 182.79215 199.41470
+<caption>
+
+Estimated OTU richness per marker (97% clustering)
+</caption>
+
+<thead>
+
+<tr>
+
+<th style="text-align:left;">
+
+Locus
+</th>
+
+<th style="text-align:right;">
+
+Observed
+</th>
+
+<th style="text-align:right;">
+
+Estimated
+</th>
+
+<th style="text-align:right;">
+
+LCL
+</th>
+
+<th style="text-align:right;">
+
+UCL
+</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:right;">
+
+495
+</td>
+
+<td style="text-align:right;">
+
+542
+</td>
+
+<td style="text-align:right;">
+
+505
+</td>
+
+<td style="text-align:right;">
+
+579
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+COI
+</td>
+
+<td style="text-align:right;">
+
+418
+</td>
+
+<td style="text-align:right;">
+
+714
+</td>
+
+<td style="text-align:right;">
+
+628
+</td>
+
+<td style="text-align:right;">
+
+801
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+SSU
+</td>
+
+<td style="text-align:right;">
+
+200
+</td>
+
+<td style="text-align:right;">
+
+353
+</td>
+
+<td style="text-align:right;">
+
+285
+</td>
+
+<td style="text-align:right;">
+
+422
+</td>
+
+</tr>
+
+</tbody>
+
+</table>
 
 ``` r
-#estimate number of samples needed to achieve 99% coverage
-estimateD(iNEXT_all_primers, datatype = "incidence_freq", base = "coverage", level = 1.0, conf = 0.95)
+#Coverage reached at each marker's own number of samples, for the supplement
+coverage_at_n_otu <- purrr::pmap_dfr(
+  list(observed_n_otu$Locus, observed_n_otu$Observed_n),
+  function(loc, n) {
+    estimateD(iNEXT_all_primers, datatype = "incidence_freq",
+              base = "size", level = n, conf = 0.95) %>%
+      dplyr::filter(Order.q == 0,
+                    unname(marker_labels_otu[as.character(Assemblage)]) == loc) %>%
+      transmute(Locus = loc, Samples = n, Percent = round(SC * 100))
+  })
+
+knitr::kable(coverage_at_n_otu,
+             caption = "OTU coverage reached at each marker's full sample size") %>%
+  kableExtra::kable_styling("striped")
 ```
 
-    ## Warning in FUN(X[[i]], ...): The maximum size of the extrapolation exceeds
-    ## double reference sample size, the results for q = 0 may be subject to large
-    ## prediction bias.
-    ## Warning in FUN(X[[i]], ...): The maximum size of the extrapolation exceeds
-    ## double reference sample size, the results for q = 0 may be subject to large
-    ## prediction bias.
-    ## Warning in FUN(X[[i]], ...): The maximum size of the extrapolation exceeds
-    ## double reference sample size, the results for q = 0 may be subject to large
-    ## prediction bias.
+<table class="table table-striped" style="color: black; margin-left: auto; margin-right: auto;">
 
-    ##   Assemblage   t        Method Order.q SC        qD    qD.LCL    qD.UCL
-    ## 1     all18S Inf Extrapolation       0  1 543.57021 500.28756 586.85287
-    ## 2     all18S Inf Extrapolation       1  1 565.45089 543.14062 587.76117
-    ## 3     all18S Inf Extrapolation       2  1 530.05886 503.80840 556.30931
-    ## 4        SSU Inf Extrapolation       0  1 425.47500 339.03822 511.91178
-    ## 5        SSU Inf Extrapolation       1  1 144.13461 134.49976 153.76947
-    ## 6        SSU Inf Extrapolation       2  1  90.48154  86.15585  94.80723
-    ## 7      Leray Inf Extrapolation       0  1 742.41075 644.07963 840.74187
-    ## 8      Leray Inf Extrapolation       1  1 317.48888 300.95536 334.02241
-    ## 9      Leray Inf Extrapolation       2  1 193.27684 185.85192 200.70176
+<caption>
+
+OTU coverage reached at each marker’s full sample size
+</caption>
+
+<thead>
+
+<tr>
+
+<th style="text-align:left;">
+
+Locus
+</th>
+
+<th style="text-align:right;">
+
+Samples
+</th>
+
+<th style="text-align:right;">
+
+Percent
+</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:right;">
+
+19
+</td>
+
+<td style="text-align:right;">
+
+87
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+SSU
+</td>
+
+<td style="text-align:right;">
+
+20
+</td>
+
+<td style="text-align:right;">
+
+92
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+COI
+</td>
+
+<td style="text-align:right;">
+
+15
+</td>
+
+<td style="text-align:right;">
+
+88
+</td>
+
+</tr>
+
+</tbody>
+
+</table>
 
 ``` r
-#estimate coverage associated with sample size
-estimateD(iNEXT_all_primers, datatype = "incidence_freq", base = "size", level = 1, conf = 0.95)
+write.csv(tableS6a,          "R output/table_S6a_OTU_samples.csv",   row.names = FALSE)
+write.csv(tableS6b,          "R output/table_S6b_OTU_coverage.csv",  row.names = FALSE)
+write.csv(otu_richness,      "R output/otu_richness_per_marker.csv", row.names = FALSE)
+write.csv(coverage_at_n_otu, "R output/otu_coverage_at_full_n.csv",  row.names = FALSE)
 ```
 
-    ##   Assemblage t      Method Order.q        SC        qD    qD.LCL    qD.UCL
-    ## 1     all18S 1 Rarefaction       0 0.1044571  55.36842  52.21264  58.52420
-    ## 2     all18S 1 Rarefaction       1 0.1044571  55.36842  52.21264  58.52420
-    ## 3     all18S 1 Rarefaction       2 0.1044571  55.36842  52.21264  58.52420
-    ## 4        SSU 1 Rarefaction       0 0.5675191  51.35000  49.49131  53.20869
-    ## 5        SSU 1 Rarefaction       1 0.5675191  51.35000  49.49131  53.20869
-    ## 6        SSU 1 Rarefaction       2 0.5675191  51.35000  49.49131  53.20869
-    ## 7      Leray 1 Rarefaction       0 0.5387781 104.13333 101.56058 106.70609
-    ## 8      Leray 1 Rarefaction       1 0.5387781 104.13333 101.56058 106.70609
-    ## 9      Leray 1 Rarefaction       2 0.5387781 104.13333 101.56058 106.70609
+### 5.5.2 Individual ballast water tanks per marker
 
-``` r
-#estimate coverage associated with sample size
-estimateD(iNEXT_all_primers, datatype = "incidence_freq", base = "size", level = 2, conf = 0.95)
-```
-
-    ##   Assemblage t      Method Order.q        SC        qD    qD.LCL    qD.UCL
-    ## 1     all18S 2 Rarefaction       0 0.1881694 104.95322  99.14658 110.75985
-    ## 2     all18S 2 Rarefaction       1 0.1881694 103.00242  97.39926 108.60557
-    ## 3     all18S 2 Rarefaction       2 0.1881694 100.26360  94.91001 105.61718
-    ## 4        SSU 2 Rarefaction       0 0.6895745  73.55789  70.27295  76.84284
-    ## 5        SSU 2 Rarefaction       1 0.6895745  69.29951  66.20787  72.39115
-    ## 6        SSU 2 Rarefaction       2 0.6895745  65.51754  62.60653  68.42855
-    ## 7      Leray 2 Rarefaction       0 0.6487738 152.16190 146.76528 157.55853
-    ## 8      Leray 2 Rarefaction       1 0.6487738 143.36112 138.27899 148.44325
-    ## 9      Leray 2 Rarefaction       2 0.6487738 135.34548 130.58147 140.10949
-
-``` r
-#estimate coverage associated with sample size
-estimateD(iNEXT_all_primers, datatype = "incidence_freq", base = "size", level = 3, conf = 0.95)
-```
-
-    ##   Assemblage t      Method Order.q        SC        qD    qD.LCL    qD.UCL
-    ## 1     all18S 3 Rarefaction       0 0.2614674 149.90299 142.18294 157.62305
-    ## 2     all18S 3 Rarefaction       1 0.2614674 144.57253 137.33018 151.81487
-    ## 3     all18S 3 Rarefaction       2 0.2614674 137.40037 130.61422 144.18652
-    ## 4        SSU 3 Rarefaction       0 0.7484714  89.49825  85.83230  93.16419
-    ## 5        SSU 3 Rarefaction       1 0.7484714  79.73277  76.50196  82.96358
-    ## 6        SSU 3 Rarefaction       2 0.7484714  72.15328  69.32955  74.97701
-    ## 7      Leray 3 Rarefaction       0 0.7074616 188.73626 181.66032 195.81221
-    ## 8      Leray 3 Rarefaction       1 0.7074616 167.45797 161.16862 173.74731
-    ## 9      Leray 3 Rarefaction       2 0.7074616 150.36897 144.88056 155.85738
-
-``` r
-#estimate coverage associated with sample size
-estimateD(iNEXT_all_primers, datatype = "incidence_freq", base = "size", level = 4, conf = 0.95)
-```
-
-    ##   Assemblage t      Method Order.q        SC        qD    qD.LCL    qD.UCL
-    ## 1     all18S 4 Rarefaction       0 0.3274109 190.79438 181.41827 200.17048
-    ## 2     all18S 4 Rarefaction       1 0.3274109 181.13451 172.60478 189.66424
-    ## 3     all18S 4 Rarefaction       2 0.3274109 168.62990 160.78137 176.47843
-    ## 4        SSU 4 Rarefaction       0 0.7840371 102.41424  97.32346 107.50502
-    ## 5        SSU 4 Rarefaction       1 0.7840371  86.86359  82.53623  91.19096
-    ## 6        SSU 4 Rarefaction       2 0.7840371  76.00209  72.27926  79.72492
-    ## 7      Leray 4 Rarefaction       0 0.7449107 219.19927 211.66030 226.73824
-    ## 8      Leray 4 Rarefaction       1 0.7449107 184.47896 177.97302 190.98490
-    ## 9      Leray 4 Rarefaction       2 0.7449107 159.20493 153.54062 164.86924
-
-``` r
-#estimate coverage associated with sample size
-estimateD(iNEXT_all_primers, datatype = "incidence_freq", base = "size", level = 5, conf = 0.95)
-```
-
-    ##   Assemblage t      Method Order.q        SC        qD    qD.LCL    qD.UCL
-    ## 1     all18S 5 Rarefaction       0 0.3872702 228.03457 219.33042 236.73873
-    ## 2     all18S 5 Rarefaction       1 0.3872702 213.46348 205.67579 221.25116
-    ## 3     all18S 5 Rarefaction       2 0.3872702 195.25783 188.05103 202.46463
-    ## 4        SSU 5 Rarefaction       0 0.8080267 113.50393 108.76599 118.24188
-    ## 5        SSU 5 Rarefaction       1 0.8080267  92.17194  88.43998  95.90391
-    ## 6        SSU 5 Rarefaction       2 0.8080267  78.51499  75.39338  81.63659
-    ## 7      Leray 5 Rarefaction       0 0.7713407 245.76257 236.75188 254.77326
-    ## 8      Leray 5 Rarefaction       1 0.7713407 197.43595 190.18260 204.68929
-    ## 9      Leray 5 Rarefaction       2 0.7713407 165.02317 159.22818 170.81816
-
-``` r
-#Running these with the actual number of samples
-#estimate coverage associated with sample size -all18S had 19 samples
-estimateD(iNEXT_all_primers, datatype = "incidence_freq", base = "size", level = 19, conf = 0.95)
-```
-
-    ##   Assemblage  t        Method Order.q        SC        qD    qD.LCL    qD.UCL
-    ## 1     all18S 19      Observed       0 0.8766951 497.00000 480.05793 513.94207
-    ## 2     all18S 19      Observed       1 0.8766951 432.57589 416.52351 448.62828
-    ## 3     all18S 19      Observed       2 0.8766951 365.24884 347.66493 382.83276
-    ## 4        SSU 19   Rarefaction       0 0.8977605 210.75000 197.12411 224.37589
-    ## 5        SSU 19   Rarefaction       1 0.8977605 118.93992 112.68784 125.19201
-    ## 6        SSU 19   Rarefaction       2 0.8977605  86.99243  83.03841  90.94645
-    ## 7      Leray 19 Extrapolation       0 0.8931503 472.50060 446.75004 498.25115
-    ## 8      Leray 19 Extrapolation       1 0.8931503 265.82173 252.95741 278.68605
-    ## 9      Leray 19 Extrapolation       2 0.8931503 184.94412 177.35387 192.53436
-
-``` r
-#estimate coverage associated with sample size - SSU had 20 samples
-estimateD(iNEXT_all_primers, datatype = "incidence_freq", base = "size", level = 20, conf = 0.95)
-```
-
-    ##   Assemblage  t        Method Order.q        SC        qD    qD.LCL    qD.UCL
-    ## 1     all18S 20 Extrapolation       0 0.8947716 503.82720 488.37525 519.27915
-    ## 2     all18S 20 Extrapolation       1 0.8947716 439.63005 425.65363 453.60647
-    ## 3     all18S 20 Extrapolation       2 0.8947716 371.01682 354.00887 388.02477
-    ## 4        SSU 20      Observed       0 0.9002602 216.00000 199.44565 232.55435
-    ## 5        SSU 20      Observed       1 0.9002602 119.79401 112.04412 127.54389
-    ## 6        SSU 20      Observed       2 0.9002602  87.16048  82.30649  92.01448
-    ## 7      Leray 20 Extrapolation       0 0.8975550 483.62721 458.09100 509.16342
-    ## 8      Leray 20 Extrapolation       1 0.8975550 268.29731 257.30649 279.28813
-    ## 9      Leray 20 Extrapolation       2 0.8975550 185.34365 178.92327 191.76404
-
-``` r
-#estimate coverage associated with sample size - Leray had 15 samples
-estimateD(iNEXT_all_primers, datatype = "incidence_freq", base = "size", level = 15, conf = 0.95)
-```
-
-    ##   Assemblage  t      Method Order.q        SC        qD    qD.LCL    qD.UCL
-    ## 1     all18S 15 Rarefaction       0 0.7782934 456.55521 442.19733 470.91309
-    ## 2     all18S 15 Rarefaction       1 0.7782934 397.80495 385.13943 410.47046
-    ## 3     all18S 15 Rarefaction       2 0.7782934 337.28331 324.49471 350.07192
-    ## 4        SSU 15 Rarefaction       0 0.8860868 188.31443 177.50445 199.12442
-    ## 5        SSU 15 Rarefaction       1 0.8860868 114.83746 108.84030 120.83462
-    ## 6        SSU 15 Rarefaction       2 0.8860868  86.10699  82.17854  90.03543
-    ## 7      Leray 15    Observed       0 0.8735544 423.00000 398.72521 447.27479
-    ## 8      Leray 15    Observed       1 0.8735544 254.60925 242.11138 267.10713
-    ## 9      Leray 15    Observed       2 0.8735544 182.84203 175.01628 190.66777
-
-### 6.3.2 Individual ballast water tanks per marker
-
-#### 6.3.2.1 all18S
+#### 5.5.2.1 all18S
 
 ``` r
 #Need species as row, number of samples each species occurs in as data
 
 #calculate average abundance of each species in each sample and tank and remove unessessary columns
-all18S_tanks_sample_occurrance <- all18S_rare_OTU %>%
+all18S_tanks_sample_occurrance <- all18S_rare_sp %>%
   psmelt() %>% #Melt to long format
   select(!c(Kingdom, Phylum, Class, Order, Family, Genus, Species)) %>%
   group_by(Tank, ID,
@@ -5481,6 +6059,7 @@ iNEXT_all18S_tanks <- list(list_iNEXT_all18S_57[[1]], list_iNEXT_all18S_58[[1]],
 
 
 #Create iNEXT object
+set.seed(163984)  #reproducible bootstrap/permutation/ordination
 all18S.tanks.out.inc <- iNEXT(iNEXT_all18S_tanks, q=0, datatype="incidence_freq")
 
 #Choose color palette (these are colorblind-friendly)
@@ -5548,13 +6127,13 @@ print(all18S_sample_cov_rarecurve)
 
 ![](QIIME2-multi-locus-analysis-R_files/figure-gfm/all18S%20sample%20coverage%20curve%20per%20tank-1.png)<!-- -->
 
-#### 6.3.2.2 SSU
+#### 5.5.2.2 SSU
 
 ``` r
 #Need species as row, number of samples each species occurs in as data
 
 #calculate average abundance of each species in each sample and tank and remove unessessary columns
-SSU_tanks_sample_occurrance <- SSU_rare_OTU %>%
+SSU_tanks_sample_occurrance <- SSU_rare_sp %>%
   psmelt() %>% #Melt to long format
   select(!c(Kingdom, Phylum, Class, Order, Family, Genus, Species)) %>%
   group_by(Tank, ID,
@@ -5633,6 +6212,7 @@ iNEXT_SSU_tanks <- list(list_iNEXT_SSU_57[[1]], list_iNEXT_SSU_58[[1]], list_iNE
 
 
 #Create iNEXT object
+set.seed(163984)  #reproducible bootstrap/permutation/ordination
 SSU.tanks.out.inc <- iNEXT(iNEXT_SSU_tanks, q=0, datatype="incidence_freq")
 
 #Choose color palette (these are colorblind-friendly)
@@ -5702,13 +6282,13 @@ print(SSU_sample_cov_rarecurve)
 
 ![](QIIME2-multi-locus-analysis-R_files/figure-gfm/SSU%20sample%20coverage%20curve%20tank%20SSU-1.png)<!-- -->
 
-#### 6.3.2.3 Leray
+#### 5.5.2.3 Leray
 
 ``` r
 #Need species as row, number of samples each species occurs in as data
 
 #calculate average abundance of each species in each sample and tank and remove unessessary columns
-Leray_tanks_sample_occurrance <- Leray_rare_OTU %>%
+Leray_tanks_sample_occurrance <- Leray_rare_sp %>%
   psmelt() %>% #Melt to long format
   select(!c(Kingdom, Phylum, Class, Order, Family, Genus, Species)) %>%
   group_by(Tank, ID,
@@ -5787,6 +6367,7 @@ iNEXT_Leray_tanks <- list(list_iNEXT_Leray_57[[1]], list_iNEXT_Leray_58[[1]], li
 
 
 #Create iNEXT object
+set.seed(163984)  #reproducible bootstrap/permutation/ordination
 Leray.tanks.out.inc <- iNEXT(iNEXT_Leray_tanks, q=0, datatype="incidence_freq")
 
 #Choose color palette (these are colorblind-friendly)
@@ -5856,9 +6437,18 @@ print(Leray_sample_cov_rarecurve)
 
 ![](QIIME2-multi-locus-analysis-R_files/figure-gfm/Leray%20sample%20coverage%20curve%20tank%20Leray-1.png)<!-- -->
 
-#### 6.3.2.4 Combine
+#### 5.5.2.4 Combine
 
 ``` r
+#========================================================================
+# SUPPLEMENTARY FIGURE S1, panel a
+# Accumulation and sample-coverage curves for each BW tank separately, per
+# marker. Supports the statement that samples could be pooled across tanks.
+# NOTE: now built from species-level assignments (*_rare_sp); was OTU-based in
+# submitted version, so the caption wording needs updating.
+# Output: R output/Combined_rare_tank.svg
+#========================================================================
+
 combined_RE_plot <- all18S_tank_rarecurve + SSU_tank_rarecurve + Leray_tank_rarecurve +
   all18S_sample_cov_rarecurve + SSU_sample_cov_rarecurve + Leray_sample_cov_rarecurve +  plot_layout(ncol = 3) +   plot_layout(guides = 'collect')
 
@@ -5866,124 +6456,91 @@ ggsave(filename="R output/Combined_rare_tank.svg",
        plot=combined_RE_plot, width=8, height=4, device=svg)
 ```
 
-## 6.4 NMDS plots
+## 5.6 NMDS plots
 
-Tranform dataframes to relative abundance
-
-``` r
-all18S_rare_OTU_RA = transform_sample_counts(all18S_rare_OTU, function(x){x / sum(x)})
-```
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
+Transform dataframes to relative abundance
 
 ``` r
-SSU_rare_OTU_RA = transform_sample_counts(SSU_rare_OTU, function(x){x / sum(x)})
+all18S_rare_RA = transform_sample_counts(all18S_rare_sp, function(x){x / sum(x)})
+SSU_rare_RA = transform_sample_counts(SSU_rare_sp, function(x){x / sum(x)})
+Leray_rare_RA = transform_sample_counts(Leray_rare_sp, function(x){x / sum(x)})
 ```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
+### 5.6.1 Individual markers
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
-Leray_rare_OTU_RA = transform_sample_counts(Leray_rare_OTU, function(x){x / sum(x)})
-```
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-### 6.4.1 Individual markers
-
-#### 6.4.1.1 all18S
+#### 5.6.1.1 all18S
 
 ``` r
 all18S.nmds.ord <- ordinate(
-  physeq = all18S_rare_OTU_RA, 
+  physeq = all18S_rare_RA, 
   method = "NMDS", 
   distance = "bray"
 )
 ```
 
-    ## Run 0 stress 0.1614208 
-    ## Run 1 stress 0.1536431 
+    ## Run 0 stress 0.05847994 
+    ## Run 1 stress 0.1250967 
+    ## Run 2 stress 0.05847993 
     ## ... New best solution
-    ## ... Procrustes: rmse 0.1420593  max resid 0.335213 
-    ## Run 2 stress 0.1527475 
-    ## ... New best solution
-    ## ... Procrustes: rmse 0.1399254  max resid 0.383842 
-    ## Run 3 stress 0.1503595 
-    ## ... New best solution
-    ## ... Procrustes: rmse 0.08746244  max resid 0.2473776 
-    ## Run 4 stress 0.1587813 
-    ## Run 5 stress 0.1466183 
-    ## ... New best solution
-    ## ... Procrustes: rmse 0.1717134  max resid 0.4600776 
-    ## Run 6 stress 0.1466191 
-    ## ... Procrustes: rmse 0.001216463  max resid 0.003901533 
+    ## ... Procrustes: rmse 2.357137e-06  max resid 8.616595e-06 
     ## ... Similar to previous best
-    ## Run 7 stress 0.1503595 
-    ## Run 8 stress 0.15036 
-    ## Run 9 stress 0.1369243 
-    ## ... New best solution
-    ## ... Procrustes: rmse 0.08861317  max resid 0.2280774 
-    ## Run 10 stress 0.1537106 
-    ## Run 11 stress 0.1527469 
-    ## Run 12 stress 0.1643911 
-    ## Run 13 stress 0.1554689 
-    ## Run 14 stress 0.1503598 
-    ## Run 15 stress 0.1369243 
-    ## ... New best solution
-    ## ... Procrustes: rmse 0.000174917  max resid 0.000618291 
+    ## Run 3 stress 0.05847994 
+    ## ... Procrustes: rmse 3.879561e-06  max resid 8.859011e-06 
     ## ... Similar to previous best
-    ## Run 16 stress 0.1503596 
-    ## Run 17 stress 0.1612894 
-    ## Run 18 stress 0.1679064 
-    ## Run 19 stress 0.1466182 
-    ## Run 20 stress 0.1369244 
-    ## ... Procrustes: rmse 0.0003657081  max resid 0.001292226 
+    ## Run 4 stress 0.05847993 
+    ## ... Procrustes: rmse 7.538124e-06  max resid 2.687371e-05 
     ## ... Similar to previous best
-    ## *** Best solution repeated 2 times
+    ## Run 5 stress 0.05847993 
+    ## ... Procrustes: rmse 7.089406e-06  max resid 2.461754e-05 
+    ## ... Similar to previous best
+    ## Run 6 stress 0.05847994 
+    ## ... Procrustes: rmse 1.637379e-05  max resid 5.97628e-05 
+    ## ... Similar to previous best
+    ## Run 7 stress 0.05847993 
+    ## ... New best solution
+    ## ... Procrustes: rmse 3.061031e-06  max resid 9.830706e-06 
+    ## ... Similar to previous best
+    ## Run 8 stress 0.05847994 
+    ## ... Procrustes: rmse 5.54832e-06  max resid 1.930273e-05 
+    ## ... Similar to previous best
+    ## Run 9 stress 0.05847994 
+    ## ... Procrustes: rmse 4.843049e-06  max resid 1.723958e-05 
+    ## ... Similar to previous best
+    ## Run 10 stress 0.05847993 
+    ## ... Procrustes: rmse 4.75563e-06  max resid 1.659188e-05 
+    ## ... Similar to previous best
+    ## Run 11 stress 0.05847994 
+    ## ... Procrustes: rmse 5.090491e-06  max resid 1.528975e-05 
+    ## ... Similar to previous best
+    ## Run 12 stress 0.05847993 
+    ## ... Procrustes: rmse 1.496186e-06  max resid 3.072217e-06 
+    ## ... Similar to previous best
+    ## Run 13 stress 0.05847993 
+    ## ... Procrustes: rmse 3.170694e-06  max resid 1.076989e-05 
+    ## ... Similar to previous best
+    ## Run 14 stress 0.05847994 
+    ## ... Procrustes: rmse 7.212042e-06  max resid 2.207051e-05 
+    ## ... Similar to previous best
+    ## Run 15 stress 0.2043892 
+    ## Run 16 stress 0.05847993 
+    ## ... Procrustes: rmse 1.700331e-06  max resid 4.822867e-06 
+    ## ... Similar to previous best
+    ## Run 17 stress 0.05847994 
+    ## ... Procrustes: rmse 5.969704e-06  max resid 2.093576e-05 
+    ## ... Similar to previous best
+    ## Run 18 stress 0.05847994 
+    ## ... Procrustes: rmse 2.366451e-05  max resid 8.489153e-05 
+    ## ... Similar to previous best
+    ## Run 19 stress 0.1250978 
+    ## Run 20 stress 0.05847994 
+    ## ... Procrustes: rmse 5.04059e-06  max resid 1.475446e-05 
+    ## ... Similar to previous best
+    ## *** Best solution repeated 12 times
 
 ``` r
 #Plot, color coding by Tank
 all18S.nmds.tank <- plot_ordination(
-  physeq = all18S_rare_OTU_RA,
+  physeq = all18S_rare_RA,
   ordination = all18S.nmds.ord) + 
   scale_colour_manual(values = c("Tank 57" = "#7570B3", "Tank 58" = "#D95F02"), "Tank") +
   geom_point(mapping = aes(colour = factor(Tank), size = 5)) +
@@ -6004,7 +6561,7 @@ all18S.nmds.tank <- plot_ordination(
 
     ## Warning: The `<scale>` argument of `guides()` cannot be `FALSE`. Use "none" instead as
     ## of ggplot2 3.3.4.
-    ## This warning is displayed once every 8 hours.
+    ## This warning is displayed once per session.
     ## Call `lifecycle::last_lifecycle_warnings()` to see where this warning was
     ## generated.
 
@@ -6014,77 +6571,83 @@ print(all18S.nmds.tank)
 
 ![](QIIME2-multi-locus-analysis-R_files/figure-gfm/all%2018S%20NMDS%20bray-1.png)<!-- -->
 
-##### 6.4.1.1.1 Run PERMANOVA
+##### 5.6.1.1.1 Run PERMANOVA
 
 ``` r
 #Run PERMANOVA with Bray-Curtis dissimilarity
 
 #all18S
-all18S_bray <- phyloseq::distance(all18S_rare_OTU_RA, method = "bray")
-all18S_bray_df <- data.frame(sample_data(all18S_rare_OTU_RA))
+all18S_bray <- phyloseq::distance(all18S_rare_RA, method = "bray")
+all18S_bray_df <- data.frame(sample_data(all18S_rare_RA))
+set.seed(163984)  #reproducible bootstrap/permutation/ordination
 all18S_output <- adonis2(all18S_bray ~ Tank, data = all18S_bray_df)
 all18S_output
 ```
 
     ## Permutation test for adonis under reduced model
-    ## Terms added sequentially (first to last)
     ## Permutation: free
     ## Number of permutations: 999
     ## 
     ## adonis2(formula = all18S_bray ~ Tank, data = all18S_bray_df)
-    ##          Df SumOfSqs      R2      F Pr(>F)
-    ## Tank      1   0.1340 0.01648 0.2849  0.982
-    ## Residual 17   7.9941 0.98352              
-    ## Total    18   8.1281 1.00000
+    ##          Df SumOfSqs      R2      F Pr(>F)  
+    ## Model     1  0.02537 0.11505 2.2102  0.089 .
+    ## Residual 17  0.19514 0.88495                
+    ## Total    18  0.22051 1.00000                
+    ## ---
+    ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
-#### 6.4.1.2 SSU
+#### 5.6.1.2 SSU
 
 ``` r
 SSU.nmds.ord <- ordinate(
-  physeq = SSU_rare_OTU_RA, 
+  physeq = SSU_rare_RA, 
   method = "NMDS", 
   distance = "bray"
 )
 ```
 
-    ## Run 0 stress 0.03290571 
-    ## Run 1 stress 0.03898894 
-    ## Run 2 stress 0.03290575 
-    ## ... Procrustes: rmse 2.567279e-05  max resid 8.292937e-05 
-    ## ... Similar to previous best
-    ## Run 3 stress 0.0388437 
-    ## Run 4 stress 0.03884372 
-    ## Run 5 stress 0.03908398 
-    ## Run 6 stress 0.03290566 
+    ## Run 0 stress 0.1152205 
+    ## Run 1 stress 0.112962 
     ## ... New best solution
-    ## ... Procrustes: rmse 8.679298e-05  max resid 0.0002853462 
+    ## ... Procrustes: rmse 0.1300974  max resid 0.3928903 
+    ## Run 2 stress 0.1788901 
+    ## Run 3 stress 0.1152205 
+    ## Run 4 stress 0.1805291 
+    ## Run 5 stress 0.1152205 
+    ## Run 6 stress 0.1129621 
+    ## ... Procrustes: rmse 0.0004506055  max resid 0.00137767 
     ## ... Similar to previous best
-    ## Run 7 stress 0.03987146 
-    ## Run 8 stress 0.03826953 
-    ## Run 9 stress 0.03987142 
-    ## Run 10 stress 0.03998364 
-    ## Run 11 stress 0.03884388 
-    ## Run 12 stress 0.03998391 
-    ## Run 13 stress 0.0328011 
+    ## Run 7 stress 0.120727 
+    ## Run 8 stress 0.1129619 
     ## ... New best solution
-    ## ... Procrustes: rmse 0.008513896  max resid 0.02664359 
-    ## Run 14 stress 0.03898865 
-    ## Run 15 stress 0.03898882 
-    ## Run 16 stress 0.03280105 
-    ## ... New best solution
-    ## ... Procrustes: rmse 2.237418e-05  max resid 7.65163e-05 
+    ## ... Procrustes: rmse 0.0003221339  max resid 0.0009847631 
     ## ... Similar to previous best
-    ## Run 17 stress 0.03998353 
-    ## Run 18 stress 0.03908377 
-    ## Run 19 stress 0.0398713 
-    ## Run 20 stress 0.03290571 
-    ## ... Procrustes: rmse 0.008488452  max resid 0.02662354 
-    ## *** Best solution repeated 1 times
+    ## Run 9 stress 0.196685 
+    ## Run 10 stress 0.1152205 
+    ## Run 11 stress 0.1152205 
+    ## Run 12 stress 0.1823627 
+    ## Run 13 stress 0.1152205 
+    ## Run 14 stress 0.112962 
+    ## ... Procrustes: rmse 7.65414e-05  max resid 0.0002319872 
+    ## ... Similar to previous best
+    ## Run 15 stress 0.112962 
+    ## ... Procrustes: rmse 0.0001113608  max resid 0.000337855 
+    ## ... Similar to previous best
+    ## Run 16 stress 0.1788895 
+    ## Run 17 stress 0.1788889 
+    ## Run 18 stress 0.1152205 
+    ## Run 19 stress 0.1129619 
+    ## ... Procrustes: rmse 0.0002515442  max resid 0.0007677035 
+    ## ... Similar to previous best
+    ## Run 20 stress 0.1129619 
+    ## ... Procrustes: rmse 2.393275e-05  max resid 6.735146e-05 
+    ## ... Similar to previous best
+    ## *** Best solution repeated 5 times
 
 ``` r
 #Plot, color coding by Tank
 SSU.nmds.tank <- plot_ordination(
-  physeq = SSU_rare_OTU_RA,
+  physeq = SSU_rare_RA,
   ordination = SSU.nmds.ord) + 
   scale_colour_manual(values = c("Tank 57" = "#7570B3", "Tank 58" = "#D95F02"), "Tank") +
   geom_point(mapping = aes(colour = factor(Tank), size = 5)) +
@@ -6107,82 +6670,78 @@ print(SSU.nmds.tank)
 
 ![](QIIME2-multi-locus-analysis-R_files/figure-gfm/SSU%20NMDS%20bray-1.png)<!-- -->
 
-##### 6.4.1.2.1 Run PERMANOVA
+##### 5.6.1.2.1 Run PERMANOVA
 
 ``` r
 #Run PERMANOVA with Bray-Curtis dissimilarity
 
 #SSU
-SSU_bray <- phyloseq::distance(SSU_rare_OTU_RA, method = "bray")
-SSU_bray_df <- data.frame(sample_data(SSU_rare_OTU_RA))
+SSU_bray <- phyloseq::distance(SSU_rare_RA, method = "bray")
+SSU_bray_df <- data.frame(sample_data(SSU_rare_RA))
+set.seed(163984)  #reproducible bootstrap/permutation/ordination
 SSU_output <- adonis2(SSU_bray ~ Tank, data = SSU_bray_df)
 SSU_output
 ```
 
     ## Permutation test for adonis under reduced model
-    ## Terms added sequentially (first to last)
     ## Permutation: free
     ## Number of permutations: 999
     ## 
     ## adonis2(formula = SSU_bray ~ Tank, data = SSU_bray_df)
-    ##          Df SumOfSqs      R2      F Pr(>F)
-    ## Tank      1  0.14316 0.09197 1.8231  0.159
-    ## Residual 18  1.41347 0.90803              
-    ## Total    19  1.55663 1.00000
+    ##          Df SumOfSqs      R2      F Pr(>F)  
+    ## Model     1  0.26498 0.08978 1.7754   0.09 .
+    ## Residual 18  2.68658 0.91022                
+    ## Total    19  2.95156 1.00000                
+    ## ---
+    ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
-#### 6.4.1.3 Leray
+#### 5.6.1.3 Leray
 
 ``` r
 Leray.nmds.ord <- ordinate(
-  physeq = Leray_rare_OTU_RA, 
+  physeq = Leray_rare_RA, 
   method = "NMDS", 
   distance = "bray"
 )
 ```
 
-    ## Run 0 stress 0.0897598 
-    ## Run 1 stress 0.08530704 
+    ## Run 0 stress 0.09590672 
+    ## Run 1 stress 0.1104535 
+    ## Run 2 stress 0.09590671 
     ## ... New best solution
-    ## ... Procrustes: rmse 0.1745417  max resid 0.4313107 
-    ## Run 2 stress 0.08346145 
+    ## ... Procrustes: rmse 0.0003710617  max resid 0.0008473788 
+    ## ... Similar to previous best
+    ## Run 3 stress 0.09590676 
+    ## ... Procrustes: rmse 6.577153e-05  max resid 0.0001469696 
+    ## ... Similar to previous best
+    ## Run 4 stress 0.08541331 
     ## ... New best solution
-    ## ... Procrustes: rmse 0.02241858  max resid 0.07496914 
-    ## Run 3 stress 0.0900956 
-    ## Run 4 stress 0.08346158 
-    ## ... Procrustes: rmse 0.0001712037  max resid 0.0004662826 
-    ## ... Similar to previous best
-    ## Run 5 stress 0.09006446 
-    ## Run 6 stress 0.08530703 
-    ## Run 7 stress 0.08993375 
-    ## Run 8 stress 0.08975977 
-    ## Run 9 stress 0.08346155 
-    ## ... Procrustes: rmse 0.0001460079  max resid 0.00039488 
-    ## ... Similar to previous best
-    ## Run 10 stress 0.09717239 
-    ## Run 11 stress 0.3620357 
-    ## Run 12 stress 0.09006414 
-    ## Run 13 stress 0.08975973 
-    ## Run 14 stress 0.0899463 
-    ## Run 15 stress 0.08346147 
-    ## ... Procrustes: rmse 6.244865e-05  max resid 0.0001696021 
-    ## ... Similar to previous best
-    ## Run 16 stress 0.09006414 
-    ## Run 17 stress 0.08959155 
-    ## Run 18 stress 0.08346144 
+    ## ... Procrustes: rmse 0.1652585  max resid 0.332535 
+    ## Run 5 stress 0.08541331 
     ## ... New best solution
-    ## ... Procrustes: rmse 9.187123e-06  max resid 2.280573e-05 
+    ## ... Procrustes: rmse 0.0001669222  max resid 0.0004191893 
     ## ... Similar to previous best
-    ## Run 19 stress 0.08346144 
-    ## ... New best solution
-    ## ... Procrustes: rmse 2.454179e-05  max resid 6.661114e-05 
-    ## ... Similar to previous best
-    ## Run 20 stress 0.09774133 
+    ## Run 6 stress 0.09590667 
+    ## Run 7 stress 0.09590677 
+    ## Run 8 stress 0.09590681 
+    ## Run 9 stress 0.09590674 
+    ## Run 10 stress 0.0959068 
+    ## Run 11 stress 0.1124815 
+    ## Run 12 stress 0.1104535 
+    ## Run 13 stress 0.09590676 
+    ## Run 14 stress 0.09590684 
+    ## Run 15 stress 0.1104535 
+    ## Run 16 stress 0.1104535 
+    ## Run 17 stress 0.1104536 
+    ## Run 18 stress 0.09590695 
+    ## Run 19 stress 0.1104535 
+    ## Run 20 stress 0.09590667 
     ## *** Best solution repeated 1 times
 
 ``` r
 #Plot, color coding by Tank
 Leray.nmds.tank <- plot_ordination(
-  physeq = Leray_rare_OTU_RA,
+  physeq = Leray_rare_RA,
   ordination = Leray.nmds.ord) + 
   scale_colour_manual(values = c("Tank 57" = "#7570B3", "Tank 58" = "#D95F02"), "Tank") +
   geom_point(mapping = aes(colour = factor(Tank), size = 5)) +
@@ -6205,45 +6764,52 @@ print(Leray.nmds.tank)
 
 ![](QIIME2-multi-locus-analysis-R_files/figure-gfm/Leray%20NMDS%20bray-1.png)<!-- -->
 
-##### 6.4.1.3.1 Run PERMANOVA
+##### 5.6.1.3.1 Run PERMANOVA
 
 ``` r
 #Run PERMANOVA with Bray-Curtis dissimilarity
 
 #F230
-Leray_bray <- phyloseq::distance(Leray_rare_OTU_RA, method = "bray")
-Leray_bray_df <- data.frame(sample_data(Leray_rare_OTU_RA))
+Leray_bray <- phyloseq::distance(Leray_rare_RA, method = "bray")
+Leray_bray_df <- data.frame(sample_data(Leray_rare_RA))
+set.seed(163984)  #reproducible bootstrap/permutation/ordination
 Leray_output <- adonis2(Leray_bray ~ Tank, data = Leray_bray_df)
 Leray_output
 ```
 
     ## Permutation test for adonis under reduced model
-    ## Terms added sequentially (first to last)
     ## Permutation: free
     ## Number of permutations: 999
     ## 
     ## adonis2(formula = Leray_bray ~ Tank, data = Leray_bray_df)
-    ##          Df SumOfSqs      R2      F Pr(>F)  
-    ## Tank      1  0.13526 0.16182 2.5099  0.022 *
-    ## Residual 13  0.70059 0.83818                
-    ## Total    14  0.83585 1.00000                
-    ## ---
-    ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+    ##          Df SumOfSqs      R2      F Pr(>F)
+    ## Model     1  0.15938 0.09033 1.2908   0.22
+    ## Residual 13  1.60516 0.90967              
+    ## Total    14  1.76455 1.00000
 
-#### 6.4.1.4 Combine plots
+#### 5.6.1.4 Combine plots
 
 ``` r
+#========================================================================
+# SUPPLEMENTARY FIGURE S1, panel b
+# NMDS ordination (Bray-Curtis) showing tank differences for each marker.
+# PERMANOVA results for these panels are in the preceding chunks; the COI
+# tank difference is the one reported as significant in the Results.
+# NOTE: now species-level assignments only (*_rare_sp); was OTU-based before.
+# Output: R output/Combined_NMDS_tank_plots.svg
+#========================================================================
+
 combined_NMDS_tank_plot <- all18S.nmds.tank + SSU.nmds.tank + Leray.nmds.tank +  plot_layout(ncol = 4) + plot_layout(guides = 'collect')
 
 ggsave(filename="R output/Combined_NMDS_tank_plots.svg", 
        plot=combined_NMDS_tank_plot, width=16, height=4, device=svg)
 ```
 
-# 7 Community composition (ASVs from here down)
+# 6 Community composition (ASVs from here down)
 
-## 7.1 Phylum level plots
+## 6.1 Phylum level plots
 
-### 7.1.1 Edit Phylum names
+### 6.1.1 Edit Phylum names
 
 Fixing taxonomy; correct taxonomy is based on World Register of Marine
 Species. Need to use two categories to correctly identify the names that
@@ -6258,282 +6824,77 @@ tax_table(Leray_rare) <- tax_table(Leray_rare) %>%
                 Phylum == 'Eukaryota_kingdom_phylum' &
                 Class == 'Dinophyceae', 
                           "Myzozoa", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 #Replace Eukaryota_kingdom_phylum with Ochrophyta when Class = Raphidophyceae 
 tax_table(Leray_rare) <- tax_table(Leray_rare) %>%
   tax_mutate(Phylum = ifelse(
                 Phylum == 'Eukaryota_kingdom_phylum' &
                 Class == 'Raphidophyceae', 
                           "Ochrophyta", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 tax_table(Leray_rare) <- tax_table(Leray_rare) %>%
   tax_mutate(Phylum = ifelse(
                 Phylum == 'Metazoa Kingdom' &
                 Class == 'Metazoa Kingdom', 
                           "Un. Animalia Phylum", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 #Replace phylum level name with Heterokontophyta when class = Coscinodiscophytina, Coscinodiscophyceae, or Mediophyceae
 tax_table(Leray_rare) <- tax_table(Leray_rare) %>%
   tax_mutate(Phylum = ifelse(
                 Phylum == 'Bacillariophyta' &
                 Class == 'Coscinodiscophyceae', 
                           "Heterokontophyta", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 tax_table(Leray_rare) <- tax_table(Leray_rare) %>%
   tax_mutate(Phylum = ifelse(
                 Phylum == 'Bacillariophyta' &
                 Class == 'Bacillariophyceae', 
                           "Heterokontophyta", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 tax_table(Leray_rare) <- tax_table(Leray_rare) %>%
   tax_mutate(Phylum = ifelse(
                 Phylum == 'Bacillariophyta' &
                 Class == 'Mediophyceae', 
                           "Heterokontophyta", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 tax_table(SSU_rare) <- tax_table(SSU_rare) %>%
   tax_mutate(Phylum = ifelse(
                 Phylum == 'Diatomea' &
                 Class == 'Coscinodiscophytina', 
                           "Heterokontophyta", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 tax_table(SSU_rare) <- tax_table(SSU_rare) %>%
   tax_mutate(Phylum = ifelse(
                 Phylum == 'Diatomea' &
                 Class == 'Bacillariophyceae', 
                           "Heterokontophyta", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 tax_table(all18S_rare) <- tax_table(all18S_rare) %>%
   tax_mutate(Phylum = ifelse(
                 Phylum == 'Diatomea' &
                 Class == 'Coscinodiscophytina', 
                           "Heterokontophyta", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 #If genus = Chaetoceros and Phylum = Diatomea, make Phylum Heterokontophyta
 tax_table(SSU_rare) <- tax_table(SSU_rare) %>%
   tax_mutate(Phylum = ifelse(
                 Phylum == 'Diatomea' &
                 Genus == 'Chaetoceros', 
                           "Heterokontophyta", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 tax_table(all18S_rare) <- tax_table(all18S_rare) %>%
   tax_mutate(Phylum = ifelse(
                 Phylum == 'Diatomea' &
                 Genus == 'Chaetoceros', 
                           "Heterokontophyta", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 #If class = Mediophyceae (no genus or species level assignment given) then Phylum should be Ochrophyta
 tax_table(SSU_rare) <- tax_table(SSU_rare) %>%
   tax_mutate(Phylum = ifelse(
                 Phylum == 'Diatomea' &
                 Class == 'Mediophyceae', 
                           "Heterokontophyta", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 #If phylum level = Diatomea with no lower level taxonomic assignment, 
 
 
@@ -6543,354 +6904,100 @@ tax_table(SSU_rare) <- tax_table(SSU_rare) %>%
                 Phylum == 'd__Eukaryota Kingdom' &
                 Class == 'd__Eukaryota Kingdom', 
                           "Un. Eukaryota Phylum", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 tax_table(SSU_rare) <- tax_table(SSU_rare) %>%
   tax_mutate(Phylum = ifelse(
                 Phylum == 'Animalia' &
                 Species == 'Anthopleura_elegantissima', 
                           "Cnidaria", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 tax_table(SSU_rare) <- tax_table(SSU_rare) %>%
   tax_mutate(Phylum = ifelse(
                 Phylum == 'Vertebrata' &
                 Class == 'Actinopterygii', 
                           "Chordata", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 tax_table(SSU_rare) <- tax_table(SSU_rare) %>%
   tax_mutate(Phylum = ifelse(
                 Phylum == 'Nematozoa' &
                 Class == 'Nematozoa Phylum', 
                           "Nematoda", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 tax_table(SSU_rare) <- tax_table(SSU_rare) %>%
   tax_mutate(Phylum = ifelse(
                 Phylum == 'Lophophorata' &
                 Class == 'Phoroniformea', 
                           "Phoronida", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 tax_table(SSU_rare) <- tax_table(SSU_rare) %>%
   tax_mutate(Phylum = ifelse(
                 Phylum == 'Prymnesiophyceae' &
                 Class == 'Prymnesiophyceae', 
                           "Haptophyta", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 tax_table(SSU_rare) <- tax_table(SSU_rare) %>%
   tax_mutate(Phylum = ifelse(
                 Phylum == 'Dinoflagellata' &
                 Class == 'Dinophyceae', 
                           "Myzozoa", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 tax_table(SSU_rare) <- tax_table(SSU_rare) %>%
   tax_mutate(Phylum = ifelse(
                 Phylum == 'Dinoflagellata' &
                 Class == 'Dinophyceae', 
                           "Myzozoa", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 tax_table(SSU_rare) <- tax_table(SSU_rare) %>%
   tax_mutate(Phylum = ifelse(
                 Phylum == 'Protalveolata' &
                 Class == 'Syndiniales', 
                           "Myzozoa", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 #all18S replacements
 tax_table(all18S_rare) <- tax_table(all18S_rare) %>%
   tax_mutate(Phylum = ifelse(
                 Phylum == 'Vertebrata' &
                 Class == 'Actinopterygii', 
                           "Chordata", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 tax_table(all18S_rare) <- tax_table(all18S_rare) %>%
   tax_mutate(Phylum = ifelse(
                 Phylum == 'Nematozoa' &
                 Class == 'Chromadorea', 
                           "Nematoda", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 tax_table(all18S_rare) <- tax_table(all18S_rare) %>%
   tax_mutate(Phylum = ifelse(
                 Phylum == 'Prymnesiophyceae' &
                 Class == 'Prymnesiophyceae', 
                           "Haptophyta", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 tax_table(all18S_rare) <- tax_table(all18S_rare) %>%
   tax_mutate(Phylum = ifelse(
                 Phylum == 'Tunicata' &
                 Class == 'Ascidiacea', 
                           "Chordata", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 tax_table(all18S_rare) <- tax_table(all18S_rare) %>%
   tax_mutate(Phylum = ifelse(
                 Phylum == 'Dinoflagellata' &
                 Class == 'Dinophyceae', 
                           "Myzozoa", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 tax_table(all18S_rare) <- tax_table(all18S_rare) %>%
   tax_mutate(Phylum = ifelse(
                 Phylum == 'Diatomea' &
                 Species == 'Ditylum_brightwellii', 
                           "Heterokontophyta", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 #Double check the taxonomy tables
 View(tax_table(all18S_rare))
 View(tax_table(SSU_rare))
 View(tax_table(Leray_rare))
 ```
 
-### 7.1.2 Create a manual color scale function
+### 6.1.2 Create a manual color scale function
 
 ``` r
 #This assigns a color to each taxa and is used in place of scale_fill_manual; 
@@ -6958,7 +7065,7 @@ scale_fill_phylum <- function(...){
 }
 ```
 
-#### 7.1.2.1 Color scale function for bar plots containing only taxa with overall abundance \>1%
+#### 6.1.2.1 Color scale function for bar plots containing only taxa with overall abundance \>1%
 
 ``` r
 #This assigns a color to each taxa and is used in place of scale_fill_manual; 
@@ -7009,9 +7116,9 @@ scale_fill_phylum <- function(...){
 }
 ```
 
-### 7.1.3 Group by tank and sample number
+### 6.1.3 Group by tank and sample number
 
-#### 7.1.3.1 All 18S
+#### 6.1.3.1 All 18S
 
 ``` r
 #Examining by tank and sample number
@@ -7027,60 +7134,12 @@ all18SSeqR_phylum_tank <- all18S_rare %>%
   arrange(Phylum)
 ```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## `summarise()` has grouped output by 'Tank', 'Sample_number'. You can override
-    ## using the `.groups` argument.
+    ## `summarise()` has regrouped the output.
+    ## ℹ Summaries were computed grouped by Tank, Sample_number, and Phylum.
+    ## ℹ Output is grouped by Tank and Sample_number.
+    ## ℹ Use `summarise(.groups = "drop_last")` to silence this message.
+    ## ℹ Use `summarise(.by = c(Tank, Sample_number, Phylum))` for per-operation
+    ##   grouping (`?dplyr::dplyr_by`) instead.
 
 ``` r
 #Creating plot  
@@ -7104,15 +7163,12 @@ all18SSeqR_tank_phylum_bar <- ggplot(all18SSeqR_phylum_tank, aes(x = Sample_numb
   facet_wrap(~ Tank, scale="free")
 ```
 
-    ## Warning: Using `size` aesthetic for lines was deprecated in ggplot2 3.4.0.
-    ## ℹ Please use `linewidth` instead.
-    ## This warning is displayed once every 8 hours.
-    ## Call `lifecycle::last_lifecycle_warnings()` to see where this warning was
-    ## generated.
+    ## Warning in geom_bar(stat = "identity", colour = "black", size = 0.3, position =
+    ## "fill"): Ignoring unknown parameters: `size`
 
     ## Warning: The `size` argument of `element_line()` is deprecated as of ggplot2 3.4.0.
     ## ℹ Please use the `linewidth` argument instead.
-    ## This warning is displayed once every 8 hours.
+    ## This warning is displayed once per session.
     ## Call `lifecycle::last_lifecycle_warnings()` to see where this warning was
     ## generated.
 
@@ -7127,7 +7183,7 @@ ggsave(filename="R output/all18SSeqR_phylum_tank_bar.svg",
        plot=all18SSeqR_tank_phylum_bar, width=5, height=5, device=svg)
 ```
 
-#### 7.1.3.2 SSU
+#### 6.1.3.2 SSU
 
 ``` r
 #Examining BCC by sample type & voyage
@@ -7143,60 +7199,12 @@ SSU_SeqR_phylum_tank <- SSU_rare %>%
   arrange(Phylum)
 ```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## `summarise()` has grouped output by 'Tank', 'Sample_number'. You can override
-    ## using the `.groups` argument.
+    ## `summarise()` has regrouped the output.
+    ## ℹ Summaries were computed grouped by Tank, Sample_number, and Phylum.
+    ## ℹ Output is grouped by Tank and Sample_number.
+    ## ℹ Use `summarise(.groups = "drop_last")` to silence this message.
+    ## ℹ Use `summarise(.by = c(Tank, Sample_number, Phylum))` for per-operation
+    ##   grouping (`?dplyr::dplyr_by`) instead.
 
 ``` r
 #Creating plot  
@@ -7218,7 +7226,12 @@ SSU_SeqR_tank_phylum_bar <- ggplot(SSU_SeqR_phylum_tank, aes(x = Sample_number, 
         axis.ticks.y = element_line(colour="#000000", size=0.1),
                         legend.text = element_text(size = 7)) +
   facet_wrap(~ Tank, scale="free")
+```
 
+    ## Warning in geom_bar(stat = "identity", colour = "black", size = 0.3, position =
+    ## "fill"): Ignoring unknown parameters: `size`
+
+``` r
 print(SSU_SeqR_tank_phylum_bar)
 ```
 
@@ -7229,7 +7242,7 @@ ggsave(filename="R output/SSUSeqR_phylum_tank_bar.svg",
        plot=SSU_SeqR_tank_phylum_bar, width=6, height=5, device=svg)
 ```
 
-#### 7.1.3.3 Leray
+#### 6.1.3.3 Leray
 
 ``` r
 #Examining BCC by sample type & voyage
@@ -7245,60 +7258,12 @@ Leray_SeqR_phylum_tank <- Leray_rare %>%
   arrange(Phylum)
 ```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## `summarise()` has grouped output by 'Tank', 'Sample_number'. You can override
-    ## using the `.groups` argument.
+    ## `summarise()` has regrouped the output.
+    ## ℹ Summaries were computed grouped by Tank, Sample_number, and Phylum.
+    ## ℹ Output is grouped by Tank and Sample_number.
+    ## ℹ Use `summarise(.groups = "drop_last")` to silence this message.
+    ## ℹ Use `summarise(.by = c(Tank, Sample_number, Phylum))` for per-operation
+    ##   grouping (`?dplyr::dplyr_by`) instead.
 
 ``` r
 #Creating plot  
@@ -7320,7 +7285,12 @@ Leray_SeqR_tank_phylum_bar <- ggplot(Leray_SeqR_phylum_tank, aes(x = Sample_numb
         axis.ticks.y = element_line(colour="#000000", size=0.1),
                         legend.text = element_text(size = 7)) +
   facet_wrap(~ Tank, scale="free")
+```
 
+    ## Warning in geom_bar(stat = "identity", colour = "black", size = 0.3, position =
+    ## "fill"): Ignoring unknown parameters: `size`
+
+``` r
 print(Leray_SeqR_tank_phylum_bar)
 ```
 
@@ -7331,7 +7301,7 @@ ggsave(filename="R output/LeraySeqR_phylum_tank_bar.svg",
        plot=Leray_SeqR_tank_phylum_bar, width=6, height=5, device=svg)
 ```
 
-#### 7.1.3.4 Combine plots
+#### 6.1.3.4 Combine plots
 
 Combining using patchwork.
 
@@ -7342,9 +7312,9 @@ ggsave(filename="R output/Combined_phylum_tank_bar_morethan1.svg",
        plot=combined_community_plot, width=12, height=8, device=svg)
 ```
 
-### 7.1.4 Group by tank and sample number with taxa = \<1% grouped together
+### 6.1.4 Group by tank and sample number with taxa = \<1% grouped together
 
-#### 7.1.4.1 Create new color scale function
+#### 6.1.4.1 Create new color scale function
 
 ``` r
 #This assigns a color to each taxa and is used in place of scale_fill_manual; 
@@ -7378,7 +7348,7 @@ scale_fill_phylum_one <- function(...){
 }
 ```
 
-#### 7.1.4.2 All 18S
+#### 6.1.4.2 All 18S
 
 ``` r
 #Trying to group taxa that are <1% together
@@ -7386,88 +7356,16 @@ all18SSeqR_phylum_tank_1percentgrouped <- all18S_rare %>%
   tax_glom(taxrank = "Phylum") %>%                    #Agglomerate at phylum level
   transform_sample_counts(function(x) {x/sum(x)}) %>% #Transform to rel. abundance
   psmelt() %>%                                        #Melt to long format
-  group_by(Tank, Sample_number) %>%
-  mutate(totalSum = sum(Abundance)) %>%
-  ungroup() %>%   
-  group_by(Tank, Sample_number, Phylum, totalSum) %>%
-  dplyr::summarize(Abundance = 
-                     sum(Abundance, na.rm=TRUE), 
-                   Phylum = 
-                     ifelse(Abundance < 0.01, "<1%", Phylum)) %>% 
-  group_by(Tank, Sample_number, Phylum, totalSum) %>%
-  summarise(
-    Abundance = sum(Abundance),
-    RelAb = Abundance/totalSum) %>%
-  unique()
-```
+  group_by(Tank, Sample_number, Phylum) %>%
+  dplyr::summarize(Abundance = sum(Abundance, na.rm = TRUE), 
+                   .groups = "drop") %>%
+  #Relabel phyla below 1% relative abundance, then re-sum within the new labels
+  #(samples already sum to 1 after transform_sample_counts, so no totalSum needed)
+  mutate(Phylum = ifelse(Abundance < 0.01, "<1%", Phylum)) %>%
+  group_by(Tank, Sample_number, Phylum) %>%
+  dplyr::summarize(RelAb = sum(Abundance), 
+                   .groups = "drop")
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## `summarise()` has grouped output by 'Tank', 'Sample_number', 'Phylum'. You can
-    ## override using the `.groups` argument.
-
-    ## Warning: Returning more (or less) than 1 row per `summarise()` group was deprecated in
-    ## dplyr 1.1.0.
-    ## ℹ Please use `reframe()` instead.
-    ## ℹ When switching from `summarise()` to `reframe()`, remember that `reframe()`
-    ##   always returns an ungrouped data frame and adjust accordingly.
-    ## Call `lifecycle::last_lifecycle_warnings()` to see where this warning was
-    ## generated.
-
-    ## `summarise()` has grouped output by 'Tank', 'Sample_number', 'Phylum',
-    ## 'totalSum'. You can override using the `.groups` argument.
-
-``` r
 #Creating plot  
 all18SSeqR_tank_phylum_bar_1percentgrouped <- ggplot(all18SSeqR_phylum_tank_1percentgrouped, aes(x = Sample_number, y = RelAb, fill = Phylum)) + 
   geom_bar(stat="identity", colour = "black", size=0.3, position = "fill") +
@@ -7486,7 +7384,12 @@ all18SSeqR_tank_phylum_bar_1percentgrouped <- ggplot(all18SSeqR_phylum_tank_1per
         axis.ticks.y = element_line(colour="#000000", size=0.1),
                         legend.text = element_text(size = 7)) +
   facet_wrap(~ Tank, scale="free") + ggtitle("all18S")
+```
 
+    ## Warning in geom_bar(stat = "identity", colour = "black", size = 0.3, position =
+    ## "fill"): Ignoring unknown parameters: `size`
+
+``` r
 print(all18SSeqR_tank_phylum_bar_1percentgrouped)
 ```
 
@@ -7497,7 +7400,7 @@ ggsave(filename="R output/all18SSeqR_phylum_tank_bar_1percentgrouped.svg",
        plot=all18SSeqR_tank_phylum_bar_1percentgrouped, width=5, height=5, device=svg)
 ```
 
-#### 7.1.4.3 SSU
+#### 6.1.4.3 SSU
 
 ``` r
 #Trying to group taxa that are <1% together
@@ -7505,88 +7408,16 @@ SSU_SeqR_phylum_tank_1percentgrouped <- SSU_rare %>%
   tax_glom(taxrank = "Phylum") %>%                    #Agglomerate at phylum level
   transform_sample_counts(function(x) {x/sum(x)}) %>% #Transform to rel. abundance
   psmelt() %>%                                        #Melt to long format
-  group_by(Tank, Sample_number) %>%
-  mutate(totalSum = sum(Abundance)) %>%
-  ungroup() %>%   
-  group_by(Tank, Sample_number, Phylum, totalSum) %>%
-  dplyr::summarize(Abundance = 
-                     sum(Abundance, na.rm=TRUE), 
-                   Phylum = 
-                     ifelse(Abundance < 0.01, "<1%", Phylum)) %>% 
-  group_by(Tank, Sample_number, Phylum, totalSum) %>%
-  summarise(
-    Abundance = sum(Abundance),
-    RelAb = Abundance/totalSum) %>%
-  unique()
-```
+  group_by(Tank, Sample_number, Phylum) %>%
+  dplyr::summarize(Abundance = sum(Abundance, na.rm = TRUE), 
+                   .groups = "drop") %>%
+  #Relabel phyla below 1% relative abundance, then re-sum within the new labels
+  #(samples already sum to 1 after transform_sample_counts, so no totalSum needed)
+  mutate(Phylum = ifelse(Abundance < 0.01, "<1%", Phylum)) %>%
+  group_by(Tank, Sample_number, Phylum) %>%
+  dplyr::summarize(RelAb = sum(Abundance), 
+                   .groups = "drop")
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## `summarise()` has grouped output by 'Tank', 'Sample_number', 'Phylum'. You can
-    ## override using the `.groups` argument.
-
-    ## Warning: Returning more (or less) than 1 row per `summarise()` group was deprecated in
-    ## dplyr 1.1.0.
-    ## ℹ Please use `reframe()` instead.
-    ## ℹ When switching from `summarise()` to `reframe()`, remember that `reframe()`
-    ##   always returns an ungrouped data frame and adjust accordingly.
-    ## Call `lifecycle::last_lifecycle_warnings()` to see where this warning was
-    ## generated.
-
-    ## `summarise()` has grouped output by 'Tank', 'Sample_number', 'Phylum',
-    ## 'totalSum'. You can override using the `.groups` argument.
-
-``` r
 #Creating plot  
 SSU_SeqR_tank_phylum_bar_1percentgrouped <- ggplot(SSU_SeqR_phylum_tank_1percentgrouped, aes(x = Sample_number, y = RelAb, fill = Phylum)) + 
   geom_bar(stat="identity", colour = "black", size=0.3, position = "fill") +
@@ -7605,7 +7436,12 @@ SSU_SeqR_tank_phylum_bar_1percentgrouped <- ggplot(SSU_SeqR_phylum_tank_1percent
         axis.ticks.y = element_line(colour="#000000", size=0.1),
                         legend.text = element_text(size = 7)) +
   facet_wrap(~ Tank, scale="free") + ggtitle("SSU")
+```
 
+    ## Warning in geom_bar(stat = "identity", colour = "black", size = 0.3, position =
+    ## "fill"): Ignoring unknown parameters: `size`
+
+``` r
 print(SSU_SeqR_tank_phylum_bar_1percentgrouped)
 ```
 
@@ -7616,7 +7452,7 @@ ggsave(filename="R output/SSU_SeqR_phylum_tank_bar_1percentgrouped.svg",
        plot=SSU_SeqR_tank_phylum_bar_1percentgrouped, width=5, height=5, device=svg)
 ```
 
-#### 7.1.4.4 Leray
+#### 6.1.4.4 Leray
 
 ``` r
 #Trying to group taxa that are <1% together
@@ -7624,88 +7460,16 @@ Leray_SeqR_phylum_tank_1percentgrouped <- Leray_rare %>%
   tax_glom(taxrank = "Phylum") %>%                    #Agglomerate at phylum level
   transform_sample_counts(function(x) {x/sum(x)}) %>% #Transform to rel. abundance
   psmelt() %>%                                        #Melt to long format
-  group_by(Tank, Sample_number) %>%
-  mutate(totalSum = sum(Abundance)) %>%
-  ungroup() %>%   
-  group_by(Tank, Sample_number, Phylum, totalSum) %>%
-  dplyr::summarize(Abundance = 
-                     sum(Abundance, na.rm=TRUE), 
-                   Phylum = 
-                     ifelse(Abundance < 0.01, "<1%", Phylum)) %>% 
-  group_by(Tank, Sample_number, Phylum, totalSum) %>%
-  summarise(
-    Abundance = sum(Abundance),
-    RelAb = Abundance/totalSum) %>%
-  unique()
-```
+  group_by(Tank, Sample_number, Phylum) %>%
+  dplyr::summarize(Abundance = sum(Abundance, na.rm = TRUE), 
+                   .groups = "drop") %>%
+  #Relabel phyla below 1% relative abundance, then re-sum within the new labels
+  #(samples already sum to 1 after transform_sample_counts, so no totalSum needed)
+  mutate(Phylum = ifelse(Abundance < 0.01, "<1%", Phylum)) %>%
+  group_by(Tank, Sample_number, Phylum) %>%
+  dplyr::summarize(RelAb = sum(Abundance), 
+                   .groups = "drop")
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## `summarise()` has grouped output by 'Tank', 'Sample_number', 'Phylum'. You can
-    ## override using the `.groups` argument.
-
-    ## Warning: Returning more (or less) than 1 row per `summarise()` group was deprecated in
-    ## dplyr 1.1.0.
-    ## ℹ Please use `reframe()` instead.
-    ## ℹ When switching from `summarise()` to `reframe()`, remember that `reframe()`
-    ##   always returns an ungrouped data frame and adjust accordingly.
-    ## Call `lifecycle::last_lifecycle_warnings()` to see where this warning was
-    ## generated.
-
-    ## `summarise()` has grouped output by 'Tank', 'Sample_number', 'Phylum',
-    ## 'totalSum'. You can override using the `.groups` argument.
-
-``` r
 #Creating plot  
 Leray_SeqR_tank_phylum_bar_1percentgrouped <- ggplot(Leray_SeqR_phylum_tank_1percentgrouped, aes(x = Sample_number, y = RelAb, fill = Phylum)) + 
   geom_bar(stat="identity", colour = "black", size=0.3, position = "fill") +
@@ -7724,7 +7488,12 @@ Leray_SeqR_tank_phylum_bar_1percentgrouped <- ggplot(Leray_SeqR_phylum_tank_1per
         axis.ticks.y = element_line(colour="#000000", size=0.1),
                         legend.text = element_text(size = 7)) +
   facet_wrap(~ Tank, scale="free") + ggtitle("Leray")
+```
 
+    ## Warning in geom_bar(stat = "identity", colour = "black", size = 0.3, position =
+    ## "fill"): Ignoring unknown parameters: `size`
+
+``` r
 print(Leray_SeqR_tank_phylum_bar_1percentgrouped)
 ```
 
@@ -7735,9 +7504,18 @@ ggsave(filename="R output/Leray_SeqR_phylum_tank_bar_1percentgrouped.svg",
        plot=Leray_SeqR_tank_phylum_bar_1percentgrouped, width=5, height=5, device=svg)
 ```
 
-#### 7.1.4.5 Combine plots
+#### 6.1.4.5 Combine plots
 
 ``` r
+#========================================================================
+# MANUSCRIPT FIGURE 3
+# Stacked barplot of phylum relative abundance per sample, faceted by tank
+# and marker. Phyla below 1% relative abundance are pooled into the '<1%'
+# category (NOTE: the submitted caption calls this category 'other' - see
+# Reviewer 2's comment; caption and legend need to be made consistent).
+# Output: R output/Combined_phylum_tank_bar_final.svg
+#========================================================================
+
 combined_community_plot_2 <- (
     all18SSeqR_tank_phylum_bar_1percentgrouped +
     SSU_SeqR_tank_phylum_bar_1percentgrouped +
@@ -7748,11 +7526,11 @@ ggsave(filename="R output/Combined_phylum_tank_bar_final.svg",
        plot=combined_community_plot_2, width=12, height=7, device=svg)
 ```
 
-### 7.1.5 Average community composition for each marker
+### 6.1.5 Average community composition for each marker
 
-#### 7.1.5.1 Plot as a bar chart
+#### 6.1.5.1 Plot as a bar chart
 
-##### 7.1.5.1.1 Create and combine dataframes
+##### 6.1.5.1.1 Create and combine dataframes
 
 ``` r
 #Calculate average community composition for each marker
@@ -7765,61 +7543,7 @@ all18S_SeqR_phylum_avg <- all18S_rare %>%
                      mean(Abundance, na.rm=TRUE)) %>% #Calculate average
   filter(Mean > 0.00) %>%                             #Filter 
   arrange(Phylum)
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 SSU_SeqR_phylum_avg <- SSU_rare %>%
   tax_glom(taxrank = "Phylum") %>%                    #Agglomerate at phylum level
   transform_sample_counts(function(x) {x/sum(x)}) %>% #Transform to rel. abundance
@@ -7829,60 +7553,7 @@ SSU_SeqR_phylum_avg <- SSU_rare %>%
                      mean(Abundance, na.rm=TRUE)) %>% #Calculate average
   filter(Mean > 0.00) %>%                             #Filter 
   arrange(Phylum)
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 Leray_SeqR_phylum_avg <- Leray_rare %>%
   tax_glom(taxrank = "Phylum") %>%                    #Agglomerate at phylum level
   transform_sample_counts(function(x) {x/sum(x)}) %>% #Transform to rel. abundance
@@ -7892,60 +7563,7 @@ Leray_SeqR_phylum_avg <- Leray_rare %>%
                      mean(Abundance, na.rm=TRUE)) %>% #Calculate average
   filter(Mean > 0.00) %>%                             #Filter 
   arrange(Phylum)
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 #Add a column identifiying the marker type to each dataframe
 all18S_SeqR_phylum_avg$marker <- "all18S"
 SSU_SeqR_phylum_avg$marker <- "SSU"
@@ -7959,7 +7577,7 @@ marker_all_combined <- merge(marker_18S_combined, Leray_SeqR_phylum_avg,
                                   by = c("Phylum", "Mean", "marker"), all=TRUE)
 ```
 
-##### 7.1.5.1.2 Plot combined markers
+##### 6.1.5.1.2 Plot combined markers
 
 ``` r
 #Order variables
@@ -7986,7 +7604,12 @@ all_marker_phylum_avg_bar <- ggplot(marker_all_combined,
         axis.ticks.x = element_line(colour="#000000", size=0.1), 
         axis.ticks.y = element_line(colour="#000000", size=0.1),
                         legend.text = element_text(size = 7)) 
+```
 
+    ## Warning in geom_bar(stat = "identity", colour = "black", size = 0.3, position =
+    ## "fill"): Ignoring unknown parameters: `size`
+
+``` r
 print(all_marker_phylum_avg_bar)
 ```
 
@@ -7997,12 +7620,12 @@ ggsave(filename="R output/all_marker_phylum_avg_bar.svg",
        plot=all_marker_phylum_avg_bar, width=6, height=5, device=svg)
 ```
 
-#### 7.1.5.2 Plot as a boxplot (rel. abund.)
+#### 6.1.5.2 Plot as a boxplot (rel. abund.)
 
 Seeing if this will be easier to decipher than having so many colors on
 one chart. Calculating relative abundance and plotting.
 
-##### 7.1.5.2.1 Create and combine dataframes
+##### 6.1.5.2.1 Create and combine dataframes
 
 ``` r
 #Calculate average community composition for each marker
@@ -8017,60 +7640,12 @@ all18S_SeqR_sample_phylum_avg <- all18S_rare %>%
   arrange(Phylum)
 ```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## `summarise()` has grouped output by 'Tank', 'Sample_number'. You can override
-    ## using the `.groups` argument.
+    ## `summarise()` has regrouped the output.
+    ## ℹ Summaries were computed grouped by Tank, Sample_number, and Phylum.
+    ## ℹ Output is grouped by Tank and Sample_number.
+    ## ℹ Use `summarise(.groups = "drop_last")` to silence this message.
+    ## ℹ Use `summarise(.by = c(Tank, Sample_number, Phylum))` for per-operation
+    ##   grouping (`?dplyr::dplyr_by`) instead.
 
 ``` r
 SSU_SeqR_sample_phylum_avg <- SSU_rare %>%
@@ -8084,33 +7659,12 @@ SSU_SeqR_sample_phylum_avg <- SSU_rare %>%
   arrange(Phylum)
 ```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## `summarise()` has grouped output by 'Tank', 'Sample_number'. You can override using the `.groups` argument.
+    ## `summarise()` has regrouped the output.
+    ## ℹ Summaries were computed grouped by Tank, Sample_number, and Phylum.
+    ## ℹ Output is grouped by Tank and Sample_number.
+    ## ℹ Use `summarise(.groups = "drop_last")` to silence this message.
+    ## ℹ Use `summarise(.by = c(Tank, Sample_number, Phylum))` for per-operation
+    ##   grouping (`?dplyr::dplyr_by`) instead.
 
 ``` r
 Leray_SeqR_sample_phylum_avg <- Leray_rare %>%
@@ -8124,33 +7678,12 @@ Leray_SeqR_sample_phylum_avg <- Leray_rare %>%
   arrange(Phylum)
 ```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## `summarise()` has grouped output by 'Tank', 'Sample_number'. You can override using the `.groups` argument.
+    ## `summarise()` has regrouped the output.
+    ## ℹ Summaries were computed grouped by Tank, Sample_number, and Phylum.
+    ## ℹ Output is grouped by Tank and Sample_number.
+    ## ℹ Use `summarise(.groups = "drop_last")` to silence this message.
+    ## ℹ Use `summarise(.by = c(Tank, Sample_number, Phylum))` for per-operation
+    ##   grouping (`?dplyr::dplyr_by`) instead.
 
 ``` r
 #Add a column identifiying the marker type to each dataframe
@@ -8170,9 +7703,18 @@ marker_all_combined_sample <- merge(marker_18S_combined_sample,
                                          "Phylum", "Mean", "marker"), all=TRUE)
 ```
 
-##### 7.1.5.2.2 Plot combined markers
+##### 6.1.5.2.2 Plot combined markers
 
 ``` r
+#========================================================================
+# SUPPLEMENTARY FIGURE S4
+# Box plots of relative abundance for ALL phyla across the three markers,
+# based on data rarefied at 14,156 reads. (Figure 4 shows the top 10 only.)
+# NOTE: the submitted caption says '4 genomic loci' - should be 3, per
+# Reviewer 2's comment.
+# Output: R output/all_marker_phylum_avg_boxplot.svg
+#========================================================================
+
 #Plot
 combined_boxplot <- ggplot(data=marker_all_combined_sample, aes(x=marker, y=Mean), alpha=0.1) + 
   geom_boxplot(aes(fill=marker)) +
@@ -8185,7 +7727,14 @@ combined_boxplot <- ggplot(data=marker_all_combined_sample, aes(x=marker, y=Mean
         panel.border = element_rect(colour = "black", fill = NA, size = 0.5), 
         panel.background = element_blank(),
         axis.title.x = element_blank())
+```
 
+    ## Warning in fortify(data, ...): Arguments in `...` must be used.
+    ## ✖ Problematic argument:
+    ## • alpha = 0.1
+    ## ℹ Did you misspell an argument name?
+
+``` r
 print(combined_boxplot)
 ```
 
@@ -8196,7 +7745,7 @@ ggsave(filename="R output/all_marker_phylum_avg_boxplot.svg",
        plot=combined_boxplot, width=16, height=12, device=svg)
 ```
 
-##### 7.1.5.2.3 Print all boxplot values
+##### 6.1.5.2.3 Print all boxplot values
 
 Print the 5 main boxplot values, where whisker endpoints are ymin and
 ymax, box endpoints are lower and upper, and the median is middle.
@@ -8206,276 +7755,283 @@ boxplot_all_phyla_stats <- as.data.frame(layer_data(combined_boxplot))
 boxplot_all_phyla_stats
 ```
 
-    ##       fill         ymin        lower       middle        upper         ymax
-    ## 1  #009E73 1.412828e-04 1.412828e-04 1.412828e-04 1.412828e-04 1.412828e-04
-    ## 2  #E69F00 7.064142e-05 4.556372e-03 9.677875e-03 1.674202e-02 3.249506e-02
-    ## 3  #56B4E9 2.966940e-03 6.887539e-03 8.971461e-03 1.102006e-02 1.610624e-02
-    ## 4  #009E73 2.825657e-04 6.499011e-03 1.582368e-02 2.221673e-02 4.210229e-02
-    ## 5  #E69F00 5.084770e-01 6.859635e-01 7.947160e-01 8.851017e-01 9.785250e-01
-    ## 6  #56B4E9 1.918621e-01 2.655764e-01 3.078553e-01 4.284756e-01 6.684798e-01
-    ## 7  #009E73 3.146369e-01 5.841516e-01 7.367901e-01 8.537723e-01 9.947019e-01
-    ## 8  #56B4E9 1.412828e-04 1.412828e-04 1.412828e-04 1.412828e-04 1.412828e-04
-    ## 9  #009E73 7.064142e-05 8.830178e-05 1.059621e-04 1.236225e-04 1.412828e-04
-    ## 10 #56B4E9 3.532071e-04 3.532071e-04 3.532071e-04 3.532071e-04 3.532071e-04
-    ## 11 #E69F00 7.064142e-05 7.064142e-05 7.064142e-05 7.064142e-05 7.064142e-05
-    ## 12 #E69F00 7.064142e-05 1.236225e-04 1.766036e-04 2.295846e-04 2.825657e-04
-    ## 13 #56B4E9 7.064142e-05 8.123764e-04 1.412828e-03 1.660073e-03 2.472450e-03
-    ## 14 #009E73 1.412828e-04 1.412828e-04 1.766036e-04 2.295846e-04 2.825657e-04
-    ## 15 #E69F00 7.064142e-05 7.064142e-05 1.059621e-04 1.942639e-04 2.825657e-04
-    ## 16 #009E73 7.064142e-05 6.357728e-04 1.200904e-03 2.048601e-03 2.896298e-03
-    ## 17 #E69F00 3.108223e-03 4.711783e-02 1.155694e-01 1.583074e-01 2.446313e-01
-    ## 18 #56B4E9 2.393331e-01 4.728031e-01 5.955778e-01 6.418127e-01 7.203306e-01
-    ## 19 #009E73 3.673354e-03 8.544080e-02 1.749082e-01 2.506888e-01 3.048177e-01
-    ## 20 #E69F00 2.119243e-04 6.710935e-04 1.130263e-03 8.159084e-03 1.518791e-02
-    ## 21 #56B4E9 7.064142e-05 2.140435e-02 4.273806e-02 6.407177e-02 8.540548e-02
-    ## 22 #009E73 8.406329e-03 8.406329e-03 8.406329e-03 8.406329e-03 8.406329e-03
-    ## 23 #E69F00 2.472450e-03 4.114863e-03 6.145804e-03 8.900819e-03 1.250353e-02
-    ## 24 #56B4E9 2.119243e-03 3.496750e-03 4.591693e-03 7.452670e-03 1.087878e-02
-    ## 25 #009E73 3.532071e-04 6.181125e-04 1.766036e-03 3.002261e-03 4.167844e-03
-    ## 26 #009E73 1.412828e-04 1.412828e-04 1.412828e-04 1.412828e-04 1.412828e-04
-    ## 27 #E69F00 4.238485e-04 7.770557e-04 9.889799e-04 1.483470e-03 2.260526e-03
-    ## 28 #56B4E9 1.483470e-03 4.238485e-03 7.134784e-03 1.268014e-02 2.324103e-02
-    ## 29 #009E73 7.064142e-05 6.357728e-04 1.306866e-03 2.207545e-03 3.390788e-03
-    ## 30 #E69F00 7.064142e-05 1.412828e-04 2.119243e-04 2.119243e-04 2.119243e-04
-    ## 31 #56B4E9 1.412828e-04 1.589432e-04 2.119243e-04 3.178864e-04 3.532071e-04
-    ## 32 #E69F00 1.412828e-04 3.532071e-04 5.651314e-04 6.534332e-04 9.889799e-04
-    ## 33 #56B4E9 2.825657e-04 9.183385e-04 1.130263e-03 1.554111e-03 2.119243e-03
-    ## 34 #009E73 7.064142e-05 1.412828e-04 2.119243e-04 2.825657e-04 3.532071e-04
-    ## 35 #56B4E9 2.119243e-04 2.119243e-04 2.119243e-04 2.119243e-04 2.119243e-04
-    ## 36 #009E73 2.119243e-04 2.119243e-04 2.119243e-04 2.119243e-04 2.119243e-04
-    ## 37 #E69F00 9.889799e-04 2.119243e-03 5.510031e-03 1.504662e-02 2.790336e-02
-    ## 38 #56B4E9 7.064142e-05 1.412828e-04 2.119243e-04 5.651314e-04 1.130263e-03
-    ## 39 #009E73 2.825657e-04 2.060964e-02 4.619949e-02 1.428016e-01 2.912546e-01
-    ## 40 #009E73 7.064142e-05 7.064142e-05 7.064142e-05 7.064142e-05 7.064142e-05
-    ## 41 #E69F00 7.064142e-05 7.064142e-05 7.064142e-05 7.064142e-05 7.064142e-05
-    ## 42 #E69F00 3.814637e-03 7.629274e-03 1.200904e-02 2.076858e-02 3.426109e-02
-    ## 43 #56B4E9 5.368748e-03 1.285674e-02 1.462277e-02 1.992088e-02 3.044645e-02
-    ## 44 #009E73 2.119243e-04 6.534332e-03 1.070218e-02 1.373976e-02 2.288782e-02
-    ## 45 #E69F00 7.064142e-05 3.532071e-04 4.944900e-04 7.240746e-04 1.059621e-03
-    ## 46 #56B4E9 7.064142e-05 2.825657e-04 3.532071e-04 8.476971e-04 1.059621e-03
-    ## 47 #009E73 7.064142e-05 1.412828e-04 2.825657e-04 3.532071e-04 4.238485e-04
-    ## 48 #E69F00 7.064142e-05 7.064142e-05 7.064142e-05 7.064142e-05 7.064142e-05
-    ## 49 #56B4E9 1.412828e-04 1.412828e-04 1.412828e-04 1.412828e-04 1.412828e-04
-    ## 50 #009E73 1.412828e-04 1.412828e-04 1.412828e-04 1.412828e-04 1.412828e-04
-    ## 51 #E69F00 1.412828e-04 3.178864e-04 4.944900e-04 8.476971e-04 1.412828e-03
-    ## 52 #56B4E9 7.064142e-05 2.825657e-04 5.651314e-04 1.200904e-03 2.189884e-03
-    ## 53 #009E73 6.357728e-04 1.024301e-03 1.554111e-03 3.143543e-03 3.743995e-03
-    ## 54 #56B4E9 2.825657e-04 2.825657e-04 2.825657e-04 2.825657e-04 2.825657e-04
-    ## 55 #009E73 7.064142e-05 7.064142e-05 7.064142e-05 7.064142e-05 7.064142e-05
-    ## 56 #56B4E9 1.412828e-04 5.651314e-04 1.130263e-03 2.048601e-03 3.108223e-03
-    ## 57 #009E73 7.064142e-05 6.004521e-04 1.977960e-03 3.037581e-03 4.379768e-03
-    ## 58 #E69F00 1.829613e-02 3.712207e-02 5.552416e-02 9.836818e-02 1.460865e-01
-    ## 59 #56B4E9 7.134784e-03 2.423001e-02 2.684374e-02 3.910003e-02 4.853066e-02
-    ## 60 #009E73 5.651314e-04 5.651314e-04 5.651314e-04 5.651314e-04 5.651314e-04
-    ## 61 #009E73 2.119243e-04 2.119243e-04 2.119243e-04 2.119243e-04 2.119243e-04
-    ## 62 #56B4E9 1.412828e-04 2.649053e-04 3.885278e-04 5.121503e-04 6.357728e-04
-    ## 63 #56B4E9 2.119243e-03 3.108223e-03 4.803617e-03 5.757276e-03 9.183385e-03
-    ## 64 #009E73 2.825657e-04 7.064142e-04 2.260526e-03 4.026561e-03 6.569652e-03
-    ## 65 #56B4E9 1.412828e-04 8.830178e-04 1.448149e-03 2.225205e-03 3.602713e-03
-    ##        outliers   notchupper    notchlower x flipped_aes            y PANEL
-    ## 1               1.412828e-04  1.412828e-04 1       FALSE 1.412828e-04     1
-    ## 2               1.409489e-02  5.260861e-03 1       FALSE           NA     2
-    ## 3  0.025501.... 1.065734e-02  7.285580e-03 2       FALSE           NA     2
-    ## 4               2.137673e-02  1.027063e-02 3       FALSE           NA     2
-    ## 5               8.668990e-01  7.225330e-01 1       FALSE           NA     3
-    ## 6               3.743107e-01  2.413999e-01 2       FALSE           NA     3
-    ## 7               8.320467e-01  6.415334e-01 3       FALSE           NA     3
-    ## 8               1.412828e-04  1.412828e-04 1       FALSE           NA     4
-    ## 9               1.454234e-04  6.650082e-05 2       FALSE           NA     4
-    ## 10              3.532071e-04  3.532071e-04 1       FALSE 3.532071e-04     5
-    ## 11              7.064142e-05  7.064142e-05 1       FALSE 7.064142e-05     6
-    ## 12              2.949875e-04  5.821962e-05 1       FALSE           NA     7
-    ## 13 0.002966.... 1.816661e-03  1.008996e-03 2       FALSE           NA     7
-    ## 14              2.463620e-04  1.068452e-04 3       FALSE           NA     7
-    ## 15              1.857026e-04  2.622164e-05 1       FALSE           NA     8
-    ## 16              2.489705e-03 -8.789690e-05 2       FALSE           NA     8
-    ## 17              1.558730e-01  7.526571e-02 1       FALSE           NA     9
-    ## 18              6.645260e-01  5.266297e-01 2       FALSE           NA     9
-    ## 19              2.332901e-01  1.165263e-01 3       FALSE           NA     9
-    ## 20              7.960909e-03 -5.700383e-03 1       FALSE           NA    10
-    ## 21              9.040733e-02 -4.931205e-03 2       FALSE           NA    10
-    ## 22              8.406329e-03  8.406329e-03 3       FALSE           NA    10
-    ## 23              8.036257e-03  4.255351e-03 1       FALSE           NA    11
-    ## 24 0.016883.... 6.205527e-03  2.977858e-03 2       FALSE           NA    11
-    ## 25 0.007629.... 2.707774e-03  8.242971e-04 3       FALSE           NA    11
-    ## 26              1.412828e-04  1.412828e-04 1       FALSE 1.412828e-04    12
-    ## 27 0.003885.... 1.298540e-03  6.794199e-04 1       FALSE           NA    13
-    ## 28 0.039064.... 1.057859e-02  3.690977e-03 2       FALSE           NA    13
-    ## 29 0.004944.... 1.892209e-03  7.215235e-04 3       FALSE           NA    13
-    ## 30              2.763643e-04  1.474842e-04 1       FALSE           NA    14
-    ## 31 0.000847.... 3.144478e-04  1.094008e-04 2       FALSE           NA    14
-    ## 32              7.328420e-04  3.974208e-04 1       FALSE           NA    15
-    ## 33              1.389629e-03  8.708966e-04 2       FALSE           NA    15
-    ## 34              3.408044e-04  8.304416e-05 3       FALSE           NA    15
-    ## 35              2.119243e-04  2.119243e-04 1       FALSE 2.119243e-04    16
-    ## 36              2.119243e-04  2.119243e-04 2       FALSE 2.119243e-04    16
-    ## 37              1.046388e-02  5.561775e-04 1       FALSE           NA    17
-    ## 38              4.650398e-04 -4.119124e-05 2       FALSE           NA    17
-    ## 39              8.936977e-02  3.029210e-03 3       FALSE           NA    17
-    ## 40              7.064142e-05  7.064142e-05 1       FALSE 7.064142e-05    18
-    ## 41              7.064142e-05  7.064142e-05 1       FALSE 7.064142e-05    19
-    ## 42              1.704411e-02  6.973978e-03 1       FALSE           NA    20
-    ## 43              1.750462e-02  1.174093e-02 2       FALSE           NA    20
-    ## 44 0.026702.... 1.324784e-02  8.156508e-03 3       FALSE           NA    20
-    ## 45              6.636451e-04  3.253348e-04 1       FALSE           NA    21
-    ## 46 0.002896.... 6.008551e-04  1.055591e-04 2       FALSE           NA    21
-    ## 47 0.001342.... 3.941791e-04  1.709522e-04 3       FALSE           NA    21
-    ## 48              7.064142e-05  7.064142e-05 1       FALSE 7.064142e-05    22
-    ## 49              1.412828e-04  1.412828e-04 2       FALSE 1.412828e-04    22
-    ## 50              1.412828e-04  1.412828e-04 3       FALSE 1.412828e-04    22
-    ## 51              8.108844e-04  1.780956e-04 1       FALSE           NA    23
-    ## 52              1.048790e-03  8.147311e-05 2       FALSE           NA    23
-    ## 53              2.819689e-03  2.885338e-04 3       FALSE           NA    23
-    ## 54              2.825657e-04  2.825657e-04 1       FALSE 2.825657e-04    24
-    ## 55              7.064142e-05  7.064142e-05 2       FALSE 7.064142e-05    24
-    ## 56 0.004521.... 1.756692e-03  5.038339e-04 1       FALSE           NA    25
-    ## 57 0.011443.... 3.138979e-03  8.169410e-04 2       FALSE           NA    25
-    ## 58              7.772446e-02  3.332386e-02 1       FALSE           NA    26
-    ## 59              3.291003e-02  2.077745e-02 2       FALSE           NA    26
-    ## 60              5.651314e-04  5.651314e-04 3       FALSE           NA    26
-    ## 61              2.119243e-04  2.119243e-04 1       FALSE 2.119243e-04    27
-    ## 62              6.647570e-04  1.122986e-04 1       FALSE           NA    28
-    ## 63 0.022958.... 5.884309e-03  3.722924e-03 1       FALSE           NA    29
-    ## 64 0.012362.... 3.532827e-03  9.882244e-04 1       FALSE           NA    30
-    ## 65              2.508477e-03  3.878214e-04 1       FALSE           NA    31
-    ##    group   ymin_final   ymax_final  xmin  xmax xid newx new_width weight colour
-    ## 1      3 1.412828e-04 1.412828e-04 0.625 1.375   1    1      0.75      1 grey20
-    ## 2      1 7.064142e-05 3.249506e-02 0.625 1.375   1    1      0.75      1 grey20
-    ## 3      2 2.966940e-03 6.152868e-02 1.625 2.375   2    2      0.75      1 grey20
-    ## 4      3 2.825657e-04 4.210229e-02 2.625 3.375   3    3      0.75      1 grey20
-    ## 5      1 5.084770e-01 9.785250e-01 0.625 1.375   1    1      0.75      1 grey20
-    ## 6      2 1.918621e-01 6.684798e-01 1.625 2.375   2    2      0.75      1 grey20
-    ## 7      3 3.146369e-01 9.947019e-01 2.625 3.375   3    3      0.75      1 grey20
-    ## 8      2 1.412828e-04 1.412828e-04 0.625 1.375   1    1      0.75      1 grey20
-    ## 9      3 7.064142e-05 1.412828e-04 1.625 2.375   2    2      0.75      1 grey20
-    ## 10     2 3.532071e-04 3.532071e-04 0.625 1.375   1    1      0.75      1 grey20
-    ## 11     1 7.064142e-05 7.064142e-05 0.625 1.375   1    1      0.75      1 grey20
-    ## 12     1 7.064142e-05 2.825657e-04 0.625 1.375   1    1      0.75      1 grey20
-    ## 13     2 7.064142e-05 2.966940e-03 1.625 2.375   2    2      0.75      1 grey20
-    ## 14     3 1.412828e-04 2.825657e-04 2.625 3.375   3    3      0.75      1 grey20
-    ## 15     1 7.064142e-05 2.825657e-04 0.625 1.375   1    1      0.75      1 grey20
-    ## 16     3 7.064142e-05 2.896298e-03 1.625 2.375   2    2      0.75      1 grey20
-    ## 17     1 3.108223e-03 2.446313e-01 0.625 1.375   1    1      0.75      1 grey20
-    ## 18     2 2.393331e-01 7.203306e-01 1.625 2.375   2    2      0.75      1 grey20
-    ## 19     3 3.673354e-03 3.048177e-01 2.625 3.375   3    3      0.75      1 grey20
-    ## 20     1 2.119243e-04 1.518791e-02 0.625 1.375   1    1      0.75      1 grey20
-    ## 21     2 7.064142e-05 8.540548e-02 1.625 2.375   2    2      0.75      1 grey20
-    ## 22     3 8.406329e-03 8.406329e-03 2.625 3.375   3    3      0.75      1 grey20
-    ## 23     1 2.472450e-03 1.250353e-02 0.625 1.375   1    1      0.75      1 grey20
-    ## 24     2 2.119243e-03 1.688330e-02 1.625 2.375   2    2      0.75      1 grey20
-    ## 25     3 3.532071e-04 1.419893e-02 2.625 3.375   3    3      0.75      1 grey20
-    ## 26     3 1.412828e-04 1.412828e-04 0.625 1.375   1    1      0.75      1 grey20
-    ## 27     1 4.238485e-04 3.885278e-03 0.625 1.375   1    1      0.75      1 grey20
-    ## 28     2 1.483470e-03 3.906471e-02 1.625 2.375   2    2      0.75      1 grey20
-    ## 29     3 7.064142e-05 4.944900e-03 2.625 3.375   3    3      0.75      1 grey20
-    ## 30     1 7.064142e-05 2.119243e-04 0.625 1.375   1    1      0.75      1 grey20
-    ## 31     2 1.412828e-04 8.476971e-04 1.625 2.375   2    2      0.75      1 grey20
-    ## 32     1 1.412828e-04 9.889799e-04 0.625 1.375   1    1      0.75      1 grey20
-    ## 33     2 2.825657e-04 2.119243e-03 1.625 2.375   2    2      0.75      1 grey20
-    ## 34     3 7.064142e-05 3.532071e-04 2.625 3.375   3    3      0.75      1 grey20
-    ## 35     2 2.119243e-04 2.119243e-04 0.625 1.375   1    1      0.75      1 grey20
-    ## 36     3 2.119243e-04 2.119243e-04 1.625 2.375   2    2      0.75      1 grey20
-    ## 37     1 9.889799e-04 2.790336e-02 0.625 1.375   1    1      0.75      1 grey20
-    ## 38     2 7.064142e-05 1.130263e-03 1.625 2.375   2    2      0.75      1 grey20
-    ## 39     3 2.825657e-04 2.912546e-01 2.625 3.375   3    3      0.75      1 grey20
-    ## 40     3 7.064142e-05 7.064142e-05 0.625 1.375   1    1      0.75      1 grey20
-    ## 41     1 7.064142e-05 7.064142e-05 0.625 1.375   1    1      0.75      1 grey20
-    ## 42     1 3.814637e-03 3.426109e-02 0.625 1.375   1    1      0.75      1 grey20
-    ## 43     2 5.368748e-03 3.044645e-02 1.625 2.375   2    2      0.75      1 grey20
-    ## 44     3 2.119243e-04 2.670246e-02 2.625 3.375   3    3      0.75      1 grey20
-    ## 45     1 7.064142e-05 1.059621e-03 0.625 1.375   1    1      0.75      1 grey20
-    ## 46     2 7.064142e-05 2.896298e-03 1.625 2.375   2    2      0.75      1 grey20
-    ## 47     3 7.064142e-05 1.342187e-03 2.625 3.375   3    3      0.75      1 grey20
-    ## 48     1 7.064142e-05 7.064142e-05 0.625 1.375   1    1      0.75      1 grey20
-    ## 49     2 1.412828e-04 1.412828e-04 1.625 2.375   2    2      0.75      1 grey20
-    ## 50     3 1.412828e-04 1.412828e-04 2.625 3.375   3    3      0.75      1 grey20
-    ## 51     1 1.412828e-04 1.412828e-03 0.625 1.375   1    1      0.75      1 grey20
-    ## 52     2 7.064142e-05 2.189884e-03 1.625 2.375   2    2      0.75      1 grey20
-    ## 53     3 6.357728e-04 3.743995e-03 2.625 3.375   3    3      0.75      1 grey20
-    ## 54     2 2.825657e-04 2.825657e-04 0.625 1.375   1    1      0.75      1 grey20
-    ## 55     3 7.064142e-05 7.064142e-05 1.625 2.375   2    2      0.75      1 grey20
-    ## 56     2 1.412828e-04 4.662334e-03 0.625 1.375   1    1      0.75      1 grey20
-    ## 57     3 7.064142e-05 1.144391e-02 1.625 2.375   2    2      0.75      1 grey20
-    ## 58     1 1.829613e-02 1.460865e-01 0.625 1.375   1    1      0.75      1 grey20
-    ## 59     2 7.134784e-03 4.853066e-02 1.625 2.375   2    2      0.75      1 grey20
-    ## 60     3 5.651314e-04 5.651314e-04 2.625 3.375   3    3      0.75      1 grey20
-    ## 61     3 2.119243e-04 2.119243e-04 0.625 1.375   1    1      0.75      1 grey20
-    ## 62     2 1.412828e-04 6.357728e-04 0.625 1.375   1    1      0.75      1 grey20
-    ## 63     2 2.119243e-03 2.295846e-02 0.625 1.375   1    1      0.75      1 grey20
-    ## 64     3 2.825657e-04 1.236225e-02 0.625 1.375   1    1      0.75      1 grey20
-    ## 65     2 1.412828e-04 3.602713e-03 0.625 1.375   1    1      0.75      1 grey20
-    ##    alpha shape linetype linewidth
-    ## 1     NA    19    solid       0.5
-    ## 2     NA    19    solid       0.5
-    ## 3     NA    19    solid       0.5
-    ## 4     NA    19    solid       0.5
-    ## 5     NA    19    solid       0.5
-    ## 6     NA    19    solid       0.5
-    ## 7     NA    19    solid       0.5
-    ## 8     NA    19    solid       0.5
-    ## 9     NA    19    solid       0.5
-    ## 10    NA    19    solid       0.5
-    ## 11    NA    19    solid       0.5
-    ## 12    NA    19    solid       0.5
-    ## 13    NA    19    solid       0.5
-    ## 14    NA    19    solid       0.5
-    ## 15    NA    19    solid       0.5
-    ## 16    NA    19    solid       0.5
-    ## 17    NA    19    solid       0.5
-    ## 18    NA    19    solid       0.5
-    ## 19    NA    19    solid       0.5
-    ## 20    NA    19    solid       0.5
-    ## 21    NA    19    solid       0.5
-    ## 22    NA    19    solid       0.5
-    ## 23    NA    19    solid       0.5
-    ## 24    NA    19    solid       0.5
-    ## 25    NA    19    solid       0.5
-    ## 26    NA    19    solid       0.5
-    ## 27    NA    19    solid       0.5
-    ## 28    NA    19    solid       0.5
-    ## 29    NA    19    solid       0.5
-    ## 30    NA    19    solid       0.5
-    ## 31    NA    19    solid       0.5
-    ## 32    NA    19    solid       0.5
-    ## 33    NA    19    solid       0.5
-    ## 34    NA    19    solid       0.5
-    ## 35    NA    19    solid       0.5
-    ## 36    NA    19    solid       0.5
-    ## 37    NA    19    solid       0.5
-    ## 38    NA    19    solid       0.5
-    ## 39    NA    19    solid       0.5
-    ## 40    NA    19    solid       0.5
-    ## 41    NA    19    solid       0.5
-    ## 42    NA    19    solid       0.5
-    ## 43    NA    19    solid       0.5
-    ## 44    NA    19    solid       0.5
-    ## 45    NA    19    solid       0.5
-    ## 46    NA    19    solid       0.5
-    ## 47    NA    19    solid       0.5
-    ## 48    NA    19    solid       0.5
-    ## 49    NA    19    solid       0.5
-    ## 50    NA    19    solid       0.5
-    ## 51    NA    19    solid       0.5
-    ## 52    NA    19    solid       0.5
-    ## 53    NA    19    solid       0.5
-    ## 54    NA    19    solid       0.5
-    ## 55    NA    19    solid       0.5
-    ## 56    NA    19    solid       0.5
-    ## 57    NA    19    solid       0.5
-    ## 58    NA    19    solid       0.5
-    ## 59    NA    19    solid       0.5
-    ## 60    NA    19    solid       0.5
-    ## 61    NA    19    solid       0.5
-    ## 62    NA    19    solid       0.5
-    ## 63    NA    19    solid       0.5
-    ## 64    NA    19    solid       0.5
-    ## 65    NA    19    solid       0.5
+    ##            ymin        lower       middle        upper         ymax
+    ## 1  1.412828e-04 1.412828e-04 1.412828e-04 1.412828e-04 1.412828e-04
+    ## 2  7.064142e-05 4.556372e-03 9.677875e-03 1.674202e-02 3.249506e-02
+    ## 3  2.966940e-03 6.887539e-03 8.971461e-03 1.112602e-02 1.638881e-02
+    ## 4  2.825657e-04 6.499011e-03 1.631817e-02 2.205778e-02 4.210229e-02
+    ## 5  5.084770e-01 6.859635e-01 7.947160e-01 8.851017e-01 9.785250e-01
+    ## 6  1.887539e-01 2.657530e-01 3.095507e-01 4.271687e-01 6.691156e-01
+    ## 7  3.146369e-01 5.844165e-01 7.369667e-01 8.535603e-01 9.947019e-01
+    ## 8  1.412828e-04 1.412828e-04 1.412828e-04 1.412828e-04 1.412828e-04
+    ## 9  7.064142e-05 8.830178e-05 1.059621e-04 1.236225e-04 1.412828e-04
+    ## 10 3.532071e-04 3.532071e-04 3.532071e-04 3.532071e-04 3.532071e-04
+    ## 11 7.064142e-05 7.064142e-05 7.064142e-05 7.064142e-05 7.064142e-05
+    ## 12 7.064142e-05 1.236225e-04 1.766036e-04 2.295846e-04 2.825657e-04
+    ## 13 7.064142e-05 9.889799e-04 1.412828e-03 2.119243e-03 2.755016e-03
+    ## 14 1.412828e-04 1.412828e-04 1.766036e-04 2.295846e-04 2.825657e-04
+    ## 15 7.064142e-05 7.064142e-05 1.059621e-04 1.942639e-04 2.825657e-04
+    ## 16 2.825657e-04 7.417350e-04 1.200904e-03 2.048601e-03 2.896298e-03
+    ## 17 3.108223e-03 4.711783e-02 1.155694e-01 1.583074e-01 2.446313e-01
+    ## 18 2.386267e-01 4.733682e-01 5.958604e-01 6.417420e-01 7.233682e-01
+    ## 19 3.673354e-03 8.544080e-02 1.749082e-01 2.506888e-01 3.048177e-01
+    ## 20 2.119243e-04 6.710935e-04 1.130263e-03 8.159084e-03 1.518791e-02
+    ## 21 7.064142e-05 2.138669e-02 4.270274e-02 6.401879e-02 8.533484e-02
+    ## 22 8.406329e-03 8.406329e-03 8.406329e-03 8.406329e-03 8.406329e-03
+    ## 23 2.472450e-03 4.114863e-03 6.145804e-03 8.900819e-03 1.250353e-02
+    ## 24 2.331167e-03 3.708675e-03 4.591693e-03 7.487991e-03 1.250353e-02
+    ## 25 3.532071e-04 6.181125e-04 1.801356e-03 3.002261e-03 4.167844e-03
+    ## 26 1.412828e-04 1.412828e-04 1.412828e-04 1.412828e-04 1.412828e-04
+    ## 27 4.238485e-04 7.770557e-04 9.889799e-04 1.483470e-03 2.260526e-03
+    ## 28 1.483470e-03 4.238485e-03 7.134784e-03 1.285674e-02 2.317039e-02
+    ## 29 7.064142e-05 5.827917e-04 1.306866e-03 2.207545e-03 3.390788e-03
+    ## 30 7.064142e-05 1.412828e-04 2.119243e-04 2.119243e-04 2.119243e-04
+    ## 31 1.412828e-04 1.589432e-04 2.825657e-04 3.532071e-04 3.532071e-04
+    ## 32 1.412828e-04 3.532071e-04 5.651314e-04 6.534332e-04 9.889799e-04
+    ## 33 2.825657e-04 8.123764e-04 9.889799e-04 1.518791e-03 2.119243e-03
+    ## 34 7.064142e-05 1.412828e-04 2.119243e-04 2.825657e-04 3.532071e-04
+    ## 35 2.119243e-04 2.119243e-04 2.119243e-04 2.119243e-04 2.119243e-04
+    ## 36 2.119243e-04 2.119243e-04 2.119243e-04 2.119243e-04 2.119243e-04
+    ## 37 9.889799e-04 2.119243e-03 5.510031e-03 1.504662e-02 2.790336e-02
+    ## 38 7.064142e-05 1.236225e-04 1.766036e-04 4.415089e-04 9.183385e-04
+    ## 39 2.825657e-04 2.060964e-02 4.602289e-02 1.428370e-01 2.914665e-01
+    ## 40 7.064142e-05 7.064142e-05 7.064142e-05 7.064142e-05 7.064142e-05
+    ## 41 7.064142e-05 7.064142e-05 7.064142e-05 7.064142e-05 7.064142e-05
+    ## 42 3.814637e-03 7.629274e-03 1.200904e-02 2.076858e-02 3.426109e-02
+    ## 43 5.510031e-03 1.257417e-02 1.497598e-02 1.988556e-02 3.044645e-02
+    ## 44 2.119243e-04 6.534332e-03 1.116135e-02 1.373976e-02 2.288782e-02
+    ## 45 7.064142e-05 3.532071e-04 4.944900e-04 7.240746e-04 1.059621e-03
+    ## 46 7.064142e-05 2.825657e-04 5.651314e-04 6.357728e-04 1.059621e-03
+    ## 47 7.064142e-05 1.412828e-04 2.825657e-04 3.532071e-04 4.238485e-04
+    ## 48 7.064142e-05 7.064142e-05 7.064142e-05 7.064142e-05 7.064142e-05
+    ## 49 1.412828e-04 1.412828e-04 1.412828e-04 1.412828e-04 1.412828e-04
+    ## 50 1.412828e-04 1.412828e-04 1.412828e-04 1.412828e-04 1.412828e-04
+    ## 51 1.412828e-04 3.178864e-04 4.944900e-04 8.476971e-04 1.412828e-03
+    ## 52 1.412828e-04 2.825657e-04 7.417350e-04 1.236225e-03 2.189884e-03
+    ## 53 6.357728e-04 1.024301e-03 1.554111e-03 3.143543e-03 3.743995e-03
+    ## 54 2.825657e-04 2.825657e-04 2.825657e-04 2.825657e-04 2.825657e-04
+    ## 55 7.064142e-05 7.064142e-05 7.064142e-05 7.064142e-05 7.064142e-05
+    ## 56 1.412828e-04 4.944900e-04 1.236225e-03 2.101582e-03 3.532071e-03
+    ## 57 7.064142e-05 6.004521e-04 1.977960e-03 3.037581e-03 4.309127e-03
+    ## 58 1.829613e-02 3.712207e-02 5.552416e-02 9.836818e-02 1.460865e-01
+    ## 59 7.064142e-03 2.447725e-02 2.684374e-02 3.853490e-02 5.022605e-02
+    ## 60 5.651314e-04 5.651314e-04 5.651314e-04 5.651314e-04 5.651314e-04
+    ## 61 2.119243e-04 2.119243e-04 2.119243e-04 2.119243e-04 2.119243e-04
+    ## 62 1.412828e-04 2.649053e-04 3.885278e-04 5.121503e-04 6.357728e-04
+    ## 63 2.119243e-03 3.108223e-03 4.521051e-03 5.757276e-03 9.465951e-03
+    ## 64 2.825657e-04 7.064142e-04 2.119243e-03 4.026561e-03 6.569652e-03
+    ## 65 1.412828e-04 8.830178e-04 1.448149e-03 2.172224e-03 3.390788e-03
+    ##        outliers   notchupper    notchlower x flipped_aes    fill            y
+    ## 1               1.412828e-04  1.412828e-04 1       FALSE #009E73 1.412828e-04
+    ## 2               1.409489e-02  5.260861e-03 1       FALSE #E69F00           NA
+    ## 3  0.026702.... 1.070057e-02  7.242353e-03 2       FALSE #56B4E9           NA
+    ## 4               2.181506e-02  1.082127e-02 3       FALSE #009E73           NA
+    ## 5               8.668990e-01  7.225330e-01 1       FALSE #E69F00           NA
+    ## 6               3.754009e-01  2.437005e-01 2       FALSE #56B4E9           NA
+    ## 7               8.320548e-01  6.418785e-01 3       FALSE #009E73           NA
+    ## 8               1.412828e-04  1.412828e-04 1       FALSE #56B4E9           NA
+    ## 9               1.454234e-04  6.650082e-05 2       FALSE #009E73           NA
+    ## 10              3.532071e-04  3.532071e-04 1       FALSE #56B4E9 3.532071e-04
+    ## 11              7.064142e-05  7.064142e-05 1       FALSE #E69F00 7.064142e-05
+    ## 12              2.949875e-04  5.821962e-05 1       FALSE #E69F00           NA
+    ## 13              1.951272e-03  8.743849e-04 2       FALSE #56B4E9           NA
+    ## 14              2.463620e-04  1.068452e-04 3       FALSE #009E73           NA
+    ## 15              1.857026e-04  2.622164e-05 1       FALSE #E69F00           NA
+    ## 16              2.393045e-03  8.763184e-06 2       FALSE #009E73           NA
+    ## 17              1.558730e-01  7.526571e-02 1       FALSE #E69F00           NA
+    ## 18              6.645492e-01  5.271716e-01 2       FALSE #56B4E9           NA
+    ## 19              2.332901e-01  1.165263e-01 3       FALSE #009E73           NA
+    ## 20              7.960909e-03 -5.700383e-03 1       FALSE #E69F00           NA
+    ## 21              9.033255e-02 -4.927065e-03 2       FALSE #56B4E9           NA
+    ## 22              8.406329e-03  8.406329e-03 3       FALSE #009E73           NA
+    ## 23              8.036257e-03  4.255351e-03 1       FALSE #E69F00           NA
+    ## 24 0.017165.... 6.133481e-03  3.049904e-03 2       FALSE #56B4E9           NA
+    ## 25 0.007629.... 2.743095e-03  8.596178e-04 3       FALSE #009E73           NA
+    ## 26              1.412828e-04  1.412828e-04 1       FALSE #009E73 1.412828e-04
+    ## 27 0.003885.... 1.298540e-03  6.794199e-04 1       FALSE #E69F00           NA
+    ## 28 0.039064.... 1.065064e-02  3.618931e-03 2       FALSE #56B4E9           NA
+    ## 29 0.004662.... 1.911940e-03  7.017929e-04 3       FALSE #009E73           NA
+    ## 30              2.763643e-04  1.474842e-04 1       FALSE #E69F00           NA
+    ## 31 0.000847.... 4.078722e-04  1.572592e-04 2       FALSE #56B4E9           NA
+    ## 32              7.328420e-04  3.974208e-04 1       FALSE #E69F00           NA
+    ## 33              1.277165e-03  7.007952e-04 2       FALSE #56B4E9           NA
+    ## 34              3.408044e-04  8.304416e-05 3       FALSE #009E73           NA
+    ## 35              2.119243e-04  2.119243e-04 1       FALSE #56B4E9 2.119243e-04
+    ## 36              2.119243e-04  2.119243e-04 2       FALSE #009E73 2.119243e-04
+    ## 37              1.046388e-02  5.561775e-04 1       FALSE #E69F00           NA
+    ## 38 0.001130.... 3.541795e-04 -9.723514e-07 2       FALSE #56B4E9           NA
+    ## 39              8.920565e-02  2.840128e-03 3       FALSE #009E73           NA
+    ## 40              7.064142e-05  7.064142e-05 1       FALSE #009E73 7.064142e-05
+    ## 41              7.064142e-05  7.064142e-05 1       FALSE #E69F00 7.064142e-05
+    ## 42              1.704411e-02  6.973978e-03 1       FALSE #E69F00           NA
+    ## 43              1.795869e-02  1.199327e-02 2       FALSE #56B4E9           NA
+    ## 44 0.026702.... 1.370701e-02  8.615677e-03 3       FALSE #009E73           NA
+    ## 45              6.636451e-04  3.253348e-04 1       FALSE #E69F00           NA
+    ## 46 0.002896.... 7.199114e-04  4.103514e-04 2       FALSE #56B4E9           NA
+    ## 47 0.001342.... 3.941791e-04  1.709522e-04 3       FALSE #009E73           NA
+    ## 48              7.064142e-05  7.064142e-05 1       FALSE #E69F00 7.064142e-05
+    ## 49              1.412828e-04  1.412828e-04 2       FALSE #56B4E9 1.412828e-04
+    ## 50              1.412828e-04  1.412828e-04 3       FALSE #009E73 1.412828e-04
+    ## 51              8.108844e-04  1.780956e-04 1       FALSE #E69F00           NA
+    ## 52              1.274463e-03  2.090072e-04 2       FALSE #56B4E9           NA
+    ## 53              2.819689e-03  2.885338e-04 3       FALSE #009E73           NA
+    ## 54              2.825657e-04  2.825657e-04 1       FALSE #56B4E9 2.825657e-04
+    ## 55              7.064142e-05  7.064142e-05 2       FALSE #009E73 7.064142e-05
+    ## 56 0.004521.... 1.914856e-03  5.575936e-04 1       FALSE #56B4E9           NA
+    ## 57 0.011443.... 3.138979e-03  8.169410e-04 2       FALSE #009E73           NA
+    ## 58              7.772446e-02  3.332386e-02 1       FALSE #E69F00           NA
+    ## 59              3.257862e-02  2.110887e-02 2       FALSE #56B4E9           NA
+    ## 60              5.651314e-04  5.651314e-04 3       FALSE #009E73           NA
+    ## 61              2.119243e-04  2.119243e-04 1       FALSE #009E73 2.119243e-04
+    ## 62              6.647570e-04  1.122986e-04 1       FALSE #56B4E9           NA
+    ## 63 0.023241.... 5.601744e-03  3.440359e-03 1       FALSE #56B4E9           NA
+    ## 64 0.012362.... 3.391544e-03  8.469415e-04 1       FALSE #009E73           NA
+    ## 65              2.466622e-03  4.296765e-04 1       FALSE #56B4E9           NA
+    ##    PANEL group   ymin_final   ymax_final  xmin  xmax order xid newx new_width
+    ## 1      1     3 1.412828e-04 1.412828e-04 0.625 1.375     1   1    1      0.75
+    ## 2      2     1 7.064142e-05 3.249506e-02 0.625 1.375     1   1    1      0.75
+    ## 3      2     2 2.966940e-03 6.166996e-02 1.625 2.375     1   2    2      0.75
+    ## 4      2     3 2.825657e-04 4.210229e-02 2.625 3.375     1   3    3      0.75
+    ## 5      3     1 5.084770e-01 9.785250e-01 0.625 1.375     1   1    1      0.75
+    ## 6      3     2 1.887539e-01 6.691156e-01 1.625 2.375     1   2    2      0.75
+    ## 7      3     3 3.146369e-01 9.947019e-01 2.625 3.375     1   3    3      0.75
+    ## 8      4     2 1.412828e-04 1.412828e-04 0.625 1.375     1   1    1      0.75
+    ## 9      4     3 7.064142e-05 1.412828e-04 1.625 2.375     1   2    2      0.75
+    ## 10     5     2 3.532071e-04 3.532071e-04 0.625 1.375     1   1    1      0.75
+    ## 11     6     1 7.064142e-05 7.064142e-05 0.625 1.375     1   1    1      0.75
+    ## 12     7     1 7.064142e-05 2.825657e-04 0.625 1.375     1   1    1      0.75
+    ## 13     7     2 7.064142e-05 2.755016e-03 1.625 2.375     1   2    2      0.75
+    ## 14     7     3 1.412828e-04 2.825657e-04 2.625 3.375     1   3    3      0.75
+    ## 15     8     1 7.064142e-05 2.825657e-04 0.625 1.375     1   1    1      0.75
+    ## 16     8     3 2.825657e-04 2.896298e-03 1.625 2.375     1   2    2      0.75
+    ## 17     9     1 3.108223e-03 2.446313e-01 0.625 1.375     1   1    1      0.75
+    ## 18     9     2 2.386267e-01 7.233682e-01 1.625 2.375     1   2    2      0.75
+    ## 19     9     3 3.673354e-03 3.048177e-01 2.625 3.375     1   3    3      0.75
+    ## 20    10     1 2.119243e-04 1.518791e-02 0.625 1.375     1   1    1      0.75
+    ## 21    10     2 7.064142e-05 8.533484e-02 1.625 2.375     1   2    2      0.75
+    ## 22    10     3 8.406329e-03 8.406329e-03 2.625 3.375     1   3    3      0.75
+    ## 23    11     1 2.472450e-03 1.250353e-02 0.625 1.375     1   1    1      0.75
+    ## 24    11     2 2.331167e-03 1.716587e-02 1.625 2.375     1   2    2      0.75
+    ## 25    11     3 3.532071e-04 1.483470e-02 2.625 3.375     1   3    3      0.75
+    ## 26    12     3 1.412828e-04 1.412828e-04 0.625 1.375     1   1    1      0.75
+    ## 27    13     1 4.238485e-04 3.885278e-03 0.625 1.375     1   1    1      0.75
+    ## 28    13     2 1.483470e-03 3.906471e-02 1.625 2.375     1   2    2      0.75
+    ## 29    13     3 7.064142e-05 4.662334e-03 2.625 3.375     1   3    3      0.75
+    ## 30    14     1 7.064142e-05 2.119243e-04 0.625 1.375     1   1    1      0.75
+    ## 31    14     2 1.412828e-04 8.476971e-04 1.625 2.375     1   2    2      0.75
+    ## 32    15     1 1.412828e-04 9.889799e-04 0.625 1.375     1   1    1      0.75
+    ## 33    15     2 2.825657e-04 2.119243e-03 1.625 2.375     1   2    2      0.75
+    ## 34    15     3 7.064142e-05 3.532071e-04 2.625 3.375     1   3    3      0.75
+    ## 35    16     2 2.119243e-04 2.119243e-04 0.625 1.375     1   1    1      0.75
+    ## 36    16     3 2.119243e-04 2.119243e-04 1.625 2.375     1   2    2      0.75
+    ## 37    17     1 9.889799e-04 2.790336e-02 0.625 1.375     1   1    1      0.75
+    ## 38    17     2 7.064142e-05 1.130263e-03 1.625 2.375     1   2    2      0.75
+    ## 39    17     3 2.825657e-04 2.914665e-01 2.625 3.375     1   3    3      0.75
+    ## 40    18     3 7.064142e-05 7.064142e-05 0.625 1.375     1   1    1      0.75
+    ## 41    19     1 7.064142e-05 7.064142e-05 0.625 1.375     1   1    1      0.75
+    ## 42    20     1 3.814637e-03 3.426109e-02 0.625 1.375     1   1    1      0.75
+    ## 43    20     2 5.510031e-03 3.044645e-02 1.625 2.375     1   2    2      0.75
+    ## 44    20     3 2.119243e-04 2.670246e-02 2.625 3.375     1   3    3      0.75
+    ## 45    21     1 7.064142e-05 1.059621e-03 0.625 1.375     1   1    1      0.75
+    ## 46    21     2 7.064142e-05 2.896298e-03 1.625 2.375     1   2    2      0.75
+    ## 47    21     3 7.064142e-05 1.342187e-03 2.625 3.375     1   3    3      0.75
+    ## 48    22     1 7.064142e-05 7.064142e-05 0.625 1.375     1   1    1      0.75
+    ## 49    22     2 1.412828e-04 1.412828e-04 1.625 2.375     1   2    2      0.75
+    ## 50    22     3 1.412828e-04 1.412828e-04 2.625 3.375     1   3    3      0.75
+    ## 51    23     1 1.412828e-04 1.412828e-03 0.625 1.375     1   1    1      0.75
+    ## 52    23     2 1.412828e-04 2.189884e-03 1.625 2.375     1   2    2      0.75
+    ## 53    23     3 6.357728e-04 3.743995e-03 2.625 3.375     1   3    3      0.75
+    ## 54    24     2 2.825657e-04 2.825657e-04 0.625 1.375     1   1    1      0.75
+    ## 55    24     3 7.064142e-05 7.064142e-05 1.625 2.375     1   2    2      0.75
+    ## 56    25     2 1.412828e-04 4.591693e-03 0.625 1.375     1   1    1      0.75
+    ## 57    25     3 7.064142e-05 1.144391e-02 1.625 2.375     1   2    2      0.75
+    ## 58    26     1 1.829613e-02 1.460865e-01 0.625 1.375     1   1    1      0.75
+    ## 59    26     2 7.064142e-03 5.022605e-02 1.625 2.375     1   2    2      0.75
+    ## 60    26     3 5.651314e-04 5.651314e-04 2.625 3.375     1   3    3      0.75
+    ## 61    27     3 2.119243e-04 2.119243e-04 0.625 1.375     1   1    1      0.75
+    ## 62    28     2 1.412828e-04 6.357728e-04 0.625 1.375     1   1    1      0.75
+    ## 63    29     2 2.119243e-03 2.324103e-02 0.625 1.375     1   1    1      0.75
+    ## 64    30     3 2.825657e-04 1.236225e-02 0.625 1.375     1   1    1      0.75
+    ## 65    31     2 1.412828e-04 3.390788e-03 0.625 1.375     1   1    1      0.75
+    ##    weight    colour size alpha shape linetype linewidth width
+    ## 1       1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 2       1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 3       1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 4       1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 5       1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 6       1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 7       1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 8       1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 9       1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 10      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 11      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 12      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 13      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 14      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 15      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 16      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 17      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 18      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 19      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 20      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 21      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 22      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 23      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 24      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 25      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 26      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 27      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 28      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 29      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 30      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 31      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 32      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 33      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 34      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 35      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 36      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 37      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 38      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 39      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 40      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 41      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 42      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 43      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 44      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 45      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 46      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 47      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 48      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 49      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 50      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 51      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 52      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 53      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 54      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 55      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 56      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 57      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 58      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 59      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 60      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 61      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 62      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 63      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 64      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 65      1 #333333FF  1.5    NA    19        1       0.5   0.9
 
-##### 7.1.5.2.4 Only plot top 10
+##### 6.1.5.2.4 Only plot top 10
 
 Not including unassigned
 
 ``` r
+#========================================================================
+# MANUSCRIPT FIGURE 4
+# Box plots of relative abundance for the 10 most abundant phyla, compared
+# across the three markers, based on data rarefied at 14,156 reads.
+# Output: R output/all_marker_phylum_avg_boxplot_top10.svg
+#========================================================================
+
 #Calculate phyla that account for >0.2% of the total - looking at percentage across all samples and markers
 marker_all_combined_sample_top_phyla <- marker_all_combined_sample %>%              group_by(Phylum) %>%
   dplyr::summarize(Mean = 
@@ -8505,7 +8061,14 @@ combined_boxplot_top_phyla <- ggplot(data=marker_top_phyla,
         panel.border = element_rect(colour = "black", fill = NA, size = 0.5), 
         panel.background = element_blank(),
         axis.title.x = element_blank())
+```
 
+    ## Warning in fortify(data, ...): Arguments in `...` must be used.
+    ## ✖ Problematic argument:
+    ## • alpha = 0.1
+    ## ℹ Did you misspell an argument name?
+
+``` r
 print(combined_boxplot_top_phyla)
 ```
 
@@ -8516,7 +8079,7 @@ ggsave(filename="R output/all_marker_phylum_avg_boxplot_top10.svg",
        plot=combined_boxplot_top_phyla, width=12, height=8, device=svg)
 ```
 
-##### 7.1.5.2.5 Print boxplot values
+##### 6.1.5.2.5 Print boxplot values
 
 Print the 5 main boxplot values, where whisker endpoints are ymin and
 ymax, box endpoints are lower and upper, and the median is middle.
@@ -8526,128 +8089,128 @@ boxplot_top_phyla_stats <- as.data.frame(layer_data(combined_boxplot_top_phyla))
 boxplot_top_phyla_stats
 ```
 
-    ##       fill         ymin        lower       middle        upper         ymax
-    ## 1  #E69F00 7.064142e-05 0.0045563719 0.0096778751 0.0167420175 0.0324950551
-    ## 2  #009E73 2.825657e-04 0.0064990110 0.0158236790 0.0222167279 0.0421022888
-    ## 3  #56B4E9 2.966940e-03 0.0068875389 0.0089714609 0.0110200622 0.0161062447
-    ## 4  #E69F00 5.084770e-01 0.6859635490 0.7947160215 0.8851017237 0.9785250071
-    ## 5  #009E73 3.146369e-01 0.5841515965 0.7367900537 0.8537722520 0.9947018932
-    ## 6  #56B4E9 1.918621e-01 0.2655764340 0.3078553264 0.4284755581 0.6684797966
-    ## 7  #E69F00 3.108223e-03 0.0471178299 0.1155693699 0.1583074315 0.2446312518
-    ## 8  #009E73 3.673354e-03 0.0854408025 0.1749081661 0.2506887539 0.3048177451
-    ## 9  #56B4E9 2.393331e-01 0.4728030517 0.5955778468 0.6418126589 0.7203306019
-    ## 10 #E69F00 2.119243e-04 0.0006710935 0.0011302628 0.0081590845 0.0151879062
-    ## 11 #009E73 8.406329e-03 0.0084063295 0.0084063295 0.0084063295 0.0084063295
-    ## 12 #56B4E9 7.064142e-05 0.0214043515 0.0427380616 0.0640717717 0.0854054818
-    ## 13 #E69F00 2.472450e-03 0.0041148630 0.0061458039 0.0089008194 0.0125035321
-    ## 14 #009E73 3.532071e-04 0.0006181125 0.0017660356 0.0030022605 0.0041678440
-    ## 15 #56B4E9 2.119243e-03 0.0034967505 0.0045916926 0.0074526702 0.0108787793
-    ## 16 #E69F00 4.238485e-04 0.0007770557 0.0009889799 0.0014834699 0.0022605256
-    ## 17 #009E73 7.064142e-05 0.0006357728 0.0013068663 0.0022075445 0.0033907884
-    ## 18 #56B4E9 1.483470e-03 0.0042384854 0.0071347838 0.0126801356 0.0232410285
-    ## 19 #E69F00 9.889799e-04 0.0021192427 0.0055100311 0.0150466233 0.0279033625
-    ## 20 #009E73 2.825657e-04 0.0206096355 0.0461994914 0.1428016389 0.2912545917
-    ## 21 #56B4E9 7.064142e-05 0.0001412828 0.0002119243 0.0005651314 0.0011302628
-    ## 22 #E69F00 3.814637e-03 0.0076292738 0.0120090421 0.0207685787 0.0342610907
-    ## 23 #009E73 2.119243e-04 0.0065343317 0.0107021758 0.0137397570 0.0228878214
-    ## 24 #56B4E9 5.368748e-03 0.0128567392 0.0146227748 0.0199208816 0.0304464538
-    ## 25 #009E73 7.064142e-05 0.0006004521 0.0019779599 0.0030375812 0.0043797683
-    ## 26 #56B4E9 1.412828e-04 0.0005651314 0.0011302628 0.0020486013 0.0031082227
-    ## 27 #E69F00 1.829613e-02 0.0371220684 0.0555241594 0.0983681831 0.1460864651
-    ## 28 #009E73 5.651314e-04 0.0005651314 0.0005651314 0.0005651314 0.0005651314
-    ## 29 #56B4E9 7.134784e-03 0.0242300085 0.0268437412 0.0391000283 0.0485306584
-    ##        outliers   notchupper    notchlower x flipped_aes PANEL group
-    ## 1               0.0140948897  5.260861e-03 1       FALSE     1     1
-    ## 2               0.0213767286  1.027063e-02 2       FALSE     1     2
-    ## 3  0.025501.... 0.0106573413  7.285580e-03 3       FALSE     1     3
-    ## 4               0.8668990016  7.225330e-01 1       FALSE     2     1
-    ## 5               0.8320466917  6.415334e-01 2       FALSE     2     2
-    ## 6               0.3743107157  2.413999e-01 3       FALSE     2     3
-    ## 7               0.1558730275  7.526571e-02 1       FALSE     3     1
-    ## 8               0.2332900592  1.165263e-01 2       FALSE     3     2
-    ## 9               0.6645260337  5.266297e-01 3       FALSE     3     3
-    ## 10              0.0079609087 -5.700383e-03 1       FALSE     4     1
-    ## 11              0.0084063295  8.406329e-03 2       FALSE     4     2
-    ## 12              0.0904073286 -4.931205e-03 3       FALSE     4     3
-    ## 13              0.0080362567  4.255351e-03 1       FALSE     5     1
-    ## 14 0.007629.... 0.0027077741  8.242971e-04 2       FALSE     5     2
-    ## 15 0.016883.... 0.0062055268  2.977858e-03 3       FALSE     5     3
-    ## 16 0.003885.... 0.0012985400  6.794199e-04 1       FALSE     6     1
-    ## 17 0.004944.... 0.0018922092  7.215235e-04 2       FALSE     6     2
-    ## 18 0.039064.... 0.0105785909  3.690977e-03 3       FALSE     6     3
-    ## 19              0.0104638846  5.561775e-04 1       FALSE     7     1
-    ## 20              0.0893697723  3.029210e-03 2       FALSE     7     2
-    ## 21              0.0004650398 -4.119124e-05 3       FALSE     7     3
-    ## 22              0.0170441063  6.973978e-03 1       FALSE     8     1
-    ## 23 0.026702.... 0.0132478434  8.156508e-03 2       FALSE     8     2
-    ## 24              0.0175046217  1.174093e-02 3       FALSE     8     3
-    ## 25 0.011443.... 0.0031389788  8.169410e-04 1       FALSE     9     2
-    ## 26 0.004521.... 0.0017566917  5.038339e-04 2       FALSE     9     3
-    ## 27              0.0777244587  3.332386e-02 1       FALSE    10     1
-    ## 28              0.0005651314  5.651314e-04 2       FALSE    10     2
-    ## 29              0.0329100289  2.077745e-02 3       FALSE    10     3
-    ##      ymin_final   ymax_final  xmin  xmax xid newx new_width weight colour alpha
-    ## 1  7.064142e-05 0.0324950551 0.625 1.375   1    1      0.75      1 grey20    NA
-    ## 2  2.825657e-04 0.0421022888 1.625 2.375   2    2      0.75      1 grey20    NA
-    ## 3  2.966940e-03 0.0615286804 2.625 3.375   3    3      0.75      1 grey20    NA
-    ## 4  5.084770e-01 0.9785250071 0.625 1.375   1    1      0.75      1 grey20    NA
-    ## 5  3.146369e-01 0.9947018932 1.625 2.375   2    2      0.75      1 grey20    NA
-    ## 6  1.918621e-01 0.6684797966 2.625 3.375   3    3      0.75      1 grey20    NA
-    ## 7  3.108223e-03 0.2446312518 0.625 1.375   1    1      0.75      1 grey20    NA
-    ## 8  3.673354e-03 0.3048177451 1.625 2.375   2    2      0.75      1 grey20    NA
-    ## 9  2.393331e-01 0.7203306019 2.625 3.375   3    3      0.75      1 grey20    NA
-    ## 10 2.119243e-04 0.0151879062 0.625 1.375   1    1      0.75      1 grey20    NA
-    ## 11 8.406329e-03 0.0084063295 1.625 2.375   2    2      0.75      1 grey20    NA
-    ## 12 7.064142e-05 0.0854054818 2.625 3.375   3    3      0.75      1 grey20    NA
-    ## 13 2.472450e-03 0.0125035321 0.625 1.375   1    1      0.75      1 grey20    NA
-    ## 14 3.532071e-04 0.0141989263 1.625 2.375   2    2      0.75      1 grey20    NA
-    ## 15 2.119243e-03 0.0168833004 2.625 3.375   3    3      0.75      1 grey20    NA
-    ## 16 4.238485e-04 0.0038852783 0.625 1.375   1    1      0.75      1 grey20    NA
-    ## 17 7.064142e-05 0.0049448997 1.625 2.375   2    2      0.75      1 grey20    NA
-    ## 18 1.483470e-03 0.0390647075 2.625 3.375   3    3      0.75      1 grey20    NA
-    ## 19 9.889799e-04 0.0279033625 0.625 1.375   1    1      0.75      1 grey20    NA
-    ## 20 2.825657e-04 0.2912545917 1.625 2.375   2    2      0.75      1 grey20    NA
-    ## 21 7.064142e-05 0.0011302628 2.625 3.375   3    3      0.75      1 grey20    NA
-    ## 22 3.814637e-03 0.0342610907 0.625 1.375   1    1      0.75      1 grey20    NA
-    ## 23 2.119243e-04 0.0267024583 1.625 2.375   2    2      0.75      1 grey20    NA
-    ## 24 5.368748e-03 0.0304464538 2.625 3.375   3    3      0.75      1 grey20    NA
-    ## 25 7.064142e-05 0.0114439107 0.625 1.375   1    1      0.75      1 grey20    NA
-    ## 26 1.412828e-04 0.0046623340 1.625 2.375   2    2      0.75      1 grey20    NA
-    ## 27 1.829613e-02 0.1460864651 0.625 1.375   1    1      0.75      1 grey20    NA
-    ## 28 5.651314e-04 0.0005651314 1.625 2.375   2    2      0.75      1 grey20    NA
-    ## 29 7.134784e-03 0.0485306584 2.625 3.375   3    3      0.75      1 grey20    NA
-    ##    shape linetype linewidth
-    ## 1     19    solid       0.5
-    ## 2     19    solid       0.5
-    ## 3     19    solid       0.5
-    ## 4     19    solid       0.5
-    ## 5     19    solid       0.5
-    ## 6     19    solid       0.5
-    ## 7     19    solid       0.5
-    ## 8     19    solid       0.5
-    ## 9     19    solid       0.5
-    ## 10    19    solid       0.5
-    ## 11    19    solid       0.5
-    ## 12    19    solid       0.5
-    ## 13    19    solid       0.5
-    ## 14    19    solid       0.5
-    ## 15    19    solid       0.5
-    ## 16    19    solid       0.5
-    ## 17    19    solid       0.5
-    ## 18    19    solid       0.5
-    ## 19    19    solid       0.5
-    ## 20    19    solid       0.5
-    ## 21    19    solid       0.5
-    ## 22    19    solid       0.5
-    ## 23    19    solid       0.5
-    ## 24    19    solid       0.5
-    ## 25    19    solid       0.5
-    ## 26    19    solid       0.5
-    ## 27    19    solid       0.5
-    ## 28    19    solid       0.5
-    ## 29    19    solid       0.5
+    ##            ymin        lower       middle        upper         ymax
+    ## 1  7.064142e-05 0.0045563719 0.0096778751 0.0167420175 0.0324950551
+    ## 2  2.825657e-04 0.0064990110 0.0163181690 0.0220577847 0.0421022888
+    ## 3  2.966940e-03 0.0068875389 0.0089714609 0.0111260243 0.0163888104
+    ## 4  5.084770e-01 0.6859635490 0.7947160215 0.8851017237 0.9785250071
+    ## 5  3.146369e-01 0.5844165018 0.7369666572 0.8535603278 0.9947018932
+    ## 6  1.887539e-01 0.2657530376 0.3095507205 0.4271686917 0.6691155694
+    ## 7  3.108223e-03 0.0471178299 0.1155693699 0.1583074315 0.2446312518
+    ## 8  3.673354e-03 0.0854408025 0.1749081661 0.2506887539 0.3048177451
+    ## 9  2.386267e-01 0.4733681831 0.5958604125 0.6417420175 0.7233681831
+    ## 10 2.119243e-04 0.0006710935 0.0011302628 0.0081590845 0.0151879062
+    ## 11 8.406329e-03 0.0084063295 0.0084063295 0.0084063295 0.0084063295
+    ## 12 7.064142e-05 0.0213866912 0.0427027409 0.0640187906 0.0853348404
+    ## 13 2.472450e-03 0.0041148630 0.0061458039 0.0089008194 0.0125035321
+    ## 14 3.532071e-04 0.0006181125 0.0018013563 0.0030022605 0.0041678440
+    ## 15 2.331167e-03 0.0037086748 0.0045916926 0.0074879910 0.0125035321
+    ## 16 4.238485e-04 0.0007770557 0.0009889799 0.0014834699 0.0022605256
+    ## 17 7.064142e-05 0.0005827917 0.0013068663 0.0022075445 0.0033907884
+    ## 18 1.483470e-03 0.0042384854 0.0071347838 0.0128567392 0.0231703871
+    ## 19 9.889799e-04 0.0021192427 0.0055100311 0.0150466233 0.0279033625
+    ## 20 2.825657e-04 0.0206096355 0.0460228878 0.1428369596 0.2914665160
+    ## 21 7.064142e-05 0.0001236225 0.0001766036 0.0004415089 0.0009183385
+    ## 22 3.814637e-03 0.0076292738 0.0120090421 0.0207685787 0.0342610907
+    ## 23 2.119243e-04 0.0065343317 0.0111613450 0.0137397570 0.0228878214
+    ## 24 5.510031e-03 0.0125741735 0.0149759819 0.0198855609 0.0304464538
+    ## 25 7.064142e-05 0.0006004521 0.0019779599 0.0030375812 0.0043091269
+    ## 26 1.412828e-04 0.0004944900 0.0012362249 0.0021015824 0.0035320712
+    ## 27 1.829613e-02 0.0371220684 0.0555241594 0.0983681831 0.1460864651
+    ## 28 5.651314e-04 0.0005651314 0.0005651314 0.0005651314 0.0005651314
+    ## 29 7.064142e-03 0.0244772535 0.0268437412 0.0385348969 0.0502260526
+    ##        outliers   notchupper    notchlower x flipped_aes    fill PANEL group
+    ## 1               0.0140948897  5.260861e-03 1       FALSE #E69F00     1     1
+    ## 2               0.0218150641  1.082127e-02 2       FALSE #009E73     1     2
+    ## 3  0.026702.... 0.0107005690  7.242353e-03 3       FALSE #56B4E9     1     3
+    ## 4               0.8668990016  7.225330e-01 1       FALSE #E69F00     2     1
+    ## 5               0.8320548320  6.418785e-01 2       FALSE #009E73     2     2
+    ## 6               0.3754009220  2.437005e-01 3       FALSE #56B4E9     2     3
+    ## 7               0.1558730275  7.526571e-02 1       FALSE #E69F00     3     1
+    ## 8               0.2332900592  1.165263e-01 2       FALSE #009E73     3     2
+    ## 9               0.6645492332  5.271716e-01 3       FALSE #56B4E9     3     3
+    ## 10              0.0079609087 -5.700383e-03 1       FALSE #E69F00     4     1
+    ## 11              0.0084063295  8.406329e-03 2       FALSE #009E73     4     2
+    ## 12              0.0903325466 -4.927065e-03 3       FALSE #56B4E9     4     3
+    ## 13              0.0080362567  4.255351e-03 1       FALSE #E69F00     5     1
+    ## 14 0.007629.... 0.0027430948  8.596178e-04 2       FALSE #009E73     5     2
+    ## 15 0.017165.... 0.0061334807  3.049904e-03 3       FALSE #56B4E9     5     3
+    ## 16 0.003885.... 0.0012985400  6.794199e-04 1       FALSE #E69F00     6     1
+    ## 17 0.004662.... 0.0019119398  7.017929e-04 2       FALSE #009E73     6     2
+    ## 18 0.039064.... 0.0106506370  3.618931e-03 3       FALSE #56B4E9     6     3
+    ## 19              0.0104638846  5.561775e-04 1       FALSE #E69F00     7     1
+    ## 20              0.0892056475  2.840128e-03 2       FALSE #009E73     7     2
+    ## 21 0.001130.... 0.0003541795 -9.723514e-07 3       FALSE #56B4E9     7     3
+    ## 22              0.0170441063  6.973978e-03 1       FALSE #E69F00     8     1
+    ## 23 0.026702.... 0.0137070127  8.615677e-03 2       FALSE #009E73     8     2
+    ## 24              0.0179586934  1.199327e-02 3       FALSE #56B4E9     8     3
+    ## 25 0.011443.... 0.0031389788  8.169410e-04 1       FALSE #009E73     9     2
+    ## 26 0.004521.... 0.0019148563  5.575936e-04 2       FALSE #56B4E9     9     3
+    ## 27              0.0777244587  3.332386e-02 1       FALSE #E69F00    10     1
+    ## 28              0.0005651314  5.651314e-04 2       FALSE #009E73    10     2
+    ## 29              0.0325786165  2.110887e-02 3       FALSE #56B4E9    10     3
+    ##      ymin_final   ymax_final  xmin  xmax order xid newx new_width weight
+    ## 1  7.064142e-05 0.0324950551 0.625 1.375     1   1    1      0.75      1
+    ## 2  2.825657e-04 0.0421022888 1.625 2.375     1   2    2      0.75      1
+    ## 3  2.966940e-03 0.0616699633 2.625 3.375     1   3    3      0.75      1
+    ## 4  5.084770e-01 0.9785250071 0.625 1.375     1   1    1      0.75      1
+    ## 5  3.146369e-01 0.9947018932 1.625 2.375     1   2    2      0.75      1
+    ## 6  1.887539e-01 0.6691155694 2.625 3.375     1   3    3      0.75      1
+    ## 7  3.108223e-03 0.2446312518 0.625 1.375     1   1    1      0.75      1
+    ## 8  3.673354e-03 0.3048177451 1.625 2.375     1   2    2      0.75      1
+    ## 9  2.386267e-01 0.7233681831 2.625 3.375     1   3    3      0.75      1
+    ## 10 2.119243e-04 0.0151879062 0.625 1.375     1   1    1      0.75      1
+    ## 11 8.406329e-03 0.0084063295 1.625 2.375     1   2    2      0.75      1
+    ## 12 7.064142e-05 0.0853348404 2.625 3.375     1   3    3      0.75      1
+    ## 13 2.472450e-03 0.0125035321 0.625 1.375     1   1    1      0.75      1
+    ## 14 3.532071e-04 0.0148346991 1.625 2.375     1   2    2      0.75      1
+    ## 15 2.331167e-03 0.0171658661 2.625 3.375     1   3    3      0.75      1
+    ## 16 4.238485e-04 0.0038852783 0.625 1.375     1   1    1      0.75      1
+    ## 17 7.064142e-05 0.0046623340 1.625 2.375     1   2    2      0.75      1
+    ## 18 1.483470e-03 0.0390647075 2.625 3.375     1   3    3      0.75      1
+    ## 19 9.889799e-04 0.0279033625 0.625 1.375     1   1    1      0.75      1
+    ## 20 2.825657e-04 0.2914665160 1.625 2.375     1   2    2      0.75      1
+    ## 21 7.064142e-05 0.0011302628 2.625 3.375     1   3    3      0.75      1
+    ## 22 3.814637e-03 0.0342610907 0.625 1.375     1   1    1      0.75      1
+    ## 23 2.119243e-04 0.0267024583 1.625 2.375     1   2    2      0.75      1
+    ## 24 5.510031e-03 0.0304464538 2.625 3.375     1   3    3      0.75      1
+    ## 25 7.064142e-05 0.0114439107 0.625 1.375     1   1    1      0.75      1
+    ## 26 1.412828e-04 0.0045916926 1.625 2.375     1   2    2      0.75      1
+    ## 27 1.829613e-02 0.1460864651 0.625 1.375     1   1    1      0.75      1
+    ## 28 5.651314e-04 0.0005651314 1.625 2.375     1   2    2      0.75      1
+    ## 29 7.064142e-03 0.0502260526 2.625 3.375     1   3    3      0.75      1
+    ##       colour size alpha shape linetype linewidth width
+    ## 1  #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 2  #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 3  #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 4  #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 5  #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 6  #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 7  #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 8  #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 9  #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 10 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 11 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 12 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 13 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 14 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 15 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 16 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 17 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 18 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 19 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 20 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 21 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 22 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 23 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 24 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 25 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 26 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 27 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 28 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 29 #333333FF  1.5    NA    19        1       0.5   0.9
 
-##### 7.1.5.2.6 Print list of Phyla per marker
+##### 6.1.5.2.6 Print list of Phyla per marker
 
 ``` r
 #Create a list of all the phyla per marker
@@ -8657,8 +8220,12 @@ marker_all_combined_sample_list_all <- marker_all_combined_sample %>%           
   arrange(marker)
 ```
 
-    ## `summarise()` has grouped output by 'Phylum'. You can override using the
-    ## `.groups` argument.
+    ## `summarise()` has regrouped the output.
+    ## ℹ Summaries were computed grouped by Phylum and marker.
+    ## ℹ Output is grouped by Phylum.
+    ## ℹ Use `summarise(.groups = "drop_last")` to silence this message.
+    ## ℹ Use `summarise(.by = c(Phylum, marker))` for per-operation grouping
+    ##   (`?dplyr::dplyr_by`) instead.
 
 ``` r
 #Filter into seperate dataframes for each marker
@@ -8672,7 +8239,7 @@ marker_Leray_phyla <- marker_all_combined_sample_list_all %>%
   filter(marker %in% c("Leray"))
 ```
 
-#### 7.1.5.3 Calculate average relative abundance of each phylum per marker
+#### 6.1.5.3 Calculate average relative abundance of each phylum per marker
 
 ``` r
 #Calculate average community composition for each marker
@@ -8685,61 +8252,7 @@ all18S_SeqR_total_phylum_avg <- all18S_rare %>%
                      mean(Abundance, na.rm=TRUE)) %>% #Calculate average
   filter(Mean > 0.00) %>%                             #Filter 
   arrange(Phylum)
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 SSU_SeqR_total_phylum_avg <- SSU_rare %>%
   tax_glom(taxrank = "Phylum") %>%                    #Agglomerate at phylum level
   transform_sample_counts(function(x) {x/sum(x)}) %>% #Transform to rel. abundance
@@ -8749,60 +8262,7 @@ SSU_SeqR_total_phylum_avg <- SSU_rare %>%
                      mean(Abundance, na.rm=TRUE)) %>% #Calculate average
   filter(Mean > 0.00) %>%                             #Filter 
   arrange(Phylum)
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 Leray_SeqR_total_phylum_avg <- Leray_rare %>%
   tax_glom(taxrank = "Phylum") %>%                    #Agglomerate at phylum level
   transform_sample_counts(function(x) {x/sum(x)}) %>% #Transform to rel. abundance
@@ -8814,60 +8274,9 @@ Leray_SeqR_total_phylum_avg <- Leray_rare %>%
   arrange(Phylum)
 ```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
+#### 6.1.5.4 Plot as a boxplot (number of reads)
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-#### 7.1.5.4 Plot as a boxplot (number of reads)
-
-##### 7.1.5.4.1 Create and combine dataframes
+##### 6.1.5.4.1 Create and combine dataframes
 
 ``` r
 #Calculate average community composition for each marker
@@ -8881,44 +8290,12 @@ all18S_SeqR_sample_phylum_num <- all18S_rare %>%
   arrange(Phylum)
 ```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## `summarise()` has grouped output by 'Tank', 'Sample_number'. You can override
-    ## using the `.groups` argument.
+    ## `summarise()` has regrouped the output.
+    ## ℹ Summaries were computed grouped by Tank, Sample_number, and Phylum.
+    ## ℹ Output is grouped by Tank and Sample_number.
+    ## ℹ Use `summarise(.groups = "drop_last")` to silence this message.
+    ## ℹ Use `summarise(.by = c(Tank, Sample_number, Phylum))` for per-operation
+    ##   grouping (`?dplyr::dplyr_by`) instead.
 
 ``` r
 SSU_SeqR_sample_phylum_num <- SSU_rare %>%
@@ -8931,25 +8308,12 @@ SSU_SeqR_sample_phylum_num <- SSU_rare %>%
   arrange(Phylum)
 ```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## `summarise()` has grouped output by 'Tank', 'Sample_number'. You can override using the `.groups` argument.
+    ## `summarise()` has regrouped the output.
+    ## ℹ Summaries were computed grouped by Tank, Sample_number, and Phylum.
+    ## ℹ Output is grouped by Tank and Sample_number.
+    ## ℹ Use `summarise(.groups = "drop_last")` to silence this message.
+    ## ℹ Use `summarise(.by = c(Tank, Sample_number, Phylum))` for per-operation
+    ##   grouping (`?dplyr::dplyr_by`) instead.
 
 ``` r
 Leray_SeqR_sample_phylum_num <- Leray_rare %>%
@@ -8962,25 +8326,12 @@ Leray_SeqR_sample_phylum_num <- Leray_rare %>%
   arrange(Phylum)
 ```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## `summarise()` has grouped output by 'Tank', 'Sample_number'. You can override using the `.groups` argument.
+    ## `summarise()` has regrouped the output.
+    ## ℹ Summaries were computed grouped by Tank, Sample_number, and Phylum.
+    ## ℹ Output is grouped by Tank and Sample_number.
+    ## ℹ Use `summarise(.groups = "drop_last")` to silence this message.
+    ## ℹ Use `summarise(.by = c(Tank, Sample_number, Phylum))` for per-operation
+    ##   grouping (`?dplyr::dplyr_by`) instead.
 
 ``` r
 #Add a column identifiying the marker type to each dataframe
@@ -9000,7 +8351,7 @@ marker_all_combined_num <- merge(marker_18S_combined_num,
                                          "Phylum", "Mean", "marker"), all=TRUE)
 ```
 
-##### 7.1.5.4.2 Plot combined markers
+##### 6.1.5.4.2 Plot combined markers
 
 ``` r
 #Plot
@@ -9015,7 +8366,14 @@ combined_boxplot_num <- ggplot(data=marker_all_combined_num, aes(x=marker, y=Mea
         panel.border = element_rect(colour = "black", fill = NA, size = 0.5), 
         panel.background = element_blank(),
         axis.title.x = element_blank())
+```
 
+    ## Warning in fortify(data, ...): Arguments in `...` must be used.
+    ## ✖ Problematic argument:
+    ## • alpha = 0.1
+    ## ℹ Did you misspell an argument name?
+
+``` r
 print(combined_boxplot_num)
 ```
 
@@ -9026,11 +8384,11 @@ ggsave(filename="R output/all_marker_phylum_avg_boxplot_num.svg",
        plot=combined_boxplot_num, width=16, height=12, device=svg)
 ```
 
-# 8 Multi-set Intersection Analysis
+# 7 Multi-set Intersection Analysis
 
-## 8.1 Species level
+## 7.1 Species level
 
-### 8.1.1 Edit Species names
+### 7.1.1 Edit Species names
 
 Edit the species names in the phyloseq object; we’ll be using the
 correct species names here to search for NIS later.
@@ -9039,72 +8397,20 @@ correct species names here to search for NIS later.
 #Use tax_mutate to edit the species level names
 tax_table(all18S_rare) <- tax_table(all18S_rare) %>%
   tax_mutate(Species=gsub("_", " ", Species))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 tax_table(SSU_rare) <- tax_table(SSU_rare) %>%
   tax_mutate(Species=gsub("_", " ", Species))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 tax_table(Leray_rare) <- tax_table(Leray_rare) %>%
   tax_mutate(Species=gsub("_", " ", Species))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 #Double check the taxonomy tables
 View(tax_table(all18S_rare))
 View(tax_table(SSU_rare))
 View(tax_table(Leray_rare))
 ```
 
-### 8.1.2 Make dataframes, edit to remove non-species
+### 7.1.2 Make dataframes, edit to remove non-species
 
 ``` r
 #Need a list of all species in each primer set
@@ -9121,24 +8427,13 @@ all18S_species <- all18S_rare %>%
   arrange(Species)
 ```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## `summarise()` has grouped output by 'Kingdom', 'Phylum', 'Class', 'Order',
-    ## 'Family', 'Genus'. You can override using the `.groups` argument.
+    ## `summarise()` has regrouped the output.
+    ## ℹ Summaries were computed grouped by Kingdom, Phylum, Class, Order, Family,
+    ##   Genus, and Species.
+    ## ℹ Output is grouped by Kingdom, Phylum, Class, Order, Family, and Genus.
+    ## ℹ Use `summarise(.groups = "drop_last")` to silence this message.
+    ## ℹ Use `summarise(.by = c(Kingdom, Phylum, Class, Order, Family, Genus,
+    ##   Species))` for per-operation grouping (`?dplyr::dplyr_by`) instead.
 
 ``` r
 SSU_species <- SSU_rare %>%
@@ -9152,15 +8447,13 @@ SSU_species <- SSU_rare %>%
   arrange(Species)
 ```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## `summarise()` has grouped output by 'Kingdom', 'Phylum', 'Class', 'Order', 'Family', 'Genus'. You can override using the `.groups` argument.
+    ## `summarise()` has regrouped the output.
+    ## ℹ Summaries were computed grouped by Kingdom, Phylum, Class, Order, Family,
+    ##   Genus, and Species.
+    ## ℹ Output is grouped by Kingdom, Phylum, Class, Order, Family, and Genus.
+    ## ℹ Use `summarise(.groups = "drop_last")` to silence this message.
+    ## ℹ Use `summarise(.by = c(Kingdom, Phylum, Class, Order, Family, Genus,
+    ##   Species))` for per-operation grouping (`?dplyr::dplyr_by`) instead.
 
 ``` r
 Leray_species <- Leray_rare %>%
@@ -9174,15 +8467,13 @@ Leray_species <- Leray_rare %>%
   arrange(Species)
 ```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## `summarise()` has grouped output by 'Kingdom', 'Phylum', 'Class', 'Order', 'Family', 'Genus'. You can override using the `.groups` argument.
+    ## `summarise()` has regrouped the output.
+    ## ℹ Summaries were computed grouped by Kingdom, Phylum, Class, Order, Family,
+    ##   Genus, and Species.
+    ## ℹ Output is grouped by Kingdom, Phylum, Class, Order, Family, and Genus.
+    ## ℹ Use `summarise(.groups = "drop_last")` to silence this message.
+    ## ℹ Use `summarise(.by = c(Kingdom, Phylum, Class, Order, Family, Genus,
+    ##   Species))` for per-operation grouping (`?dplyr::dplyr_by`) instead.
 
 ``` r
 #Filter to contain only species
@@ -9286,9 +8577,54 @@ taxa_Leray_sp_only <- taxa_Leray %>%
              "Spiochaetopterus Genus", "Tubulanus Genus", "Carcinonemertes Genus"))
 ```
 
-### 8.1.3 Using SuperExactTest
+### 7.1.3 Verify the species-level filter
+
+The rule-based filter used earlier (`is_species_label`, in the
+“Species-level subsets” section) should select exactly the same species
+names as the hard-coded exclusion lists above. This chunk checks that;
+if it reports a mismatch, update whichever of the two is out of date
+before interpreting Figures S1-S3 or Tables S1-S2.
 
 ``` r
+check_species_filter <- function(ps, sp_only, marker) {
+  a <- sort(unique(gsub("_", " ", as.character(tax_table(ps)[, "Species"]))))
+  b <- sort(unique(as.character(sp_only)))
+  cat(marker, "- rule:", length(a), " lists:", length(b),
+      " identical:", identical(a, b), "\n")
+  if (!identical(a, b)) {
+    if (length(setdiff(a, b))) cat("    only via rule :", setdiff(a, b), "\n")
+    if (length(setdiff(b, a))) cat("    only via lists:", setdiff(b, a), "\n")
+  }
+}
+
+check_species_filter(all18S_rare_sp, taxa_all18S_sp_only$Species, "all18S")
+```
+
+    ## all18S - rule: 41  lists: 41  identical: TRUE
+
+``` r
+check_species_filter(SSU_rare_sp,    taxa_SSU_sp_only$Species,    "SSU")
+```
+
+    ## SSU - rule: 61  lists: 61  identical: TRUE
+
+``` r
+check_species_filter(Leray_rare_sp,  taxa_Leray_sp_only$Species,  "COI")
+```
+
+    ## COI - rule: 107  lists: 107  identical: TRUE
+
+### 7.1.4 Using SuperExactTest
+
+``` r
+#========================================================================
+# MANUSCRIPT FIGURE 2, panel D
+# SuperExactTest intersection plot: overlap of SPECIES across the three
+# markers. This is the source of the statement that only two species were
+# detected by all three markers. Drawn with plot(res, ...) - not written by
+# ggsave; exported manually (R output/Intersection_species.png).
+#========================================================================
+
 #Make each dataframe into a list
 list_taxa_sp_all18S <- list(taxa_all18S_sp_only$Species)
 list_taxa_sp_SSU <- list(taxa_SSU_sp_only$Species)
@@ -9312,15 +8648,22 @@ plot(res, Layout="landscape", sort.by="size", color.on='black', color.off='white
 
 ![](QIIME2-multi-locus-analysis-R_files/figure-gfm/species%20superexact%20test-1.png)<!-- -->
 
-## 8.2 Phylum level
+## 7.2 Phylum level
 
 Don’t need to edit the Phylum-level names, as they were already edited
 in the Community composition; make sure that that section is run before
 this one.
 
-### 8.2.1 Using SuperExactTest
+### 7.2.1 Using SuperExactTest
 
 ``` r
+#========================================================================
+# MANUSCRIPT FIGURE 2, panel B
+# SuperExactTest intersection plot: overlap of PHYLA across the three markers.
+# Drawn with plot(res, ...) - not written by ggsave; exported manually
+# (R output/Intersection_phylum.png).
+#========================================================================
+
 #Calculate average community composition for each marker
 all18S_phylum_super <- all18S_rare %>%
   transform_sample_counts(function(x) {x/sum(x)}) %>% #Transform to rel. abundance
@@ -9332,24 +8675,12 @@ all18S_phylum_super <- all18S_rare %>%
   arrange(Phylum)
 ```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## `summarise()` has grouped output by 'Kingdom'. You can override using the
-    ## `.groups` argument.
+    ## `summarise()` has regrouped the output.
+    ## ℹ Summaries were computed grouped by Kingdom and Phylum.
+    ## ℹ Output is grouped by Kingdom.
+    ## ℹ Use `summarise(.groups = "drop_last")` to silence this message.
+    ## ℹ Use `summarise(.by = c(Kingdom, Phylum))` for per-operation grouping
+    ##   (`?dplyr::dplyr_by`) instead.
 
 ``` r
 SSU_phylum_super <- SSU_rare %>%
@@ -9362,15 +8693,12 @@ SSU_phylum_super <- SSU_rare %>%
   arrange(Phylum)
 ```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## `summarise()` has grouped output by 'Kingdom'. You can override using the `.groups` argument.
+    ## `summarise()` has regrouped the output.
+    ## ℹ Summaries were computed grouped by Kingdom and Phylum.
+    ## ℹ Output is grouped by Kingdom.
+    ## ℹ Use `summarise(.groups = "drop_last")` to silence this message.
+    ## ℹ Use `summarise(.by = c(Kingdom, Phylum))` for per-operation grouping
+    ##   (`?dplyr::dplyr_by`) instead.
 
 ``` r
 Leray_phylum_super <- Leray_rare %>%
@@ -9383,15 +8711,12 @@ Leray_phylum_super <- Leray_rare %>%
   arrange(Phylum)
 ```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## `summarise()` has grouped output by 'Kingdom'. You can override using the `.groups` argument.
+    ## `summarise()` has regrouped the output.
+    ## ℹ Summaries were computed grouped by Kingdom and Phylum.
+    ## ℹ Output is grouped by Kingdom.
+    ## ℹ Use `summarise(.groups = "drop_last")` to silence this message.
+    ## ℹ Use `summarise(.by = c(Kingdom, Phylum))` for per-operation grouping
+    ##   (`?dplyr::dplyr_by`) instead.
 
 ``` r
 #Filter to contain only phylum-level names
@@ -9443,9 +8768,9 @@ plot(res, Layout="landscape", sort.by="size", color.on='black', color.off='white
 
 ![](QIIME2-multi-locus-analysis-R_files/figure-gfm/intersection%20analysis%20phylum-1.png)<!-- -->
 
-# 9 Rarefaction curves - species level
+# 8 Rarefaction curves - species level
 
-## 9.1 Grouped markers
+## 8.1 Grouped markers
 
 ``` r
 library(iNEXT)
@@ -9466,25 +8791,8 @@ sample_data(Leray_rare2)$ID <- factor(sample_data(Leray_rare2)$ID,
                           "VMT-57-09", "VMT-57-10", "VMT-58-03", 
                           "VMT-58-04", "VMT-58-05", "VMT-58-06", 
                           "VMT-58-07", "VMT-58-09", "VMT-58-10"))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
 
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 #Need species as row, number of samples each species occurs in as data
 
 #calculate average abundance of each species in each sample and remove unessessary columns
@@ -9513,11 +8821,11 @@ Leray_rare_occurrance <- Leray_rare2 %>%
 #Remove samples not included in all marker datasets 
 all18S_rare_occurrance <- all18S_rare_occurrance %>%
   filter(!ID %in% 
-           c("VMT-57-01", "VNT-57-07", "VMT-58-01", "VMT-58-02", "VMT-58-08"))
+           c("VMT-57-01", "VMT-57-07", "VMT-58-01", "VMT-58-02", "VMT-58-08"))
 
 SSU_rare_occurrance <- SSU_rare_occurrance %>%
   filter(!ID %in% 
-           c("VMT-57-01", "VNT-57-07", "VMT-58-01", "VMT-58-02", "VMT-58-08", 
+           c("VMT-57-01", "VMT-57-07", "VMT-58-01", "VMT-58-02", "VMT-58-08", 
              "VMT-58-09"))
 
 Leray_rare_occurrance <- Leray_rare_occurrance %>%
@@ -9611,10 +8919,21 @@ marker_combined_rare_final_clean_species <- marker_combined_rare_final_clean %>%
   column_to_rownames("Species")
 
 
-#The first entry of each column should be the total number of sampling units
-Samples <- c(15)
+#The first entry of each column should be the total number of sampling units.
+#Derived from the data rather than hard-coded so it cannot disagree with the
+#samples actually retained above. This is 14: the samples sequenced for all
+#three markers. It read 15 until the "VNT-57-07" typo in the exclusion lists
+#above was corrected to "VMT-57-07" - that sample has no COI data, so it was
+#being counted as a combined-marker sample while contributing 18S only.
+Samples <- c(n_distinct(marker_combined_rare_final_clean$ID))
 marker_number <- data.frame(Samples)
 
+cat("samples in the combined species-level analysis:", Samples, "\n")
+```
+
+    ## samples in the combined species-level analysis: 14
+
+``` r
 #Add to the dataframe; number of amplicons MUST be the first row
 all_markers_rare_species_occ2 <- rbind(marker_number, 
                                        marker_combined_rare_final_clean_species[])
@@ -9627,6 +8946,7 @@ list_iNEXT_primers_combined <- list(all_markers_rare_species_occ2$Samples)%>%
 
 
 #Create iNEXT object
+set.seed(163984)  #reproducible bootstrap/permutation/ordination
 markers.out.inc <- iNEXT(list_iNEXT_primers_combined, q=0, 
                          datatype="incidence_freq", endpoint = 50)
 
@@ -9652,7 +8972,6 @@ marker_rarecurve <- ggiNEXT(markers.out.inc, type=1, color.var="Assemblage") +
 
     ## Scale for colour is already present.
     ## Adding another scale for colour, which will replace the existing scale.
-
     ## Scale for fill is already present.
     ## Adding another scale for fill, which will replace the existing scale.
 
@@ -9696,6 +9015,13 @@ print(marker_cov_rarecurve)
 Combine these plots:
 
 ``` r
+#========================================================================
+# MANUSCRIPT FIGURE 1, panels C-D (submitted version: panels E and F)
+# Species-level accumulation and sample-coverage curves with the three
+# markers combined; this is the analysis the 272-species estimate comes from.
+# Output: R output/Combined_rarecurve_Species_grouped.png
+#========================================================================
+
 #Remove legend from the first plot
 all_rarecurve2 <- ggiNEXT(markers.out.inc, type=1, color.var="Assemblage") + 
   scale_colour_manual(values = marker_cols) +
@@ -9734,7 +9060,403 @@ ggsave(filename="R output/Combined_rarecurve_Species_grouped.png",
        plot=rarecurve_combo, width=10, height=4, device=png)
 ```
 
-### 9.1.1 Print sample coverage values
+### 8.1.1 Combined R+E curves across markers (OTU level)
+
+The OTU counterpart of Figure 1C, D: all three markers pooled into a
+single assemblage. Reported as Figure S5 panels C and D.
+
+This runs on the same samples as the species-level combined analysis
+above. The sample set is taken from `marker_combined_rare_final_clean`
+rather than by repeating the exclusion lists, so the two figures cannot
+drift apart - if that analysis’s sample set changes, this one follows.
+
+Pooled OTU counts index the molecular lineages recovered by the
+three-marker assay. They are not a taxon count: the same organism can
+contribute one OTU per marker, so the pooled total exceeds the number of
+organisms present.
+
+``` r
+#========================================================================
+# SUPPLEMENTARY FIGURE S5, panels C-D
+# OTU richness (C) and sample coverage (D) with the three markers pooled,
+# the OTU counterpart of Figure 1C-D.
+# Output: R output/FigS5_OTU_rarecurve_combined.svg
+#========================================================================
+
+set.seed(163984)  #reproducible bootstrap CIs
+
+#Relabel the COI sample IDs to the 18S form (VMT57-02-80 -> VMT-57-02), the
+#same mapping Leray_rare2 applies for the species-level combined analysis
+Leray_rare_OTU2 <- Leray_rare_OTU
+sample_data(Leray_rare_OTU2)$ID <- sub(
+  "^VMT([0-9]+)-([0-9]+)-80$", "VMT-\\1-\\2",
+  as.character(sample_data(Leray_rare_OTU2)$ID))
+
+#One row per sample per present OTU, with the marker prepended so OTUs from
+#different gene regions can never be conflated
+otu_long <- function(ps, marker) {
+  ps %>%
+    psmelt() %>%
+    group_by(ID, OTU) %>%
+    dplyr::summarize(Mean = mean(Abundance, na.rm = TRUE), .groups = "drop") %>%
+    dplyr::filter(Mean > 0) %>%
+    transmute(ID  = as.character(ID),
+              OTU = paste(marker, OTU, sep = "_"))
+}
+
+otu_combined <- bind_rows(
+  otu_long(all18S_rare_OTU, "all18S"),
+  otu_long(SSU_rare_OTU,    "SSU"),
+  otu_long(Leray_rare_OTU2, "COI")) %>%
+  dplyr::filter(ID %in% unique(as.character(marker_combined_rare_final_clean$ID))) %>%
+  distinct(ID, OTU)
+
+#Derived from the data, not hard-coded, so it cannot disagree with the samples
+#actually used
+n_samples_combined_otu <- n_distinct(otu_combined$ID)
+cat("samples in the combined OTU analysis:", n_samples_combined_otu, "\n")
+```
+
+    ## samples in the combined OTU analysis: 14
+
+``` r
+cat("distinct marker-OTU combinations:", n_distinct(otu_combined$OTU), "\n")
+```
+
+    ## distinct marker-OTU combinations: 1046
+
+``` r
+otu_combined_freq <- otu_combined %>%
+  dplyr::count(OTU, name = "Samples") %>%
+  pull(Samples)
+
+iNEXT_otu_combined <- list(
+  "Combined markers" = c(n_samples_combined_otu, otu_combined_freq))
+
+otu_markers.out.inc <- iNEXT(iNEXT_otu_combined, q = 0,
+                             datatype = "incidence_freq", endpoint = 50)
+
+#Same grey as the species-level combined panels
+otu_marker_cols <- c("Combined markers" = "#999999")
+
+#Panel C: pooled OTU richness. Legend sits on panel D.
+otu_marker_rarecurve <- ggiNEXT(otu_markers.out.inc, type = 1,
+                                color.var = "Assemblage") +
+  scale_colour_manual(values = otu_marker_cols) +
+  scale_fill_manual(values = otu_marker_cols) +
+  otu_curve_theme +
+  labs(y = "OTU richness") +
+  theme(legend.position = "none")
+```
+
+    ## Scale for colour is already present.
+    ## Adding another scale for colour, which will replace the existing scale.
+    ## Scale for fill is already present.
+    ## Adding another scale for fill, which will replace the existing scale.
+
+``` r
+#Panel D: sample coverage
+otu_marker_cov_rarecurve <- ggiNEXT(otu_markers.out.inc, type = 2,
+                                    color.var = "Assemblage") +
+  scale_colour_manual(values = otu_marker_cols) +
+  scale_fill_manual(values = otu_marker_cols) +
+  otu_curve_theme
+```
+
+    ## Scale for colour is already present.
+    ## Adding another scale for colour, which will replace the existing scale.
+    ## Scale for fill is already present.
+    ## Adding another scale for fill, which will replace the existing scale.
+
+``` r
+print(otu_marker_rarecurve)
+```
+
+![](QIIME2-multi-locus-analysis-R_files/figure-gfm/OTU%20combined%20markers%20curve-1.png)<!-- -->
+
+``` r
+print(otu_marker_cov_rarecurve)
+```
+
+![](QIIME2-multi-locus-analysis-R_files/figure-gfm/OTU%20combined%20markers%20curve-2.png)<!-- -->
+
+``` r
+otu_combined_combo <- otu_marker_rarecurve + otu_marker_cov_rarecurve
+
+ggsave(filename = "R output/FigS5_OTU_rarecurve_combined.svg",
+       plot = otu_combined_combo, width = 10, height = 4, device = svg)
+
+#Asymptotic pooled OTU richness, for the supplementary text
+otu_richness_combined <- otu_markers.out.inc$AsyEst %>%
+  dplyr::filter(Diversity == "Species richness") %>%
+  transmute(Assemblage = "Combined markers",
+            Samples    = n_samples_combined_otu,
+            Observed   = round(Observed, 0),
+            Estimated  = round(Estimator, 0),
+            LCL        = round(LCL, 0),
+            UCL        = round(UCL, 0))
+
+knitr::kable(otu_richness_combined,
+             caption = "Pooled OTU richness across the three markers") %>%
+  kableExtra::kable_styling("striped")
+```
+
+<table class="table table-striped" style="color: black; margin-left: auto; margin-right: auto;">
+
+<caption>
+
+Pooled OTU richness across the three markers
+</caption>
+
+<thead>
+
+<tr>
+
+<th style="text-align:left;">
+
+Assemblage
+</th>
+
+<th style="text-align:right;">
+
+Samples
+</th>
+
+<th style="text-align:right;">
+
+Observed
+</th>
+
+<th style="text-align:right;">
+
+Estimated
+</th>
+
+<th style="text-align:right;">
+
+LCL
+</th>
+
+<th style="text-align:right;">
+
+UCL
+</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+<tr>
+
+<td style="text-align:left;">
+
+Combined markers
+</td>
+
+<td style="text-align:right;">
+
+14
+</td>
+
+<td style="text-align:right;">
+
+1046
+</td>
+
+<td style="text-align:right;">
+
+1349
+</td>
+
+<td style="text-align:right;">
+
+1269
+</td>
+
+<td style="text-align:right;">
+
+1429
+</td>
+
+</tr>
+
+</tbody>
+
+</table>
+
+``` r
+#Coverage reached at the full number of samples, and at n = 1-5
+otu_combined_coverage <- purrr::map_dfr(
+  c(1:5, n_samples_combined_otu), function(n) {
+    estimateD(iNEXT_otu_combined, datatype = "incidence_freq",
+              base = "size", level = n, conf = 0.95) %>%
+      dplyr::filter(Order.q == 0) %>%
+      transmute(Samples = n, Percent = round(SC * 100), Richness = round(qD, 1))
+  })
+
+knitr::kable(otu_combined_coverage,
+             caption = "Pooled OTU coverage at n = 1-5 and at the full sample size") %>%
+  kableExtra::kable_styling("striped")
+```
+
+<table class="table table-striped" style="color: black; margin-left: auto; margin-right: auto;">
+
+<caption>
+
+Pooled OTU coverage at n = 1-5 and at the full sample size
+</caption>
+
+<thead>
+
+<tr>
+
+<th style="text-align:right;">
+
+Samples
+</th>
+
+<th style="text-align:right;">
+
+Percent
+</th>
+
+<th style="text-align:right;">
+
+Richness
+</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+<tr>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+<td style="text-align:right;">
+
+44
+</td>
+
+<td style="text-align:right;">
+
+220.5
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:right;">
+
+2
+</td>
+
+<td style="text-align:right;">
+
+54
+</td>
+
+<td style="text-align:right;">
+
+343.8
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:right;">
+
+3
+</td>
+
+<td style="text-align:right;">
+
+61
+</td>
+
+<td style="text-align:right;">
+
+444.4
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:right;">
+
+4
+</td>
+
+<td style="text-align:right;">
+
+65
+</td>
+
+<td style="text-align:right;">
+
+531.3
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:right;">
+
+5
+</td>
+
+<td style="text-align:right;">
+
+69
+</td>
+
+<td style="text-align:right;">
+
+608.3
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:right;">
+
+14
+</td>
+
+<td style="text-align:right;">
+
+87
+</td>
+
+<td style="text-align:right;">
+
+1046.0
+</td>
+
+</tr>
+
+</tbody>
+
+</table>
+
+``` r
+write.csv(otu_richness_combined, "R output/otu_richness_combined.csv",  row.names = FALSE)
+write.csv(otu_combined_coverage, "R output/otu_coverage_combined.csv",  row.names = FALSE)
+```
+
+### 8.1.2 Print sample coverage values
 
 ``` r
 species_cov_rarecurve_values <- as.data.frame(marker_cov_rarecurve$data)
@@ -9742,103 +9464,103 @@ species_cov_rarecurve_values
 ```
 
     ##     datatype plottype       Assemblage        Method Order.q  x         y
-    ## 1  incidence        2 Combined markers   Rarefaction       0  1 0.5453693
-    ## 2  incidence        2 Combined markers   Rarefaction       0  2 0.6865248
-    ## 3  incidence        2 Combined markers   Rarefaction       0  3 0.7548816
-    ## 4  incidence        2 Combined markers   Rarefaction       0  4 0.7971661
-    ## 5  incidence        2 Combined markers   Rarefaction       0  5 0.8255118
-    ## 6  incidence        2 Combined markers   Rarefaction       0  6 0.8456211
-    ## 7  incidence        2 Combined markers   Rarefaction       0  7 0.8606263
-    ## 8  incidence        2 Combined markers   Rarefaction       0  8 0.8723237
-    ## 9  incidence        2 Combined markers   Rarefaction       0  9 0.8817691
-    ## 10 incidence        2 Combined markers   Rarefaction       0 10 0.8895960
-    ## 11 incidence        2 Combined markers   Rarefaction       0 11 0.8961957
-    ## 12 incidence        2 Combined markers   Rarefaction       0 12 0.9018200
-    ## 13 incidence        2 Combined markers   Rarefaction       0 13 0.9066367
-    ## 14 incidence        2 Combined markers   Rarefaction       0 14 0.9107612
-    ## 15 incidence        2 Combined markers   Rarefaction       0 15 0.9147034
-    ## 16 incidence        2 Combined markers Extrapolation       0 16 0.9184716
-    ## 17 incidence        2 Combined markers Extrapolation       0 17 0.9220732
-    ## 18 incidence        2 Combined markers Extrapolation       0 19 0.9288062
-    ## 19 incidence        2 Combined markers Extrapolation       0 21 0.9349575
-    ## 20 incidence        2 Combined markers Extrapolation       0 23 0.9405773
-    ## 21 incidence        2 Combined markers Extrapolation       0 24 0.9432024
-    ## 22 incidence        2 Combined markers Extrapolation       0 26 0.9481098
-    ## 23 incidence        2 Combined markers Extrapolation       0 28 0.9525932
-    ## 24 incidence        2 Combined markers Extrapolation       0 30 0.9566893
-    ## 25 incidence        2 Combined markers Extrapolation       0 32 0.9604314
-    ## 26 incidence        2 Combined markers Extrapolation       0 33 0.9621794
-    ## 27 incidence        2 Combined markers Extrapolation       0 35 0.9654472
-    ## 28 incidence        2 Combined markers Extrapolation       0 37 0.9684326
-    ## 29 incidence        2 Combined markers Extrapolation       0 39 0.9711601
-    ## 30 incidence        2 Combined markers Extrapolation       0 41 0.9736519
-    ## 31 incidence        2 Combined markers Extrapolation       0 42 0.9748159
-    ## 32 incidence        2 Combined markers Extrapolation       0 44 0.9769918
-    ## 33 incidence        2 Combined markers Extrapolation       0 46 0.9789798
-    ## 34 incidence        2 Combined markers Extrapolation       0 48 0.9807960
-    ## 35 incidence        2 Combined markers Extrapolation       0 50 0.9824552
+    ## 1  incidence        2 Combined markers   Rarefaction       0  1 0.5663680
+    ## 2  incidence        2 Combined markers   Rarefaction       0  2 0.6975595
+    ## 3  incidence        2 Combined markers   Rarefaction       0  3 0.7638760
+    ## 4  incidence        2 Combined markers   Rarefaction       0  4 0.8047856
+    ## 5  incidence        2 Combined markers   Rarefaction       0  5 0.8321585
+    ## 6  incidence        2 Combined markers   Rarefaction       0  6 0.8516420
+    ## 7  incidence        2 Combined markers   Rarefaction       0  7 0.8662287
+    ## 8  incidence        2 Combined markers   Rarefaction       0  8 0.8775927
+    ## 9  incidence        2 Combined markers   Rarefaction       0  9 0.8867170
+    ## 10 incidence        2 Combined markers   Rarefaction       0 10 0.8942109
+    ## 11 incidence        2 Combined markers   Rarefaction       0 11 0.9004737
+    ## 12 incidence        2 Combined markers   Rarefaction       0 12 0.9057770
+    ## 13 incidence        2 Combined markers   Rarefaction       0 13 0.9103079
+    ## 14 incidence        2 Combined markers   Rarefaction       0 14 0.9146210
+    ## 15 incidence        2 Combined markers Extrapolation       0 15 0.9187266
+    ## 16 incidence        2 Combined markers Extrapolation       0 16 0.9226348
+    ## 17 incidence        2 Combined markers Extrapolation       0 18 0.9298965
+    ## 18 incidence        2 Combined markers Extrapolation       0 20 0.9364766
+    ## 19 incidence        2 Combined markers Extrapolation       0 22 0.9424391
+    ## 20 incidence        2 Combined markers Extrapolation       0 24 0.9478419
+    ## 21 incidence        2 Combined markers Extrapolation       0 26 0.9527376
+    ## 22 incidence        2 Combined markers Extrapolation       0 27 0.9550103
+    ## 23 incidence        2 Combined markers Extrapolation       0 29 0.9592331
+    ## 24 incidence        2 Combined markers Extrapolation       0 31 0.9630596
+    ## 25 incidence        2 Combined markers Extrapolation       0 33 0.9665269
+    ## 26 incidence        2 Combined markers Extrapolation       0 35 0.9696688
+    ## 27 incidence        2 Combined markers Extrapolation       0 37 0.9725158
+    ## 28 incidence        2 Combined markers Extrapolation       0 38 0.9738374
+    ## 29 incidence        2 Combined markers Extrapolation       0 40 0.9762931
+    ## 30 incidence        2 Combined markers Extrapolation       0 42 0.9785183
+    ## 31 incidence        2 Combined markers Extrapolation       0 44 0.9805346
+    ## 32 incidence        2 Combined markers Extrapolation       0 46 0.9823617
+    ## 33 incidence        2 Combined markers Extrapolation       0 48 0.9840173
+    ## 34 incidence        2 Combined markers Extrapolation       0 50 0.9855174
     ##        y.lwr     y.upr            shape              col           lty
-    ## 1  0.5217058 0.5690328 Combined markers Combined markers   Rarefaction
-    ## 2  0.6680321 0.7050174 Combined markers Combined markers   Rarefaction
-    ## 3  0.7380430 0.7717202 Combined markers Combined markers   Rarefaction
-    ## 4  0.7807190 0.8136131 Combined markers Combined markers   Rarefaction
-    ## 5  0.8091382 0.8418853 Combined markers Combined markers   Rarefaction
-    ## 6  0.8292937 0.8619485 Combined markers Combined markers   Rarefaction
-    ## 7  0.8443330 0.8769195 Combined markers Combined markers   Rarefaction
-    ## 8  0.8560035 0.8886438 Combined markers Combined markers   Rarefaction
-    ## 9  0.8653223 0.8982160 Combined markers Combined markers   Rarefaction
-    ## 10 0.8729066 0.9062854 Combined markers Combined markers   Rarefaction
-    ## 11 0.8791468 0.9132445 Combined markers Combined markers   Rarefaction
-    ## 12 0.8842998 0.9193402 Combined markers Combined markers   Rarefaction
-    ## 13 0.8885376 0.9247357 Combined markers Combined markers   Rarefaction
-    ## 14 0.8919760 0.9295463 Combined markers Combined markers   Rarefaction
-    ## 15 0.8952810 0.9341258 Combined markers Combined markers   Rarefaction
-    ## 16 0.8984842 0.9384589 Combined markers Combined markers Extrapolation
-    ## 17 0.9016048 0.9425416 Combined markers Combined markers Extrapolation
-    ## 18 0.9076389 0.9499736 Combined markers Combined markers Extrapolation
-    ## 19 0.9134254 0.9564896 Combined markers Combined markers Extrapolation
-    ## 20 0.9189727 0.9621819 Combined markers Combined markers Extrapolation
-    ## 21 0.9216557 0.9647491 Combined markers Combined markers Extrapolation
-    ## 22 0.9268365 0.9693831 Combined markers Combined markers Extrapolation
-    ## 23 0.9317663 0.9734201 Combined markers Combined markers Extrapolation
-    ## 24 0.9364417 0.9769368 Combined markers Combined markers Extrapolation
-    ## 25 0.9408623 0.9800005 Combined markers Combined markers Extrapolation
-    ## 26 0.9429776 0.9813812 Combined markers Combined markers Extrapolation
-    ## 27 0.9470209 0.9838735 Combined markers Combined markers Extrapolation
-    ## 28 0.9508192 0.9860460 Combined markers Combined markers Extrapolation
-    ## 29 0.9543799 0.9879403 Combined markers Combined markers Extrapolation
-    ## 30 0.9577116 0.9895921 Combined markers Combined markers Extrapolation
-    ## 31 0.9592946 0.9903371 Combined markers Combined markers Extrapolation
-    ## 32 0.9623011 0.9916825 Combined markers Combined markers Extrapolation
-    ## 33 0.9651036 0.9928559 Combined markers Combined markers Extrapolation
-    ## 34 0.9677128 0.9938791 Combined markers Combined markers Extrapolation
-    ## 35 0.9701393 0.9947712 Combined markers Combined markers Extrapolation
+    ## 1  0.5396832 0.5930529 Combined markers Combined markers   Rarefaction
+    ## 2  0.6723838 0.7227351 Combined markers Combined markers   Rarefaction
+    ## 3  0.7398648 0.7878872 Combined markers Combined markers   Rarefaction
+    ## 4  0.7821932 0.8273779 Combined markers Combined markers   Rarefaction
+    ## 5  0.8111171 0.8531999 Combined markers Combined markers   Rarefaction
+    ## 6  0.8320822 0.8712018 Combined markers Combined markers   Rarefaction
+    ## 7  0.8479316 0.8845259 Combined markers Combined markers   Rarefaction
+    ## 8  0.8602541 0.8949314 Combined markers Combined markers   Rarefaction
+    ## 9  0.8699899 0.9034442 Combined markers Combined markers   Rarefaction
+    ## 10 0.8777353 0.9106864 Combined markers Combined markers   Rarefaction
+    ## 11 0.8839043 0.9170431 Combined markers Combined markers   Rarefaction
+    ## 12 0.8888110 0.9227430 Combined markers Combined markers   Rarefaction
+    ## 13 0.8927100 0.9279058 Combined markers Combined markers   Rarefaction
+    ## 14 0.8963670 0.9328749 Combined markers Combined markers   Rarefaction
+    ## 15 0.8998541 0.9375992 Combined markers Combined markers Extrapolation
+    ## 16 0.9032147 0.9420550 Combined markers Combined markers Extrapolation
+    ## 17 0.9096479 0.9501452 Combined markers Combined markers Extrapolation
+    ## 18 0.9157631 0.9571901 Combined markers Combined markers Extrapolation
+    ## 19 0.9215851 0.9632931 Combined markers Combined markers Extrapolation
+    ## 20 0.9271149 0.9685689 Combined markers Combined markers Extrapolation
+    ## 21 0.9323488 0.9731263 Combined markers Combined markers Extrapolation
+    ## 22 0.9348540 0.9751667 Combined markers Combined markers Extrapolation
+    ## 23 0.9396405 0.9788258 Combined markers Combined markers Extrapolation
+    ## 24 0.9441316 0.9819876 Combined markers Combined markers Extrapolation
+    ## 25 0.9483333 0.9847206 Combined markers Combined markers Extrapolation
+    ## 26 0.9522543 0.9870833 Combined markers Combined markers Extrapolation
+    ## 27 0.9559056 0.9891259 Combined markers Combined markers Extrapolation
+    ## 28 0.9576339 0.9900409 Combined markers Combined markers Extrapolation
+    ## 29 0.9609038 0.9916824 Combined markers Combined markers Extrapolation
+    ## 30 0.9639360 0.9931005 Combined markers Combined markers Extrapolation
+    ## 31 0.9667443 0.9943249 Combined markers Combined markers Extrapolation
+    ## 32 0.9693423 0.9953810 Combined markers Combined markers Extrapolation
+    ## 33 0.9717435 0.9962910 Combined markers Combined markers Extrapolation
+    ## 34 0.9739611 0.9970738 Combined markers Combined markers Extrapolation
 
-### 9.1.2 Point estimation function
+### 8.1.3 Point estimation function
 
 ``` r
+set.seed(163984)  #reproducible bootstrap CIs
+
 #estimate number of samples needed to achieve  50% coverage
 estimateD(list_iNEXT_primers_combined, datatype = "incidence_freq", base = "coverage", level = 0.50, conf = 0.95)
 ```
 
-    ##         Assemblage t      Method Order.q        SC   qD   qD.LCL   qD.UCL
-    ## 1 Combined markers 1 Rarefaction       0 0.5453693 50.8 48.75985 52.84015
-    ## 2 Combined markers 1 Rarefaction       1 0.5453693 50.8 48.75985 52.84015
-    ## 3 Combined markers 1 Rarefaction       2 0.5453693 50.8 48.75985 52.84015
+    ##         Assemblage t      Method Order.q       SC       qD  qD.LCL   qD.UCL
+    ## 1 Combined markers 1 Rarefaction       0 0.566368 53.35714 50.9139 55.80039
+    ## 2 Combined markers 1 Rarefaction       1 0.566368 53.35714 50.9139 55.80039
+    ## 3 Combined markers 1 Rarefaction       2 0.566368 53.35714 50.9139 55.80039
 
 ``` r
 #estimate number of samples needed to achieve 90% coverage
 estimateD(list_iNEXT_primers_combined, datatype = "incidence_freq", base = "coverage", level = 0.90, conf = 0.95)
 ```
 
-    ##         Assemblage        t      Method Order.q        SC       qD    qD.LCL
-    ## 1 Combined markers 11.65543 Rarefaction       0 0.8999999 157.9192 139.70055
-    ## 2 Combined markers 11.65543 Rarefaction       1 0.8999999 109.6199 101.81202
-    ## 3 Combined markers 11.65543 Rarefaction       2 0.8999999  86.9212  82.10811
+    ##         Assemblage        t      Method Order.q        SC        qD    qD.LCL
+    ## 1 Combined markers 10.92435 Rarefaction       0 0.8999999 157.44935 138.80749
+    ## 2 Combined markers 10.92435 Rarefaction       1 0.8999999 110.39839 102.93859
+    ## 3 Combined markers 10.92435 Rarefaction       2 0.8999999  88.03566  83.69454
     ##      qD.UCL
-    ## 1 176.13793
-    ## 2 117.42769
-    ## 3  91.73429
+    ## 1 176.09121
+    ## 2 117.85820
+    ## 3  92.37678
 
 ``` r
 #estimate number of samples needed to achieve 95% coverage
@@ -9846,13 +9568,13 @@ estimateD(list_iNEXT_primers_combined, datatype = "incidence_freq", base = "cove
 ```
 
     ##         Assemblage        t        Method Order.q   SC        qD    qD.LCL
-    ## 1 Combined markers 26.82127 Extrapolation       0 0.95 214.58848 179.22927
-    ## 2 Combined markers 26.82127 Extrapolation       1 0.95 122.77774 114.47925
-    ## 3 Combined markers 26.82127 Extrapolation       2 0.95  90.34007  85.35183
+    ## 1 Combined markers 24.85745 Extrapolation       0 0.95 212.25609 181.60497
+    ## 2 Combined markers 24.85745 Extrapolation       1 0.95 123.41237 113.65918
+    ## 3 Combined markers 24.85745 Extrapolation       2 0.95  91.39427  86.12616
     ##      qD.UCL
-    ## 1 249.94770
-    ## 2 131.07623
-    ## 3  95.32831
+    ## 1 242.90720
+    ## 2 133.16556
+    ## 3  96.66238
 
 ``` r
 #estimate number of samples needed to achieve 99% coverage
@@ -9863,14 +9585,14 @@ estimateD(list_iNEXT_primers_combined, datatype = "incidence_freq", base = "cove
     ## double reference sample size, the results for q = 0 may be subject to large
     ## prediction bias.
 
-    ##         Assemblage        t        Method Order.q   SC        qD    qD.LCL
-    ## 1 Combined markers 62.44231 Extrapolation       0 0.99 260.58558 210.68679
-    ## 2 Combined markers 62.44231 Extrapolation       1 0.99 131.63375 122.26953
-    ## 3 Combined markers 62.44231 Extrapolation       2 0.99  91.92072  86.60582
+    ##         Assemblage        t        Method Order.q   SC        qD   qD.LCL
+    ## 1 Combined markers 57.51511 Extrapolation       0 0.99 256.63953 206.5034
+    ## 2 Combined markers 57.51511 Extrapolation       1 0.99 132.27082 123.3477
+    ## 3 Combined markers 57.51511 Extrapolation       2 0.99  92.97168  89.2900
     ##      qD.UCL
-    ## 1 310.48436
-    ## 2 140.99797
-    ## 3  97.23562
+    ## 1 306.77569
+    ## 2 141.19395
+    ## 3  96.65336
 
 ``` r
 #estimate number of samples needed to achieve 99% coverage
@@ -9881,20 +9603,20 @@ estimateD(list_iNEXT_primers_combined, datatype = "incidence_freq", base = "cove
     ## double reference sample size, the results for q = 0 may be subject to large
     ## prediction bias.
 
-    ##         Assemblage   t        Method Order.q SC        qD    qD.LCL    qD.UCL
-    ## 1 Combined markers Inf Extrapolation       0  1 272.08485 231.56539 312.60431
-    ## 2 Combined markers Inf Extrapolation       1  1 133.21158 126.15596 140.26720
-    ## 3 Combined markers Inf Extrapolation       2  1  93.14789  88.82524  97.47053
+    ##         Assemblage   t        Method Order.q SC        qD    qD.LCL   qD.UCL
+    ## 1 Combined markers Inf Extrapolation       0  1 267.73539 227.20505 308.2657
+    ## 2 Combined markers Inf Extrapolation       1  1 133.88777 123.20974 144.5658
+    ## 3 Combined markers Inf Extrapolation       2  1  94.20931  87.50886 100.9098
 
 ``` r
 #estimate coverage associated with sample size
 estimateD(list_iNEXT_primers_combined, datatype = "incidence_freq", base = "size", level = 1, conf = 0.95)
 ```
 
-    ##         Assemblage t      Method Order.q        SC   qD   qD.LCL   qD.UCL
-    ## 1 Combined markers 1 Rarefaction       0 0.5453693 50.8 48.49953 53.10047
-    ## 2 Combined markers 1 Rarefaction       1 0.5453693 50.8 48.49953 53.10047
-    ## 3 Combined markers 1 Rarefaction       2 0.5453693 50.8 48.49953 53.10047
+    ##         Assemblage t      Method Order.q       SC       qD   qD.LCL   qD.UCL
+    ## 1 Combined markers 1 Rarefaction       0 0.566368 53.35714 51.03747 55.67682
+    ## 2 Combined markers 1 Rarefaction       1 0.566368 53.35714 51.03747 55.67682
+    ## 3 Combined markers 1 Rarefaction       2 0.566368 53.35714 51.03747 55.67682
 
 ``` r
 #estimate coverage associated with sample size
@@ -9902,19 +9624,19 @@ estimateD(list_iNEXT_primers_combined, datatype = "incidence_freq", base = "size
 ```
 
     ##         Assemblage t      Method Order.q        SC       qD   qD.LCL   qD.UCL
-    ## 1 Combined markers 2 Rarefaction       0 0.6865248 73.89524 70.20261 77.58787
-    ## 2 Combined markers 2 Rarefaction       1 0.6865248 69.61794 66.13994 73.09594
-    ## 3 Combined markers 2 Rarefaction       2 0.6865248 65.74480 62.49532 68.99428
+    ## 1 Combined markers 2 Rarefaction       0 0.6975595 76.49451 72.58557 80.40344
+    ## 2 Combined markers 2 Rarefaction       1 0.6975595 72.06573 68.39584 75.73562
+    ## 3 Combined markers 2 Rarefaction       2 0.6975595 68.12849 64.71316 71.54381
 
 ``` r
 #estimate coverage associated with sample size
 estimateD(list_iNEXT_primers_combined, datatype = "incidence_freq", base = "size", level = 3, conf = 0.95)
 ```
 
-    ##         Assemblage t      Method Order.q        SC       qD   qD.LCL   qD.UCL
-    ## 1 Combined markers 3 Rarefaction       0 0.7548816 89.81978 85.22723 94.41233
-    ## 2 Combined markers 3 Rarefaction       1 0.7548816 80.37887 76.27613 84.48161
-    ## 3 Combined markers 3 Rarefaction       2 0.7548816 72.89290 69.22099 76.56481
+    ##         Assemblage t      Method Order.q       SC       qD   qD.LCL   qD.UCL
+    ## 1 Combined markers 3 Rarefaction       0 0.763876 92.63187 88.11969 97.14404
+    ## 2 Combined markers 3 Rarefaction       1 0.763876 82.73642 78.80930 86.66353
+    ## 3 Combined markers 3 Rarefaction       2 0.763876 75.05449 71.61879 78.49020
 
 ``` r
 #estimate coverage associated with sample size
@@ -9922,9 +9644,9 @@ estimateD(list_iNEXT_primers_combined, datatype = "incidence_freq", base = "size
 ```
 
     ##         Assemblage t      Method Order.q        SC        qD   qD.LCL    qD.UCL
-    ## 1 Combined markers 4 Rarefaction       0 0.7971661 102.27179 97.32168 107.22190
-    ## 2 Combined markers 4 Rarefaction       1 0.7971661  87.59073 83.32530  91.85617
-    ## 3 Combined markers 4 Rarefaction       2 0.7971661  77.08334 73.28659  80.88008
+    ## 1 Combined markers 4 Rarefaction       0 0.8047856 105.23077 99.58298 110.87856
+    ## 2 Combined markers 4 Rarefaction       1 0.8047856  89.85854 85.18091  94.53616
+    ## 3 Combined markers 4 Rarefaction       2 0.8047856  79.07386 75.15116  82.99656
 
 ``` r
 #estimate coverage associated with sample size
@@ -9932,15 +9654,15 @@ estimateD(list_iNEXT_primers_combined, datatype = "incidence_freq", base = "size
 ```
 
     ##         Assemblage t      Method Order.q        SC        qD    qD.LCL
-    ## 1 Combined markers 5 Rarefaction       0 0.8255118 112.57576 107.42249
-    ## 2 Combined markers 5 Rarefaction       1 0.8255118  92.84595  88.58544
-    ## 3 Combined markers 5 Rarefaction       2 0.8255118  79.83712  76.13747
+    ## 1 Combined markers 5 Rarefaction       0 0.8321585 115.64685 109.53742
+    ## 2 Combined markers 5 Rarefaction       1 0.8321585  95.03382  90.22311
+    ## 3 Combined markers 5 Rarefaction       2 0.8321585  81.69897  77.66149
     ##      qD.UCL
-    ## 1 117.72902
-    ## 2  97.10646
-    ## 3  83.53678
+    ## 1 121.75628
+    ## 2  99.84453
+    ## 3  85.73645
 
-## 9.2 Individual markers
+## 8.2 Individual markers
 
 ``` r
 #Need species as row, number of samples each species occurs in as data
@@ -10155,6 +9877,7 @@ iNEXT_all_species <- list(list_iNEXT_all18S_species[[1]],
 
 
 #Create iNEXT object
+set.seed(163984)  #reproducible bootstrap/permutation/ordination
 primers.out.inc.species <- iNEXT(iNEXT_all_species, q=0, datatype="incidence_freq", endpoint = 50)
 
 #Choose color palette (these are colorblind-friendly)
@@ -10223,6 +9946,14 @@ print(sample_cov_rarecurve_species)
 Combine these plots:
 
 ``` r
+#========================================================================
+# MANUSCRIPT FIGURE 1, panels A-B (submitted version: panels C and D)
+# Species-level accumulation and sample-coverage curves, the three markers
+# plotted separately. Panel objects: all_rarecurve_species2 (richness) and
+# sample_cov_rarecurve_species (coverage).
+# Output: R output/Combined_rarecurve_species.svg
+#========================================================================
+
 #Remove legend from the first plot
 all_rarecurve_species2 <- ggiNEXT(primers.out.inc.species, type=1, color.var="Assemblage") + 
   scale_colour_manual(values = molecular_cols) +
@@ -10254,16 +9985,19 @@ print(all_rarecurve_species2)
 
 ``` r
 #Combine with the sample coverage plot using patchwork
-rarecurve_species_combined <- all_rarecurve_species2 + sample_cov_rarecurve
+rarecurve_species_combined <- all_rarecurve_species2 + sample_cov_rarecurve_species
 
 #Save as an png file
-ggsave(filename="R output/Combined_rarecurve_species.png", 
-       plot=rarecurve_species_combined, width=10, height=4, device=png)
+ggsave(filename="R output/Combined_rarecurve_species.svg", 
+       plot=rarecurve_species_combined, width=10, height=4, device=svg)
 ```
 
-### 9.2.1 Point estimation function
+### 8.2.1 Point estimation function
 
 ``` r
+set.seed(163984)  #reproducible bootstrap CIs
+
+
 #estimate number of samples needed to achieve 99% coverage
 estimateD(iNEXT_all_species, datatype = "incidence_freq", base = "coverage", level = 1.0, conf = 0.95)
 ```
@@ -10279,15 +10013,1217 @@ estimateD(iNEXT_all_species, datatype = "incidence_freq", base = "coverage", lev
     ## prediction bias.
 
     ##   Assemblage   t        Method Order.q SC        qD    qD.LCL    qD.UCL
-    ## 1     all18S Inf Extrapolation       0  1  83.75000  35.37640 132.12360
-    ## 2     all18S Inf Extrapolation       1  1  28.83353  24.95152  32.71555
-    ## 3     all18S Inf Extrapolation       2  1  18.60649  16.82762  20.38536
-    ## 4        SSU Inf Extrapolation       0  1  80.05278  55.68299 104.42257
-    ## 5        SSU Inf Extrapolation       1  1  42.47890  38.31345  46.64435
-    ## 6        SSU Inf Extrapolation       2  1  31.51507  29.05700  33.97315
-    ## 7      Leray Inf Extrapolation       0  1 209.15000 150.37851 267.92149
-    ## 8      Leray Inf Extrapolation       1  1  85.72053  74.99140  96.44966
-    ## 9      Leray Inf Extrapolation       2  1  53.52462  48.76486  58.28438
+    ## 1     all18S Inf Extrapolation       0  1  83.75000  22.28990 145.21010
+    ## 2     all18S Inf Extrapolation       1  1  28.83353  22.84276  34.82431
+    ## 3     all18S Inf Extrapolation       2  1  18.60649  16.27123  20.94175
+    ## 4        SSU Inf Extrapolation       0  1  80.05278  61.81844  98.28712
+    ## 5        SSU Inf Extrapolation       1  1  42.37775  38.00321  46.75228
+    ## 6        SSU Inf Extrapolation       2  1  31.38931  28.49594  34.28267
+    ## 7      Leray Inf Extrapolation       0  1 204.22222 140.26498 268.17946
+    ## 8      Leray Inf Extrapolation       1  1  84.64501  75.39724  93.89277
+    ## 9      Leray Inf Extrapolation       2  1  53.45321  49.26924  57.63719
+
+``` r
+#coverage at each marker's actual number of samples
+estimateD(iNEXT_all_species, datatype = "incidence_freq", base = "size", level = 19, conf = 0.95)  #all18S
+```
+
+    ##   Assemblage  t        Method Order.q        SC        qD    qD.LCL    qD.UCL
+    ## 1     all18S 19      Observed       0 0.9057578  41.00000  34.09042  47.90958
+    ## 2     all18S 19      Observed       1 0.9057578  24.00839  20.67556  27.34121
+    ## 3     all18S 19      Observed       2 0.9057578  17.85964  15.71938  19.99990
+    ## 4        SSU 19   Rarefaction       0 0.9476584  60.05000  54.31864  65.78136
+    ## 5        SSU 19   Rarefaction       1 0.9476584  38.29489  35.21154  41.37824
+    ## 6        SSU 19   Rarefaction       2 0.9476584  30.22878  28.07883  32.37872
+    ## 7      Leray 19 Extrapolation       0 0.8956933 119.26439 103.53813 134.99065
+    ## 8      Leray 19 Extrapolation       1 0.8956933  70.49991  63.13736  77.86246
+    ## 9      Leray 19 Extrapolation       2 0.8956933  50.83202  46.43153  55.23252
+
+``` r
+estimateD(iNEXT_all_species, datatype = "incidence_freq", base = "size", level = 20, conf = 0.95)  #SSU
+```
+
+    ##   Assemblage  t        Method Order.q        SC        qD    qD.LCL    qD.UCL
+    ## 1     all18S 20 Extrapolation       0 0.9079119  41.97714  35.16645  48.78783
+    ## 2     all18S 20 Extrapolation       1 0.9079119  24.17566  21.26802  27.08329
+    ## 3     all18S 20 Extrapolation       2 0.9079119  17.89556  16.23259  19.55852
+    ## 4        SSU 20      Observed       0 0.9501443  61.00000  54.72962  67.27038
+    ## 5        SSU 20      Observed       1 0.9501443  38.47711  35.69847  41.25574
+    ## 6        SSU 20      Observed       2 0.9501443  30.28476  28.40680  32.16272
+    ## 7      Leray 20 Extrapolation       0 0.8991509 122.08067 107.16315 136.99819
+    ## 8      Leray 20 Extrapolation       1 0.8991509  71.13666  64.32539  77.94792
+    ## 9      Leray 20 Extrapolation       2 0.8991509  50.95696  47.13041  54.78352
+
+``` r
+estimateD(iNEXT_all_species, datatype = "incidence_freq", base = "size", level = 15, conf = 0.95)  #COI
+```
+
+    ##   Assemblage  t      Method Order.q        SC        qD   qD.LCL    qD.UCL
+    ## 1     all18S 15 Rarefaction       0 0.8958893  36.84727 29.51427  44.18026
+    ## 2     all18S 15 Rarefaction       1 0.8958893  23.22988 19.61900  26.84076
+    ## 3     all18S 15 Rarefaction       2 0.8958893  17.67050 15.57936  19.76164
+    ## 4        SSU 15 Rarefaction       0 0.9353811  55.72149 49.56290  61.88008
+    ## 5        SSU 15 Rarefaction       1 0.9353811  37.38093 33.95302  40.80885
+    ## 6        SSU 15 Rarefaction       2 0.9353811  29.93366 27.51141  32.35590
+    ## 7      Leray 15    Observed       0 0.8806357 107.00000 97.43737 116.56263
+    ## 8      Leray 15    Observed       1 0.8806357  67.63831 62.42957  72.84704
+    ## 9      Leray 15    Observed       2 0.8806357  50.17589 46.60000  53.75178
+
+### 8.2.2 Tables 2 and 3 - species level
+
+Species-level equivalents of Tables 2 and 3. Table 2: number of samples
+needed to reach a given sample coverage. Table 3: sample coverage
+achieved with n = 1 to 5 samples. Both are taken from the same iNEXT
+object used for Figure 1 (species level, individual markers).
+
+``` r
+set.seed(163984)  #reproducible bootstrap CIs
+
+marker_labels <- c(all18S = "all18S", SSU = "SSU", Leray = "COI")
+
+#Table 2: samples required to reach each coverage level
+table2_species <- purrr::map_dfr(c(0.50, 0.90, 0.95, 0.99), function(lvl) {
+  estimateD(iNEXT_all_species, datatype = "incidence_freq",
+            base = "coverage", level = lvl, conf = 0.95) %>%
+    dplyr::filter(Order.q == 0) %>%
+    transmute(Locus = marker_labels[as.character(Assemblage)],
+              Coverage = paste0(lvl * 100, "%"),
+              Samples_exact = t,
+              Samples = round(t),
+              Method = Method)
+}) %>%
+  #Flag estimates requiring more than twice the observed number of samples
+  left_join(tibble(Locus = c("all18S", "SSU", "COI"),
+                   Observed_n = c(19, 20, 15)), by = "Locus") %>%
+  mutate(Uncertain = Samples_exact > 2 * Observed_n)
+```
+
+    ## Warning in FUN(X[[i]], ...): The maximum size of the extrapolation exceeds
+    ## double reference sample size, the results for q = 0 may be subject to large
+    ## prediction bias.
+    ## Warning in FUN(X[[i]], ...): The maximum size of the extrapolation exceeds
+    ## double reference sample size, the results for q = 0 may be subject to large
+    ## prediction bias.
+    ## Warning in FUN(X[[i]], ...): The maximum size of the extrapolation exceeds
+    ## double reference sample size, the results for q = 0 may be subject to large
+    ## prediction bias.
+    ## Warning in FUN(X[[i]], ...): The maximum size of the extrapolation exceeds
+    ## double reference sample size, the results for q = 0 may be subject to large
+    ## prediction bias.
+    ## Warning in FUN(X[[i]], ...): The maximum size of the extrapolation exceeds
+    ## double reference sample size, the results for q = 0 may be subject to large
+    ## prediction bias.
+
+``` r
+table2_species_wide <- table2_species %>%
+  mutate(Samples = ifelse(Uncertain, paste0(Samples, "*"), as.character(Samples))) %>%
+  dplyr::select(Locus, Coverage, Samples) %>%
+  pivot_wider(names_from = Coverage, values_from = Samples)
+
+knitr::kable(table2_species_wide,
+             caption = "Table 2 (species level): samples required per coverage level") %>%
+  kableExtra::kable_styling("striped")
+```
+
+<table class="table table-striped" style="color: black; margin-left: auto; margin-right: auto;">
+
+<caption>
+
+Table 2 (species level): samples required per coverage level
+</caption>
+
+<thead>
+
+<tr>
+
+<th style="text-align:left;">
+
+Locus
+</th>
+
+<th style="text-align:left;">
+
+50%
+</th>
+
+<th style="text-align:left;">
+
+90%
+</th>
+
+<th style="text-align:left;">
+
+95%
+</th>
+
+<th style="text-align:left;">
+
+99%
+</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:left;">
+
+1
+</td>
+
+<td style="text-align:left;">
+
+16
+</td>
+
+<td style="text-align:left;">
+
+46\*
+</td>
+
+<td style="text-align:left;">
+
+116\*
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+SSU
+</td>
+
+<td style="text-align:left;">
+
+1
+</td>
+
+<td style="text-align:left;">
+
+9
+</td>
+
+<td style="text-align:left;">
+
+20
+</td>
+
+<td style="text-align:left;">
+
+53\*
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+COI
+</td>
+
+<td style="text-align:left;">
+
+1
+</td>
+
+<td style="text-align:left;">
+
+20
+</td>
+
+<td style="text-align:left;">
+
+41\*
+</td>
+
+<td style="text-align:left;">
+
+89\*
+</td>
+
+</tr>
+
+</tbody>
+
+</table>
+
+``` r
+#Table 3: coverage achieved at n = 1 to 5 samples
+table3_species <- purrr::map_dfr(1:5, function(n) {
+  estimateD(iNEXT_all_species, datatype = "incidence_freq",
+            base = "size", level = n, conf = 0.95) %>%
+    dplyr::filter(Order.q == 0) %>%
+    transmute(Locus = marker_labels[as.character(Assemblage)],
+              Samples = n,
+              Coverage = SC,
+              Percent = round(SC * 100),
+              Richness = round(qD, 1))
+})
+
+table3_species_wide <- table3_species %>%
+  dplyr::select(Locus, Samples, Percent) %>%
+  pivot_wider(names_from = Samples, values_from = Percent)
+
+knitr::kable(table3_species_wide,
+             caption = "Table 3 (species level): percent coverage at n = 1-5 samples") %>%
+  kableExtra::kable_styling("striped")
+```
+
+<table class="table table-striped" style="color: black; margin-left: auto; margin-right: auto;">
+
+<caption>
+
+Table 3 (species level): percent coverage at n = 1-5 samples
+</caption>
+
+<thead>
+
+<tr>
+
+<th style="text-align:left;">
+
+Locus
+</th>
+
+<th style="text-align:right;">
+
+1
+</th>
+
+<th style="text-align:right;">
+
+2
+</th>
+
+<th style="text-align:right;">
+
+3
+</th>
+
+<th style="text-align:right;">
+
+4
+</th>
+
+<th style="text-align:right;">
+
+5
+</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:right;">
+
+56
+</td>
+
+<td style="text-align:right;">
+
+68
+</td>
+
+<td style="text-align:right;">
+
+75
+</td>
+
+<td style="text-align:right;">
+
+79
+</td>
+
+<td style="text-align:right;">
+
+82
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+SSU
+</td>
+
+<td style="text-align:right;">
+
+58
+</td>
+
+<td style="text-align:right;">
+
+72
+</td>
+
+<td style="text-align:right;">
+
+79
+</td>
+
+<td style="text-align:right;">
+
+83
+</td>
+
+<td style="text-align:right;">
+
+85
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+COI
+</td>
+
+<td style="text-align:right;">
+
+51
+</td>
+
+<td style="text-align:right;">
+
+64
+</td>
+
+<td style="text-align:right;">
+
+71
+</td>
+
+<td style="text-align:right;">
+
+75
+</td>
+
+<td style="text-align:right;">
+
+78
+</td>
+
+</tr>
+
+</tbody>
+
+</table>
+
+``` r
+#Save both
+write.csv(table2_species, "R output/table2_species_level.csv", row.names = FALSE)
+write.csv(table3_species, "R output/table3_species_level.csv", row.names = FALSE)
+```
+
+# 9 Testing classifier confidence
+
+Examining the impact of classifier confidence level on putative
+non-native species identifications.
+
+``` r
+set.seed(163984)  #reproducible bootstrap CIs
+
+#Classifier confidence per ASV, pulled from the QIIME2 taxonomy artifacts
+#(the confidence column is discarded by qza_to_phyloseq)
+get_confidence <- function(path) {
+  read_qza(path)$data %>%
+    dplyr::select(Feature.ID, Confidence) %>%
+    mutate(Confidence = as.numeric(Confidence))
+}
+
+conf_all18S <- get_confidence("Input files/BW-all18S-taxonomy-rescript-naive-bayes-classified.qza")
+conf_SSU    <- get_confidence("Input files/BW-SSU-taxonomy-rescript-naive-bayes-classified.qza")
+conf_Leray  <- get_confidence("Input files/BW-CO1-Leray-taxonomy-rescript-naive-bayes-classified.qza")
+
+#Check that every ASV in the rarefied phyloseq objects has a confidence value
+stopifnot(all(taxa_names(all18S_rare_ASV) %in% conf_all18S$Feature.ID),
+          all(taxa_names(SSU_rare_ASV)    %in% conf_SSU$Feature.ID),
+          all(taxa_names(Leray_rare_ASV)  %in% conf_Leray$Feature.ID))
+
+#Species-level names accepted in the main (0.7) analysis; used to drop
+#genus/family/etc. placeholders exactly as the exclusion lists above do
+species_level_names <- unique(c(taxa_all18S_sp_only$Species,
+                                taxa_SSU_sp_only$Species,
+                                taxa_Leray_sp_only$Species))
+
+#Per-sample species occurrence table for one marker at a given threshold
+species_occurrence <- function(ps_asv, conf, threshold) {
+  keep <- conf %>%
+    dplyr::filter(Confidence >= threshold) %>%
+    pull(Feature.ID)
+
+  prune_taxa(taxa_names(ps_asv) %in% keep, ps_asv) %>%
+    tax_glom(taxrank = "Species") %>%
+    psmelt() %>%
+    dplyr::select(ID, Species, Abundance) %>%
+    mutate(Species = gsub("_", " ", Species),
+
+#Harmonise COI sample IDs (VMT57-02-80 -> VMT-57-02) with the 18S datasets
+           ID = str_replace(as.character(ID), "^VMT(\\d+)-(\\d+)-80$", "VMT-\\1-\\2")) %>%
+    group_by(ID, Species) %>%
+    dplyr::summarize(Mean = mean(Abundance, na.rm = TRUE), .groups = "drop") %>%
+    dplyr::filter(Mean > 0,
+           Species %in% species_level_names)
+}
+
+#Observed richness and iNEXT asymptotic (Chao2-type) estimate from an occurrence table
+richness_summary <- function(occ, label) {
+  incidence <- occ %>%
+    group_by(Species) %>%
+    dplyr::summarize(n = n_distinct(ID), .groups = "drop") %>%
+    pull(n)
+
+  n_samples <- n_distinct(occ$ID)
+
+#iNEXT incidence_freq input: first element is the number of sampling units
+  out <- iNEXT(setNames(list(c(n_samples, incidence)), label),
+               q = 0, datatype = "incidence_freq", endpoint = 50)
+
+  out$AsyEst %>%
+    dplyr::filter(Diversity == "Species richness") %>%
+    transmute(Dataset   = label,
+              Samples   = n_samples,
+              Observed  = Observed,
+              Estimated = Estimator,
+              LCL       = LCL,
+              UCL       = UCL)
+}
+
+#Run the full species-level analysis at one threshold
+species_at_confidence <- function(threshold) {
+  occ_all18S <- species_occurrence(all18S_rare_ASV, conf_all18S, threshold)
+  occ_SSU    <- species_occurrence(SSU_rare_ASV,    conf_SSU,    threshold)
+  occ_Leray  <- species_occurrence(Leray_rare_ASV,  conf_Leray,  threshold)
+
+#Combined-marker analysis uses only the samples present in all three datasets (n = 15)
+  shared_ids <- Reduce(intersect, list(unique(occ_all18S$ID),
+                                       unique(occ_SSU$ID),
+                                       unique(occ_Leray$ID)))
+
+  occ_combined <- bind_rows(occ_all18S, occ_SSU, occ_Leray) %>%
+    dplyr::filter(ID %in% shared_ids) %>%
+    distinct(ID, Species)
+
+  bind_rows(
+    richness_summary(occ_all18S,   "all18S"),
+    richness_summary(occ_SSU,      "SSU"),
+    richness_summary(occ_Leray,    "COI"),
+    richness_summary(occ_combined, "Combined markers")
+  ) %>%
+    mutate(Threshold = threshold, .before = 1)
+}
+
+#0.7 is the published analysis and should reproduce Table 4 (41 / 61 / 108 observed),
+#the COI-only estimate (209) and the combined estimate (272; 95% CI 223-321)
+confidence_sensitivity <- map_dfr(c(0.7, 0.8, 0.9, 0.95), species_at_confidence) %>%
+  mutate(across(c(Estimated, LCL, UCL), ~ round(.x, 0)))
+
+knitr::kable(confidence_sensitivity) %>%
+  kableExtra::kable_styling("striped")
+```
+
+<table class="table table-striped" style="color: black; margin-left: auto; margin-right: auto;">
+
+<thead>
+
+<tr>
+
+<th style="text-align:right;">
+
+Threshold
+</th>
+
+<th style="text-align:left;">
+
+Dataset
+</th>
+
+<th style="text-align:right;">
+
+Samples
+</th>
+
+<th style="text-align:right;">
+
+Observed
+</th>
+
+<th style="text-align:right;">
+
+Estimated
+</th>
+
+<th style="text-align:right;">
+
+LCL
+</th>
+
+<th style="text-align:right;">
+
+UCL
+</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+<tr>
+
+<td style="text-align:right;">
+
+0.70
+</td>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:right;">
+
+19
+</td>
+
+<td style="text-align:right;">
+
+41
+</td>
+
+<td style="text-align:right;">
+
+84
+</td>
+
+<td style="text-align:right;">
+
+41
+</td>
+
+<td style="text-align:right;">
+
+151
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:right;">
+
+0.70
+</td>
+
+<td style="text-align:left;">
+
+SSU
+</td>
+
+<td style="text-align:right;">
+
+20
+</td>
+
+<td style="text-align:right;">
+
+61
+</td>
+
+<td style="text-align:right;">
+
+80
+</td>
+
+<td style="text-align:right;">
+
+61
+</td>
+
+<td style="text-align:right;">
+
+107
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:right;">
+
+0.70
+</td>
+
+<td style="text-align:left;">
+
+COI
+</td>
+
+<td style="text-align:right;">
+
+15
+</td>
+
+<td style="text-align:right;">
+
+107
+</td>
+
+<td style="text-align:right;">
+
+204
+</td>
+
+<td style="text-align:right;">
+
+142
+</td>
+
+<td style="text-align:right;">
+
+267
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:right;">
+
+0.70
+</td>
+
+<td style="text-align:left;">
+
+Combined markers
+</td>
+
+<td style="text-align:right;">
+
+14
+</td>
+
+<td style="text-align:right;">
+
+173
+</td>
+
+<td style="text-align:right;">
+
+268
+</td>
+
+<td style="text-align:right;">
+
+218
+</td>
+
+<td style="text-align:right;">
+
+317
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:right;">
+
+0.80
+</td>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:right;">
+
+19
+</td>
+
+<td style="text-align:right;">
+
+35
+</td>
+
+<td style="text-align:right;">
+
+62
+</td>
+
+<td style="text-align:right;">
+
+35
+</td>
+
+<td style="text-align:right;">
+
+105
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:right;">
+
+0.80
+</td>
+
+<td style="text-align:left;">
+
+SSU
+</td>
+
+<td style="text-align:right;">
+
+20
+</td>
+
+<td style="text-align:right;">
+
+54
+</td>
+
+<td style="text-align:right;">
+
+86
+</td>
+
+<td style="text-align:right;">
+
+54
+</td>
+
+<td style="text-align:right;">
+
+139
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:right;">
+
+0.80
+</td>
+
+<td style="text-align:left;">
+
+COI
+</td>
+
+<td style="text-align:right;">
+
+15
+</td>
+
+<td style="text-align:right;">
+
+105
+</td>
+
+<td style="text-align:right;">
+
+211
+</td>
+
+<td style="text-align:right;">
+
+142
+</td>
+
+<td style="text-align:right;">
+
+280
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:right;">
+
+0.80
+</td>
+
+<td style="text-align:left;">
+
+Combined markers
+</td>
+
+<td style="text-align:right;">
+
+14
+</td>
+
+<td style="text-align:right;">
+
+162
+</td>
+
+<td style="text-align:right;">
+
+253
+</td>
+
+<td style="text-align:right;">
+
+203
+</td>
+
+<td style="text-align:right;">
+
+302
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:right;">
+
+0.90
+</td>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:right;">
+
+19
+</td>
+
+<td style="text-align:right;">
+
+25
+</td>
+
+<td style="text-align:right;">
+
+48
+</td>
+
+<td style="text-align:right;">
+
+25
+</td>
+
+<td style="text-align:right;">
+
+88
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:right;">
+
+0.90
+</td>
+
+<td style="text-align:left;">
+
+SSU
+</td>
+
+<td style="text-align:right;">
+
+20
+</td>
+
+<td style="text-align:right;">
+
+47
+</td>
+
+<td style="text-align:right;">
+
+71
+</td>
+
+<td style="text-align:right;">
+
+47
+</td>
+
+<td style="text-align:right;">
+
+107
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:right;">
+
+0.90
+</td>
+
+<td style="text-align:left;">
+
+COI
+</td>
+
+<td style="text-align:right;">
+
+15
+</td>
+
+<td style="text-align:right;">
+
+102
+</td>
+
+<td style="text-align:right;">
+
+188
+</td>
+
+<td style="text-align:right;">
+
+129
+</td>
+
+<td style="text-align:right;">
+
+246
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:right;">
+
+0.90
+</td>
+
+<td style="text-align:left;">
+
+Combined markers
+</td>
+
+<td style="text-align:right;">
+
+14
+</td>
+
+<td style="text-align:right;">
+
+151
+</td>
+
+<td style="text-align:right;">
+
+242
+</td>
+
+<td style="text-align:right;">
+
+196
+</td>
+
+<td style="text-align:right;">
+
+288
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:right;">
+
+0.95
+</td>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:right;">
+
+19
+</td>
+
+<td style="text-align:right;">
+
+22
+</td>
+
+<td style="text-align:right;">
+
+41
+</td>
+
+<td style="text-align:right;">
+
+22
+</td>
+
+<td style="text-align:right;">
+
+101
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:right;">
+
+0.95
+</td>
+
+<td style="text-align:left;">
+
+SSU
+</td>
+
+<td style="text-align:right;">
+
+20
+</td>
+
+<td style="text-align:right;">
+
+41
+</td>
+
+<td style="text-align:right;">
+
+64
+</td>
+
+<td style="text-align:right;">
+
+41
+</td>
+
+<td style="text-align:right;">
+
+98
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:right;">
+
+0.95
+</td>
+
+<td style="text-align:left;">
+
+COI
+</td>
+
+<td style="text-align:right;">
+
+15
+</td>
+
+<td style="text-align:right;">
+
+96
+</td>
+
+<td style="text-align:right;">
+
+165
+</td>
+
+<td style="text-align:right;">
+
+118
+</td>
+
+<td style="text-align:right;">
+
+212
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:right;">
+
+0.95
+</td>
+
+<td style="text-align:left;">
+
+Combined markers
+</td>
+
+<td style="text-align:right;">
+
+14
+</td>
+
+<td style="text-align:right;">
+
+138
+</td>
+
+<td style="text-align:right;">
+
+224
+</td>
+
+<td style="text-align:right;">
+
+174
+</td>
+
+<td style="text-align:right;">
+
+273
+</td>
+
+</tr>
+
+</tbody>
+
+</table>
+
+``` r
+write.csv(confidence_sensitivity, "R output/confidence_sensitivity.csv", row.names = FALSE)
+```
 
 # 10 NMDS plots
 
@@ -10309,7 +11245,7 @@ should be run before this one.
 ``` r
 #Calculate average community composition for each marker
 all18S_phylum_avg <- all18S_rare %>%
-  tax_glom(taxrank = "Phylum") %>%                     #Agglomerate at class level
+  tax_glom(taxrank = "Phylum") %>%                    #Agglomerate at class level
   psmelt() %>%                                        #Melt to long format
   group_by(Tank, Sample_number, Phylum) %>%
   dplyr::summarize(Mean = 
@@ -10318,44 +11254,12 @@ all18S_phylum_avg <- all18S_rare %>%
   arrange(Phylum)
 ```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## `summarise()` has grouped output by 'Tank', 'Sample_number'. You can override
-    ## using the `.groups` argument.
+    ## `summarise()` has regrouped the output.
+    ## ℹ Summaries were computed grouped by Tank, Sample_number, and Phylum.
+    ## ℹ Output is grouped by Tank and Sample_number.
+    ## ℹ Use `summarise(.groups = "drop_last")` to silence this message.
+    ## ℹ Use `summarise(.by = c(Tank, Sample_number, Phylum))` for per-operation
+    ##   grouping (`?dplyr::dplyr_by`) instead.
 
 ``` r
 SSU_phylum_avg <- SSU_rare %>%
@@ -10368,25 +11272,12 @@ SSU_phylum_avg <- SSU_rare %>%
   arrange(Phylum)
 ```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## `summarise()` has grouped output by 'Tank', 'Sample_number'. You can override using the `.groups` argument.
+    ## `summarise()` has regrouped the output.
+    ## ℹ Summaries were computed grouped by Tank, Sample_number, and Phylum.
+    ## ℹ Output is grouped by Tank and Sample_number.
+    ## ℹ Use `summarise(.groups = "drop_last")` to silence this message.
+    ## ℹ Use `summarise(.by = c(Tank, Sample_number, Phylum))` for per-operation
+    ##   grouping (`?dplyr::dplyr_by`) instead.
 
 ``` r
 Leray_phylum_avg <- Leray_rare %>%
@@ -10399,25 +11290,12 @@ Leray_phylum_avg <- Leray_rare %>%
   arrange(Phylum)
 ```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## `summarise()` has grouped output by 'Tank', 'Sample_number'. You can override using the `.groups` argument.
+    ## `summarise()` has regrouped the output.
+    ## ℹ Summaries were computed grouped by Tank, Sample_number, and Phylum.
+    ## ℹ Output is grouped by Tank and Sample_number.
+    ## ℹ Use `summarise(.groups = "drop_last")` to silence this message.
+    ## ℹ Use `summarise(.by = c(Tank, Sample_number, Phylum))` for per-operation
+    ##   grouping (`?dplyr::dplyr_by`) instead.
 
 ``` r
 #Remove unidentified taxa 
@@ -10467,6 +11345,13 @@ class="uri">https://jkzorz.github.io/2019/06/06/NMDS.htmlhttps://jkzorz.github.i
 <https://rpubs.com/CPEL/NMDS>
 
 ``` r
+#========================================================================
+# MANUSCRIPT FIGURE 2, panel A
+# NMDS ordination (Bray-Curtis) of community composition at PHYLUM level.
+# PERMANOVA for this panel is in the following chunk.
+# Output: R output/phylum_NMDS_all_markers.svg
+#========================================================================
+
 #make community matrix - extract columns with abundance information
 com = marker_all_combined_phylum_wide[,4:ncol(marker_all_combined_phylum_wide)]
 
@@ -10474,41 +11359,41 @@ com = marker_all_combined_phylum_wide[,4:ncol(marker_all_combined_phylum_wide)]
 m_com = as.matrix(com)
 
 #run the metaMDS command from the vegan package to generate an NMDS plot
+set.seed(163984)  #reproducible bootstrap/permutation/ordination
 nmds = metaMDS(m_com, distance = "bray")
 ```
 
     ## Square root transformation
     ## Wisconsin double standardization
-    ## Run 0 stress 0.1628234 
-    ## Run 1 stress 0.159468 
+    ## Run 0 stress 0.1646169 
+    ## Run 1 stress 0.1846493 
+    ## Run 2 stress 0.1755014 
+    ## Run 3 stress 0.1606576 
     ## ... New best solution
-    ## ... Procrustes: rmse 0.05919858  max resid 0.4043064 
-    ## Run 2 stress 0.1633329 
-    ## Run 3 stress 0.1628234 
-    ## Run 4 stress 0.1665453 
-    ## Run 5 stress 0.1628235 
-    ## Run 6 stress 0.1594659 
+    ## ... Procrustes: rmse 0.05862005  max resid 0.3994623 
+    ## Run 4 stress 0.1605868 
     ## ... New best solution
-    ## ... Procrustes: rmse 0.001468997  max resid 0.007703862 
+    ## ... Procrustes: rmse 0.009563333  max resid 0.06605948 
+    ## Run 5 stress 0.1605869 
+    ## ... Procrustes: rmse 4.459923e-05  max resid 0.0002593299 
     ## ... Similar to previous best
-    ## Run 7 stress 0.1597039 
-    ## ... Procrustes: rmse 0.009416439  max resid 0.0549192 
-    ## Run 8 stress 0.1890109 
-    ## Run 9 stress 0.1628234 
-    ## Run 10 stress 0.1717458 
-    ## Run 11 stress 0.1628235 
-    ## Run 12 stress 0.1665453 
-    ## Run 13 stress 0.1726249 
-    ## Run 14 stress 0.1717458 
-    ## Run 15 stress 0.1597042 
-    ## ... Procrustes: rmse 0.00926965  max resid 0.0549663 
-    ## Run 16 stress 0.1594661 
-    ## ... Procrustes: rmse 0.0001719985  max resid 0.0008308536 
+    ## Run 6 stress 0.1763102 
+    ## Run 7 stress 0.1729384 
+    ## Run 8 stress 0.1683758 
+    ## Run 9 stress 0.2192283 
+    ## Run 10 stress 0.2371177 
+    ## Run 11 stress 0.1646169 
+    ## Run 12 stress 0.1738129 
+    ## Run 13 stress 0.2268757 
+    ## Run 14 stress 0.1605868 
+    ## ... Procrustes: rmse 3.183967e-06  max resid 1.528455e-05 
     ## ... Similar to previous best
-    ## Run 17 stress 0.1665453 
-    ## Run 18 stress 0.1628234 
-    ## Run 19 stress 0.1665672 
-    ## Run 20 stress 0.1890109 
+    ## Run 15 stress 0.16481 
+    ## Run 16 stress 0.1671235 
+    ## Run 17 stress 0.1680935 
+    ## Run 18 stress 0.1680935 
+    ## Run 19 stress 0.1683758 
+    ## Run 20 stress 0.1646169 
     ## *** Best solution repeated 2 times
 
 ``` r
@@ -10525,10 +11410,10 @@ nmds
     ## Distance: bray 
     ## 
     ## Dimensions: 2 
-    ## Stress:     0.1594659 
+    ## Stress:     0.1605868 
     ## Stress type 1, weak ties
     ## Best solution was repeated 2 times in 20 tries
-    ## The best solution was from try 6 (random start)
+    ## The best solution was from try 4 (random start)
     ## Scaling: centring, PC rotation, halfchange scaling 
     ## Species: expanded scores based on 'wisconsin(sqrt(m_com))'
 
@@ -10557,12 +11442,12 @@ head(data.scores)
 ```
 
     ##        NMDS1       NMDS2 marker    Tank Sample_number
-    ## 1 -1.0154977  0.54868182 all18S Tank 57             1
-    ## 2 -1.1023570  0.01886645    SSU Tank 57             1
-    ## 3 -0.7219770 -0.12426183    SSU Tank 57             2
-    ## 4 -0.8036439  0.27858220 all18S Tank 57             2
-    ## 5  0.5977216  0.17322785  Leray Tank 57             2
-    ## 6  0.2747055  0.10256877  Leray Tank 57             3
+    ## 1 -1.0193042  0.54348641 all18S Tank 57             1
+    ## 2 -1.0998512  0.01973825    SSU Tank 57             1
+    ## 3 -0.7253891 -0.11100390    SSU Tank 57             2
+    ## 4 -0.8062984  0.27811149 all18S Tank 57             2
+    ## 5  0.5275044  0.28415541  Leray Tank 57             2
+    ## 6  0.2725961  0.10512271  Leray Tank 57             3
 
 ``` r
 #Now plot the NMDS in ggplot2
@@ -10587,24 +11472,19 @@ xx = ggplot(data.scores, aes(x = NMDS1, y = NMDS2)) +
         legend.position = c(.10, .15)) + 
   labs(x = "NMDS1", colour = "marker", y = "NMDS2") +
   stat_ellipse(aes(group=marker))
-```
 
-    ## Warning: A numeric `legend.position` argument in `theme()` was deprecated in ggplot2
-    ## 3.5.0.
-    ## ℹ Please use the `legend.position.inside` argument of `theme()` instead.
-    ## This warning is displayed once every 8 hours.
-    ## Call `lifecycle::last_lifecycle_warnings()` to see where this warning was
-    ## generated.
-
-``` r
 ggsave(filename="R output/phylum_NMDS_all_markers.svg", 
        plot=xx, width=7, height=6, device=svg)
 ```
+
+    ## Ignoring unknown labels:
+    ## • colour : "marker"
 
 #### 10.1.1.3 Run PERMANOVA
 
 ``` r
 #Run PERMANOVa using adonis2
+set.seed(163984)  #reproducible bootstrap/permutation/ordination
 adonis_result_phylum_all <- adonis2(m_com ~ marker, 
                                     data = marker_all_combined_phylum_wide, 
                                     method = "bray")
@@ -10612,15 +11492,14 @@ adonis_result_phylum_all
 ```
 
     ## Permutation test for adonis under reduced model
-    ## Terms added sequentially (first to last)
     ## Permutation: free
     ## Number of permutations: 999
     ## 
     ## adonis2(formula = m_com ~ marker, data = marker_all_combined_phylum_wide, method = "bray")
     ##          Df SumOfSqs      R2      F Pr(>F)    
-    ## marker    2   2.3144 0.62783 43.017  0.001 ***
-    ## Residual 51   1.3720 0.37217                  
-    ## Total    53   3.6864 1.00000                  
+    ## Model     2   2.3173 0.62791 43.031  0.001 ***
+    ## Residual 51   1.3732 0.37209                  
+    ## Total    53   3.6906 1.00000                  
     ## ---
     ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
@@ -10644,9 +11523,15 @@ all18S_species_NMDS <- all18S_rare %>%
   arrange(Species)
 ```
 
-    ## `summarise()` has grouped output by 'Tank', 'Sample_number', 'Kingdom',
-    ## 'Phylum', 'Class', 'Order', 'Family', 'Genus'. You can override using the
-    ## `.groups` argument.
+    ## `summarise()` has regrouped the output.
+    ## ℹ Summaries were computed grouped by Tank, Sample_number, Kingdom, Phylum,
+    ##   Class, Order, Family, Genus, and Species.
+    ## ℹ Output is grouped by Tank, Sample_number, Kingdom, Phylum, Class, Order,
+    ##   Family, and Genus.
+    ## ℹ Use `summarise(.groups = "drop_last")` to silence this message.
+    ## ℹ Use `summarise(.by = c(Tank, Sample_number, Kingdom, Phylum, Class, Order,
+    ##   Family, Genus, Species))` for per-operation grouping (`?dplyr::dplyr_by`)
+    ##   instead.
 
 ``` r
 SSU_species_NMDS <- SSU_rare %>%
@@ -10659,9 +11544,15 @@ SSU_species_NMDS <- SSU_rare %>%
   arrange(Species)
 ```
 
-    ## `summarise()` has grouped output by 'Tank', 'Sample_number', 'Kingdom',
-    ## 'Phylum', 'Class', 'Order', 'Family', 'Genus'. You can override using the
-    ## `.groups` argument.
+    ## `summarise()` has regrouped the output.
+    ## ℹ Summaries were computed grouped by Tank, Sample_number, Kingdom, Phylum,
+    ##   Class, Order, Family, Genus, and Species.
+    ## ℹ Output is grouped by Tank, Sample_number, Kingdom, Phylum, Class, Order,
+    ##   Family, and Genus.
+    ## ℹ Use `summarise(.groups = "drop_last")` to silence this message.
+    ## ℹ Use `summarise(.by = c(Tank, Sample_number, Kingdom, Phylum, Class, Order,
+    ##   Family, Genus, Species))` for per-operation grouping (`?dplyr::dplyr_by`)
+    ##   instead.
 
 ``` r
 Leray_species_NMDS <- Leray_rare %>%
@@ -10674,9 +11565,15 @@ Leray_species_NMDS <- Leray_rare %>%
   arrange(Species)
 ```
 
-    ## `summarise()` has grouped output by 'Tank', 'Sample_number', 'Kingdom',
-    ## 'Phylum', 'Class', 'Order', 'Family', 'Genus'. You can override using the
-    ## `.groups` argument.
+    ## `summarise()` has regrouped the output.
+    ## ℹ Summaries were computed grouped by Tank, Sample_number, Kingdom, Phylum,
+    ##   Class, Order, Family, Genus, and Species.
+    ## ℹ Output is grouped by Tank, Sample_number, Kingdom, Phylum, Class, Order,
+    ##   Family, and Genus.
+    ## ℹ Use `summarise(.groups = "drop_last")` to silence this message.
+    ## ℹ Use `summarise(.by = c(Tank, Sample_number, Kingdom, Phylum, Class, Order,
+    ##   Family, Genus, Species))` for per-operation grouping (`?dplyr::dplyr_by`)
+    ##   instead.
 
 ``` r
 #Add a column identifiying the marker type to each dataframe
@@ -10797,6 +11694,13 @@ class="uri">https://jkzorz.github.io/2019/06/06/NMDS.htmlhttps://jkzorz.github.i
 <https://rpubs.com/CPEL/NMDS>
 
 ``` r
+#========================================================================
+# MANUSCRIPT FIGURE 2, panel C
+# NMDS ordination (Bray-Curtis) of community composition at SPECIES level.
+# PERMANOVA for this panel is in the following chunk.
+# Output: R output/species_NMDS_all_markers.svg
+#========================================================================
+
 #make community matrix - extract columns with abundance information
 com = marker_all_combined_species_wide[,4:ncol(marker_all_combined_species_wide)]
 
@@ -10804,52 +11708,51 @@ com = marker_all_combined_species_wide[,4:ncol(marker_all_combined_species_wide)
 m_com = as.matrix(com)
 
 #run the metaMDS command from the vegan package to generate an NMDS plot
+set.seed(163984)  #reproducible bootstrap/permutation/ordination
 nmds = metaMDS(m_com, distance = "bray")
 ```
 
     ## Square root transformation
     ## Wisconsin double standardization
-    ## Run 0 stress 0.1045672 
-    ## Run 1 stress 0.1047186 
-    ## ... Procrustes: rmse 0.01148982  max resid 0.05164722 
-    ## Run 2 stress 0.1047749 
-    ## ... Procrustes: rmse 0.006784624  max resid 0.04300988 
-    ## Run 3 stress 0.1047074 
-    ## ... Procrustes: rmse 0.01076579  max resid 0.05110568 
-    ## Run 4 stress 0.1047073 
-    ## ... Procrustes: rmse 0.01076292  max resid 0.05108037 
-    ## Run 5 stress 0.1045951 
-    ## ... Procrustes: rmse 0.0115802  max resid 0.04770336 
-    ## Run 6 stress 0.110443 
-    ## Run 7 stress 0.1045653 
+    ## Run 0 stress 0.1039427 
+    ## Run 1 stress 0.1037483 
     ## ... New best solution
-    ## ... Procrustes: rmse 0.0006030534  max resid 0.003361006 
+    ## ... Procrustes: rmse 0.01448894  max resid 0.07326886 
+    ## Run 2 stress 0.1039361 
+    ## ... Procrustes: rmse 0.01478815  max resid 0.07387797 
+    ## Run 3 stress 0.1038635 
+    ## ... Procrustes: rmse 0.006009239  max resid 0.0401985 
+    ## Run 4 stress 0.1037483 
+    ## ... New best solution
+    ## ... Procrustes: rmse 1.554911e-05  max resid 0.0001019786 
     ## ... Similar to previous best
-    ## Run 8 stress 0.1046304 
-    ## ... Procrustes: rmse 0.0112493  max resid 0.04980246 
-    ## Run 9 stress 0.1115044 
-    ## Run 10 stress 0.1115044 
-    ## Run 11 stress 0.1045859 
-    ## ... Procrustes: rmse 0.003061491  max resid 0.01796847 
-    ## Run 12 stress 0.1103762 
-    ## Run 13 stress 0.1045439 
-    ## ... New best solution
-    ## ... Procrustes: rmse 0.008764554  max resid 0.04736599 
-    ## Run 14 stress 0.1115358 
-    ## Run 15 stress 0.1043748 
-    ## ... New best solution
-    ## ... Procrustes: rmse 0.01681323  max resid 0.0744912 
-    ## Run 16 stress 0.1044582 
-    ## ... Procrustes: rmse 0.003460932  max resid 0.018072 
-    ## Run 17 stress 0.1043748 
-    ## ... New best solution
-    ## ... Procrustes: rmse 1.546166e-05  max resid 9.388868e-05 
+    ## Run 5 stress 0.1037483 
+    ## ... Procrustes: rmse 1.125971e-05  max resid 5.205993e-05 
     ## ... Similar to previous best
-    ## Run 18 stress 0.1044864 
-    ## ... Procrustes: rmse 0.01749339  max resid 0.07402399 
-    ## Run 19 stress 0.1049124 
-    ## Run 20 stress 0.1102175 
-    ## *** Best solution repeated 1 times
+    ## Run 6 stress 0.1112223 
+    ## Run 7 stress 0.103979 
+    ## ... Procrustes: rmse 0.007325274  max resid 0.04207214 
+    ## Run 8 stress 0.1111721 
+    ## Run 9 stress 0.1116852 
+    ## Run 10 stress 0.1039149 
+    ## ... Procrustes: rmse 0.007504546  max resid 0.04712517 
+    ## Run 11 stress 0.1112704 
+    ## Run 12 stress 0.1037888 
+    ## ... Procrustes: rmse 0.01805536  max resid 0.07729216 
+    ## Run 13 stress 0.104034 
+    ## ... Procrustes: rmse 0.008488026  max resid 0.04786917 
+    ## Run 14 stress 0.1111721 
+    ## Run 15 stress 0.1040007 
+    ## ... Procrustes: rmse 0.01371709  max resid 0.07334108 
+    ## Run 16 stress 0.1040384 
+    ## ... Procrustes: rmse 0.008590248  max resid 0.04791472 
+    ## Run 17 stress 0.1094932 
+    ## Run 18 stress 0.1038269 
+    ## ... Procrustes: rmse 0.002664362  max resid 0.01390112 
+    ## Run 19 stress 0.1037906 
+    ## ... Procrustes: rmse 0.01825622  max resid 0.07707395 
+    ## Run 20 stress 0.1101185 
+    ## *** Best solution repeated 2 times
 
 ``` r
 nmds
@@ -10865,10 +11768,10 @@ nmds
     ## Distance: bray 
     ## 
     ## Dimensions: 2 
-    ## Stress:     0.1043748 
+    ## Stress:     0.1037483 
     ## Stress type 1, weak ties
-    ## Best solution was repeated 1 time in 20 tries
-    ## The best solution was from try 17 (random start)
+    ## Best solution was repeated 2 times in 20 tries
+    ## The best solution was from try 4 (random start)
     ## Scaling: centring, PC rotation, halfchange scaling 
     ## Species: expanded scores based on 'wisconsin(sqrt(m_com))'
 
@@ -10897,12 +11800,12 @@ head(data.scores)
 ```
 
     ##         NMDS1      NMDS2 marker    Tank Sample_number
-    ## 1 -0.17127204  0.7116215    SSU Tank 57             1
-    ## 2 -0.03777869 -1.1994989 all18S Tank 57             1
-    ## 3 -0.10171275 -1.1763064 all18S Tank 57             2
-    ## 4 -0.87106357  0.9435210    SSU Tank 57             2
-    ## 5  1.25505847  0.3962811  Leray Tank 57             2
-    ## 6 -0.69373588  0.5847100    SSU Tank 57             3
+    ## 1 -0.17956323  0.7337359    SSU Tank 57             1
+    ## 2 -0.05423969 -1.2269414 all18S Tank 57             1
+    ## 3 -0.11472890 -1.2024312 all18S Tank 57             2
+    ## 4 -0.89048053  0.9561473    SSU Tank 57             2
+    ## 5  1.27286342  0.4064840  Leray Tank 57             2
+    ## 6 -0.71876388  0.6007043    SSU Tank 57             3
 
 ``` r
 #Now plot the NMDS in ggplot2
@@ -10932,10 +11835,14 @@ ggsave(filename="R output/species_NMDS_all_markers.svg",
        plot=xx, width=7, height=6, device=svg)
 ```
 
+    ## Ignoring unknown labels:
+    ## • colour : "marker"
+
 #### 10.1.2.3 Run PERMANOVA
 
 ``` r
 #Run PERMANOVa using adonis2
+set.seed(163984)  #reproducible bootstrap/permutation/ordination
 adonis_result_species_all <- adonis2(m_com ~ marker, 
                                     data = marker_all_combined_species_wide, 
                                     method = "bray")
@@ -10943,15 +11850,14 @@ adonis_result_species_all
 ```
 
     ## Permutation test for adonis under reduced model
-    ## Terms added sequentially (first to last)
     ## Permutation: free
     ## Number of permutations: 999
     ## 
     ## adonis2(formula = m_com ~ marker, data = marker_all_combined_species_wide, method = "bray")
     ##          Df SumOfSqs      R2      F Pr(>F)    
-    ## marker    2   10.779 0.58735 36.295  0.001 ***
-    ## Residual 51    7.573 0.41265                  
-    ## Total    53   18.352 1.00000                  
+    ## Model     2  10.7737 0.58692 36.232  0.001 ***
+    ## Residual 51   7.5825 0.41308                  
+    ## Total    53  18.3562 1.00000                  
     ## ---
     ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
@@ -10975,63 +11881,9 @@ NIS_chr <- as.character(NIS_list[[1]])
 ``` r
 #Filter phyloseq objects based on NIS list
 all18S_rare_NIS <- subset_taxa(all18S_rare, Species %in% NIS_chr)
-```
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 SSU_rare_NIS <- subset_taxa(SSU_rare, Species %in% NIS_chr)
-```
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 Leray_rare_NIS <- subset_taxa(Leray_rare, Species %in% NIS_chr)
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 #View tax_table of phyloseq objects
 View(tax_table(all18S_rare_NIS))
 View(tax_table(SSU_rare_NIS))
@@ -11172,6 +12024,7 @@ iNEXT_all_NIS <- list(list_NIS_iNEXT_SSU[[1]], list_NIS_iNEXT_Leray[[1]]) %>%
 #Note: all18S had too few observations for the rarefaction curve to successfully be calculated with that data included, so I had to remove the all18S NIS data from these R&E curves
 
 #Create iNEXT object
+set.seed(163984)  #reproducible bootstrap/permutation/ordination
 NIS.out.inc <- iNEXT(iNEXT_all_NIS, q=0, datatype="incidence_freq")
 
 #Choose color palette (these are colorblind-friendly)
@@ -11239,6 +12092,13 @@ print(NIS_cov_rarecurve)
 Combine these plots:
 
 ``` r
+#========================================================================
+# MANUSCRIPT FIGURE 5
+# Accumulation and sample-coverage curves for non-native (NEMESIS-matched)
+# species. all18S could not be interpolated (too few observations).
+# Output: R output/NIS_combined_rarecurve.png
+#========================================================================
+
 #Remove legend from the first plot
 NIS_rarecurve2 <- ggiNEXT(NIS.out.inc, type=1, color.var="Assemblage") + 
   scale_colour_manual(values = molecular_cols) +
@@ -11279,38 +12139,167 @@ ggsave(filename="R output/NIS_combined_rarecurve.png",
 ### 11.4.1 Point estimation function
 
 ``` r
+#========================================================================
+# SUPPLEMENTARY TABLE S4
+# Samples required to reach 50/90/95/99% coverage of estimated non-native
+# species richness (part a), and coverage achieved at n = 1 to 5 samples
+# (part b), per locus.
+# Every estimateD call below was commented out in the submitted version;
+# they are now live, so Table S4 regenerates on knit. Check the values
+# against the published table - the non-native analysis now runs on
+# species-level data, as elsewhere. Note iNEXT_all_NIS holds only SSU and
+# COI: all18S had too few non-native observations to interpolate.
+#========================================================================
+
+set.seed(163984)  #reproducible bootstrap CIs
+
 #estimate number of samples needed to achieve  50% coverage
-#estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "coverage", level = 0.50, conf = 0.95)
-
-#estimate number of samples needed to achieve 90% coverage
-#estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "coverage", level = 0.90, conf = 0.95)
-
-#estimate number of samples needed to achieve 95% coverage
-#estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "coverage", level = 0.95, conf = 0.95)
-
-#estimate number of samples needed to achieve 99% coverage
-#estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "coverage", level = 0.99, conf = 0.95)
-
-#estimate number of samples needed to achieve 100% coverage
-#estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "coverage", level = 1.0, conf = 0.95)
-
-
-
-#estimate coverage associated with sample size
-##estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "size", level = 1, conf = 0.95)
-
-#estimate coverage associated with sample size
-#estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "size", level = 2, conf = 0.95)
-
-#estimate coverage associated with sample size
-#estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "size", level = 3, conf = 0.95)
-
-#estimate coverage associated with sample size
-#estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "size", level = 4, conf = 0.95)
-
-#estimate coverage associated with sample size
-#estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "size", level = 5, conf = 0.95)
+estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "coverage", level = 0.50, conf = 0.95)
 ```
+
+    ##   Assemblage t      Method Order.q        SC       qD    qD.LCL   qD.UCL
+    ## 1        SSU 1 Rarefaction       0 0.5614035 1.200000 0.9315811 1.468419
+    ## 2        SSU 1 Rarefaction       1 0.5614035 1.200000 0.9380508 1.461949
+    ## 3        SSU 1 Rarefaction       2 0.5614035 1.200000 0.9431835 1.456816
+    ## 4      Leray 1 Rarefaction       0 0.5227273 2.933333 2.3090742 3.557592
+    ## 5      Leray 1 Rarefaction       1 0.5227273 2.933333 2.3271026 3.539564
+    ## 6      Leray 1 Rarefaction       2 0.5227273 2.933333 2.3426189 3.524048
+
+``` r
+#estimate number of samples needed to achieve 90% coverage
+estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "coverage", level = 0.90, conf = 0.95)
+```
+
+    ##   Assemblage         t      Method Order.q  SC       qD   qD.LCL    qD.UCL
+    ## 1        SSU  9.558621 Rarefaction       0 0.9 3.425579 2.459307  4.391852
+    ## 2        SSU  9.558621 Rarefaction       1 0.9 2.448214 1.809279  3.087149
+    ## 3        SSU  9.558621 Rarefaction       2 0.9 1.975619 1.441740  2.509499
+    ## 4      Leray 11.306675 Rarefaction       0 0.9 8.965717 3.367054 14.564380
+    ## 5      Leray 11.306675 Rarefaction       1 0.9 6.431870 4.034132  8.829609
+    ## 6      Leray 11.306675 Rarefaction       2 0.9 5.191723 3.791924  6.591521
+
+``` r
+#estimate number of samples needed to achieve 95% coverage
+estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "coverage", level = 0.95, conf = 0.95)
+```
+
+    ## Warning in FUN(X[[i]], ...): The maximum size of the extrapolation exceeds
+    ## double reference sample size, the results for q = 0 may be subject to large
+    ## prediction bias.
+
+    ##   Assemblage        t        Method Order.q        SC        qD   qD.LCL
+    ## 1        SSU 13.57868   Rarefaction       0 0.9499999  3.810660 2.553916
+    ## 2        SSU 13.57868   Rarefaction       1 0.9499999  2.575869 1.850796
+    ## 3        SSU 13.57868   Rarefaction       2 0.9499999  2.021070 1.393422
+    ## 4      Leray 31.03661 Extrapolation       0 0.9500000 13.213333 1.121295
+    ## 5      Leray 31.03661 Extrapolation       1 0.9500000  7.376419 4.230639
+    ## 6      Leray 31.03661 Extrapolation       2 0.9500000  5.451228 4.096431
+    ##      qD.UCL
+    ## 1  5.067405
+    ## 2  3.300941
+    ## 3  2.648719
+    ## 4 25.305371
+    ## 5 10.522199
+    ## 6  6.806026
+
+``` r
+#estimate number of samples needed to achieve 99% coverage
+estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "coverage", level = 0.99, conf = 0.95)
+```
+
+    ## Warning in FUN(X[[i]], ...): The maximum size of the extrapolation exceeds
+    ## double reference sample size, the results for q = 0 may be subject to large
+    ## prediction bias.
+
+    ##   Assemblage        t        Method Order.q   SC        qD   qD.LCL    qD.UCL
+    ## 1        SSU 17.86000   Rarefaction       0 0.99  3.986526 2.909165  5.063887
+    ## 2        SSU 17.86000   Rarefaction       1 0.99  2.649677 2.020064  3.279291
+    ## 3        SSU 17.86000   Rarefaction       2 0.99  2.047886 1.468275  2.627496
+    ## 4      Leray 76.90088 Extrapolation       0 0.99 16.616000 4.183764 29.048236
+    ## 5      Leray 76.90088 Extrapolation       1 0.99  7.886981 5.439924 10.334038
+    ## 6      Leray 76.90088 Extrapolation       2 0.99  5.545750 4.493982  6.597517
+
+``` r
+#estimate number of samples needed to achieve 100% coverage
+estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "coverage", level = 1.0, conf = 0.95)
+```
+
+    ## Warning in FUN(X[[i]], ...): The maximum size of the extrapolation exceeds
+    ## double reference sample size, the results for q = 0 may be subject to large
+    ## prediction bias.
+
+    ##   Assemblage   t        Method Order.q SC        qD   qD.LCL    qD.UCL
+    ## 1        SSU  20      Observed       0  1  4.000000 2.515797  5.484203
+    ## 2        SSU  20      Observed       1  1  2.672696 2.048657  3.296735
+    ## 3        SSU  20      Observed       2  1  2.057143 1.430701  2.683585
+    ## 4      Leray Inf Extrapolation       0  1 17.466667 4.120142 30.813191
+    ## 5      Leray Inf Extrapolation       1  1  7.948086 5.448971 10.447201
+    ## 6      Leray Inf Extrapolation       2  1  5.611594 4.313164  6.910024
+
+``` r
+#estimate coverage associated with sample size
+estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "size", level = 1, conf = 0.95)
+```
+
+    ##   Assemblage t      Method Order.q        SC       qD    qD.LCL   qD.UCL
+    ## 1        SSU 1 Rarefaction       0 0.5614035 1.200000 0.9394016 1.460598
+    ## 2        SSU 1 Rarefaction       1 0.5614035 1.200000 0.9394016 1.460598
+    ## 3        SSU 1 Rarefaction       2 0.5614035 1.200000 0.9394016 1.460598
+    ## 4      Leray 1 Rarefaction       0 0.5227273 2.933333 2.3212088 3.545458
+    ## 5      Leray 1 Rarefaction       1 0.5227273 2.933333 2.3212088 3.545458
+    ## 6      Leray 1 Rarefaction       2 0.5227273 2.933333 2.3212088 3.545458
+
+``` r
+#estimate coverage associated with sample size
+estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "size", level = 2, conf = 0.95)
+```
+
+    ##   Assemblage t      Method Order.q        SC       qD   qD.LCL   qD.UCL
+    ## 1        SSU 2 Rarefaction       0 0.7105263 1.726316 1.319286 2.133345
+    ## 2        SSU 2 Rarefaction       1 0.7105263 1.626342 1.243922 2.008762
+    ## 3        SSU 2 Rarefaction       2 0.7105263 1.537079 1.177910 1.896248
+    ## 4      Leray 2 Rarefaction       0 0.6775724 4.333333 3.489563 5.177103
+    ## 5      Leray 2 Rarefaction       1 0.6775724 4.083521 3.288242 4.878800
+    ## 6      Leray 2 Rarefaction       2 0.6775724 3.852736 3.105166 4.600306
+
+``` r
+#estimate coverage associated with sample size
+estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "size", level = 3, conf = 0.95)
+```
+
+    ##   Assemblage t      Method Order.q        SC       qD   qD.LCL   qD.UCL
+    ## 1        SSU 3 Rarefaction       0 0.7605779 2.073684 1.485988 2.661381
+    ## 2        SSU 3 Rarefaction       1 0.7605779 1.861289 1.342288 2.380290
+    ## 3        SSU 3 Rarefaction       2 0.7605779 1.695868 1.236158 2.155578
+    ## 4      Leray 3 Rarefaction       0 0.7552448 5.279121 4.204776 6.353466
+    ## 5      Leray 3 Rarefaction       1 0.7552448 4.739497 3.767167 5.711827
+    ## 6      Leray 3 Rarefaction       2 0.7552448 4.302222 3.422343 5.182101
+
+``` r
+#estimate coverage associated with sample size
+estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "size", level = 4, conf = 0.95)
+```
+
+    ##   Assemblage t      Method Order.q        SC       qD   qD.LCL   qD.UCL
+    ## 1        SSU 4 Rarefaction       0 0.7899897 2.360991 1.664087 3.057894
+    ## 2        SSU 4 Rarefaction       1 0.7899897 2.021447 1.424121 2.618773
+    ## 3        SSU 4 Rarefaction       2 0.7899897 1.788235 1.266641 2.309830
+    ## 4      Leray 4 Rarefaction       0 0.8024930 5.997070 4.699585 7.294554
+    ## 5      Leray 4 Rarefaction       1 0.8024930 5.173560 4.057075 6.290045
+    ## 6      Leray 4 Rarefaction       2 0.8024930 4.568732 3.601040 5.536423
+
+``` r
+#estimate coverage associated with sample size
+estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "size", level = 5, conf = 0.95)
+```
+
+    ##   Assemblage t      Method Order.q        SC       qD   qD.LCL   qD.UCL
+    ## 1        SSU 5 Rarefaction       0 0.8145855 2.613003 1.852888 3.373118
+    ## 2        SSU 5 Rarefaction       1 0.8145855 2.141240 1.481666 2.800814
+    ## 3        SSU 5 Rarefaction       2 0.8145855 1.848649 1.276177 2.421120
+    ## 4      Leray 5 Rarefaction       0 0.8328490 6.576424 4.949756 8.203091
+    ## 5      Leray 5 Rarefaction       1 0.8328490 5.485797 4.201116 6.770478
+    ## 6      Leray 5 Rarefaction       2 0.8328490 4.745098 3.696298 5.793898
 
 # 12 Make species-level table for each dataset
 
@@ -11365,282 +12354,77 @@ tax_table(Leray_rare_ASV) <- tax_table(Leray_rare_ASV) %>%
                 Phylum == 'Eukaryota_kingdom_phylum' &
                 Class == 'Dinophyceae', 
                           "Myzozoa", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 #Replace Eukaryota_kingdom_phylum with Ochrophyta when Class = Raphidophyceae 
 tax_table(Leray_rare_ASV) <- tax_table(Leray_rare_ASV) %>%
   tax_mutate(Phylum = ifelse(
                 Phylum == 'Eukaryota_kingdom_phylum' &
                 Class == 'Raphidophyceae', 
                           "Ochrophyta", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 tax_table(Leray_rare_ASV) <- tax_table(Leray_rare_ASV) %>%
   tax_mutate(Phylum = ifelse(
                 Phylum == 'Metazoa Kingdom' &
                 Class == 'Metazoa Kingdom', 
                           "Un. Animalia Phylum", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 #Replace phylum level name with Heterokontophyta when class = Coscinodiscophytina, Coscinodiscophyceae, or Mediophyceae
 tax_table(Leray_rare_ASV) <- tax_table(Leray_rare_ASV) %>%
   tax_mutate(Phylum = ifelse(
                 Phylum == 'Bacillariophyta' &
                 Class == 'Coscinodiscophyceae', 
                           "Heterokontophyta", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 tax_table(Leray_rare_ASV) <- tax_table(Leray_rare_ASV) %>%
   tax_mutate(Phylum = ifelse(
                 Phylum == 'Bacillariophyta' &
                 Class == 'Bacillariophyceae', 
                           "Heterokontophyta", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 tax_table(Leray_rare_ASV) <- tax_table(Leray_rare_ASV) %>%
   tax_mutate(Phylum = ifelse(
                 Phylum == 'Bacillariophyta' &
                 Class == 'Mediophyceae', 
                           "Heterokontophyta", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 tax_table(SSU_rare_ASV) <- tax_table(SSU_rare_ASV) %>%
   tax_mutate(Phylum = ifelse(
                 Phylum == 'Diatomea' &
                 Class == 'Coscinodiscophytina', 
                           "Heterokontophyta", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 tax_table(SSU_rare_ASV) <- tax_table(SSU_rare_ASV) %>%
   tax_mutate(Phylum = ifelse(
                 Phylum == 'Diatomea' &
                 Class == 'Bacillariophyceae', 
                           "Heterokontophyta", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 tax_table(all18S_rare_ASV) <- tax_table(all18S_rare_ASV) %>%
   tax_mutate(Phylum = ifelse(
                 Phylum == 'Diatomea' &
                 Class == 'Coscinodiscophytina', 
                           "Heterokontophyta", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 #If genus = Chaetoceros and Phylum = Diatomea, make Phylum Heterokontophyta
 tax_table(SSU_rare_ASV) <- tax_table(SSU_rare_ASV) %>%
   tax_mutate(Phylum = ifelse(
                 Phylum == 'Diatomea' &
                 Genus == 'Chaetoceros', 
                           "Heterokontophyta", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 tax_table(all18S_rare_ASV) <- tax_table(all18S_rare_ASV) %>%
   tax_mutate(Phylum = ifelse(
                 Phylum == 'Diatomea' &
                 Genus == 'Chaetoceros', 
                           "Heterokontophyta", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 #If class = Mediophyceae (no genus or species level assignment given) then Phylum should be Ochrophyta
 tax_table(SSU_rare_ASV) <- tax_table(SSU_rare_ASV) %>%
   tax_mutate(Phylum = ifelse(
                 Phylum == 'Diatomea' &
                 Class == 'Mediophyceae', 
                           "Heterokontophyta", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 #If phylum level = Diatomea with no lower level taxonomic assignment, 
 
 
@@ -11650,347 +12434,93 @@ tax_table(SSU_rare_ASV) <- tax_table(SSU_rare_ASV) %>%
                 Phylum == 'd__Eukaryota Kingdom' &
                 Class == 'd__Eukaryota Kingdom', 
                           "Un. Eukaryota Phylum", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 tax_table(SSU_rare_ASV) <- tax_table(SSU_rare_ASV) %>%
   tax_mutate(Phylum = ifelse(
                 Phylum == 'Animalia' &
                 Species == 'Anthopleura_elegantissima', 
                           "Cnidaria", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 tax_table(SSU_rare_ASV) <- tax_table(SSU_rare_ASV) %>%
   tax_mutate(Phylum = ifelse(
                 Phylum == 'Vertebrata' &
                 Class == 'Actinopterygii', 
                           "Chordata", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 tax_table(SSU_rare_ASV) <- tax_table(SSU_rare_ASV) %>%
   tax_mutate(Phylum = ifelse(
                 Phylum == 'Nematozoa' &
                 Class == 'Nematozoa Phylum', 
                           "Nematoda", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 tax_table(SSU_rare_ASV) <- tax_table(SSU_rare_ASV) %>%
   tax_mutate(Phylum = ifelse(
                 Phylum == 'Lophophorata' &
                 Class == 'Phoroniformea', 
                           "Phoronida", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 tax_table(SSU_rare_ASV) <- tax_table(SSU_rare_ASV) %>%
   tax_mutate(Phylum = ifelse(
                 Phylum == 'Prymnesiophyceae' &
                 Class == 'Prymnesiophyceae', 
                           "Haptophyta", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 tax_table(SSU_rare_ASV) <- tax_table(SSU_rare_ASV) %>%
   tax_mutate(Phylum = ifelse(
                 Phylum == 'Dinoflagellata' &
                 Class == 'Dinophyceae', 
                           "Myzozoa", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 tax_table(SSU_rare_ASV) <- tax_table(SSU_rare_ASV) %>%
   tax_mutate(Phylum = ifelse(
                 Phylum == 'Dinoflagellata' &
                 Class == 'Dinophyceae', 
                           "Myzozoa", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 tax_table(SSU_rare_ASV) <- tax_table(SSU_rare_ASV) %>%
   tax_mutate(Phylum = ifelse(
                 Phylum == 'Protalveolata' &
                 Class == 'Syndiniales', 
                           "Myzozoa", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 #all18S replacements
 tax_table(all18S_rare_ASV) <- tax_table(all18S_rare_ASV) %>%
   tax_mutate(Phylum = ifelse(
                 Phylum == 'Vertebrata' &
                 Class == 'Actinopterygii', 
                           "Chordata", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 tax_table(all18S_rare_ASV) <- tax_table(all18S_rare_ASV) %>%
   tax_mutate(Phylum = ifelse(
                 Phylum == 'Nematozoa' &
                 Class == 'Chromadorea', 
                           "Nematoda", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 tax_table(all18S_rare_ASV) <- tax_table(all18S_rare_ASV) %>%
   tax_mutate(Phylum = ifelse(
                 Phylum == 'Prymnesiophyceae' &
                 Class == 'Prymnesiophyceae', 
                           "Haptophyta", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 tax_table(all18S_rare_ASV) <- tax_table(all18S_rare_ASV) %>%
   tax_mutate(Phylum = ifelse(
                 Phylum == 'Tunicata' &
                 Class == 'Ascidiacea', 
                           "Chordata", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 tax_table(all18S_rare_ASV) <- tax_table(all18S_rare_ASV) %>%
   tax_mutate(Phylum = ifelse(
                 Phylum == 'Dinoflagellata' &
                 Class == 'Dinophyceae', 
                           "Myzozoa", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 tax_table(all18S_rare_ASV) <- tax_table(all18S_rare_ASV) %>%
   tax_mutate(Phylum = ifelse(
                 Phylum == 'Diatomea' &
                 Species == 'Ditylum_brightwellii', 
                           "Heterokontophyta", as.character(Phylum)))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 #Double check the taxonomy tables
 View(tax_table(all18S_rare_ASV))
 View(tax_table(SSU_rare_ASV))
@@ -12039,65 +12569,14 @@ write.csv(Leray_species_final_df,"R output/Leray_ASV.csv", row.names = FALSE)
 #Use tax_mutate to edit the species level names
 tax_table(all18S_rare_ASV) <- tax_table(all18S_rare_ASV) %>%
   tax_mutate(Species=gsub("_", " ", Species))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 tax_table(SSU_rare_ASV) <- tax_table(SSU_rare_ASV) %>%
   tax_mutate(Species=gsub("_", " ", Species))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 tax_table(Leray_rare_ASV) <- tax_table(Leray_rare_ASV) %>%
   tax_mutate(Species=gsub("_", " ", Species))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 #Calculate average community composition for each marker
 all18S_species <- all18S_rare_ASV %>%
   transform_sample_counts(function(x) {x/sum(x)}) %>% #Transform to rel. abundance
@@ -12110,23 +12589,14 @@ all18S_species <- all18S_rare_ASV %>%
   arrange(Species)
 ```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## `summarise()` has grouped output by 'Kingdom', 'Phylum', 'Class', 'Order',
-    ## 'Family', 'Genus', 'Species'. You can override using the `.groups` argument.
+    ## `summarise()` has regrouped the output.
+    ## ℹ Summaries were computed grouped by Kingdom, Phylum, Class, Order, Family,
+    ##   Genus, Species, and OTU.
+    ## ℹ Output is grouped by Kingdom, Phylum, Class, Order, Family, Genus, and
+    ##   Species.
+    ## ℹ Use `summarise(.groups = "drop_last")` to silence this message.
+    ## ℹ Use `summarise(.by = c(Kingdom, Phylum, Class, Order, Family, Genus, Species,
+    ##   OTU))` for per-operation grouping (`?dplyr::dplyr_by`) instead.
 
 ``` r
 SSU_species <- SSU_rare_ASV %>%
@@ -12140,15 +12610,14 @@ SSU_species <- SSU_rare_ASV %>%
   arrange(Species)
 ```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## `summarise()` has grouped output by 'Kingdom', 'Phylum', 'Class', 'Order', 'Family', 'Genus', 'Species'. You can override using the `.groups` argument.
+    ## `summarise()` has regrouped the output.
+    ## ℹ Summaries were computed grouped by Kingdom, Phylum, Class, Order, Family,
+    ##   Genus, Species, and OTU.
+    ## ℹ Output is grouped by Kingdom, Phylum, Class, Order, Family, Genus, and
+    ##   Species.
+    ## ℹ Use `summarise(.groups = "drop_last")` to silence this message.
+    ## ℹ Use `summarise(.by = c(Kingdom, Phylum, Class, Order, Family, Genus, Species,
+    ##   OTU))` for per-operation grouping (`?dplyr::dplyr_by`) instead.
 
 ``` r
 Leray_species <- Leray_rare_ASV %>%
@@ -12162,15 +12631,14 @@ Leray_species <- Leray_rare_ASV %>%
   arrange(Species)
 ```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-    ## `summarise()` has grouped output by 'Kingdom', 'Phylum', 'Class', 'Order', 'Family', 'Genus', 'Species'. You can override using the `.groups` argument.
+    ## `summarise()` has regrouped the output.
+    ## ℹ Summaries were computed grouped by Kingdom, Phylum, Class, Order, Family,
+    ##   Genus, Species, and OTU.
+    ## ℹ Output is grouped by Kingdom, Phylum, Class, Order, Family, Genus, and
+    ##   Species.
+    ## ℹ Use `summarise(.groups = "drop_last")` to silence this message.
+    ## ℹ Use `summarise(.by = c(Kingdom, Phylum, Class, Order, Family, Genus, Species,
+    ##   OTU))` for per-operation grouping (`?dplyr::dplyr_by`) instead.
 
 ``` r
 #Remove 'Unassigned Kingdom' and similar, since these can't be accurately compared across datasets
@@ -12262,129 +12730,168 @@ species_Leray_filt <- species_Leray_filt %>%
              "Spiochaetopterus Genus", "Tubulanus Genus", "Carcinonemertes Genus"))
 ```
 
+## 13.1 Proportion of ASVs with a species-level assignment
+
+The percentages reported in the Results. Denominator is every ASV
+retained in the rarefied dataset for that marker; numerator is those
+whose Species label is a binomial, using the same `is_species_label()`
+test applied elsewhere.
+
+``` r
+asv_assignment_rate <- function(ps, marker) {
+  ps <- prune_taxa(taxa_sums(ps) > 0, ps)
+  lab <- as.character(tax_table(ps)[, "Species"])
+  data.frame(Marker         = marker,
+             ASVs_total     = ntaxa(ps),
+             ASVs_species   = sum(is_species_label(lab)),
+             Percent        = round(sum(is_species_label(lab)) / ntaxa(ps) * 100, 1))
+}
+
+asv_assignment <- bind_rows(
+  asv_assignment_rate(all18S_rare_ASV, "all18S"),
+  asv_assignment_rate(SSU_rare_ASV,    "SSU"),
+  asv_assignment_rate(Leray_rare_ASV,  "COI"))
+
+knitr::kable(asv_assignment,
+             caption = "Proportion of ASVs given a species-level assignment") %>%
+  kableExtra::kable_styling("striped")
+```
+
+<table class="table table-striped" style="color: black; margin-left: auto; margin-right: auto;">
+
+<caption>
+
+Proportion of ASVs given a species-level assignment
+</caption>
+
+<thead>
+
+<tr>
+
+<th style="text-align:left;">
+
+Marker
+</th>
+
+<th style="text-align:right;">
+
+ASVs_total
+</th>
+
+<th style="text-align:right;">
+
+ASVs_species
+</th>
+
+<th style="text-align:right;">
+
+Percent
+</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:right;">
+
+1165
+</td>
+
+<td style="text-align:right;">
+
+207
+</td>
+
+<td style="text-align:right;">
+
+17.8
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+SSU
+</td>
+
+<td style="text-align:right;">
+
+281
+</td>
+
+<td style="text-align:right;">
+
+83
+</td>
+
+<td style="text-align:right;">
+
+29.5
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+COI
+</td>
+
+<td style="text-align:right;">
+
+1281
+</td>
+
+<td style="text-align:right;">
+
+284
+</td>
+
+<td style="text-align:right;">
+
+22.2
+</td>
+
+</tr>
+
+</tbody>
+
+</table>
+
+``` r
+write.csv(asv_assignment, "R output/asv_species_assignment_rate.csv", row.names = FALSE)
+```
+
 # 14 Filter ASVs for NIS to get individual ASVs for each NIS
 
 ``` r
 #Use tax_mutate to edit the species level names
 tax_table(all18S_rare_ASV) <- tax_table(all18S_rare_ASV) %>%
   tax_mutate(Species=gsub("_", " ", Species))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 tax_table(SSU_rare_ASV) <- tax_table(SSU_rare_ASV) %>%
   tax_mutate(Species=gsub("_", " ", Species))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 tax_table(Leray_rare_ASV) <- tax_table(Leray_rare_ASV) %>%
   tax_mutate(Species=gsub("_", " ", Species))
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 #Filter phyloseq objects based on NIS list
 all18S_ASV_rare_NIS <- subset_taxa(all18S_rare_ASV, Species %in% NIS_chr)
-```
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 SSU_ASV_rare_NIS <- subset_taxa(SSU_rare_ASV, Species %in% NIS_chr)
-```
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 Leray_ASV_rare_NIS <- subset_taxa(Leray_rare_ASV, Species %in% NIS_chr)
-```
 
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-    ## Found more than one class "phylo" in cache; using the first, from namespace 'phyloseq'
-
-    ## Also defined by 'tidytree'
-
-``` r
 #View tax_table of phyloseq objects
 View(tax_table(all18S_ASV_rare_NIS))
 View(tax_table(SSU_ASV_rare_NIS))
@@ -12395,3 +12902,6345 @@ View(otu_table(all18S_ASV_rare_NIS))
 View(otu_table(SSU_ASV_rare_NIS))
 View(otu_table(Leray_ASV_rare_NIS))
 ```
+
+# 15 Table S3
+
+Non-native species-level assignments for each marker, listing every
+contributing ASV with its Feature ID, the classifier confidence for that
+assignment, and read counts. `Confidence` is the QIIME2
+`classify-sklearn` naive Bayes confidence value for the taxonomic
+assignment of that ASV (range 0-1, minimum 0.7 because that is the
+threshold at which assignments were made). It is NOT a confidence
+interval.
+
+Phylum labels are taken from the reference database and corrected where
+they conflict with the World Register of Marine Species (WoRMS).
+
+``` r
+#========================================================================
+# SUPPLEMENTARY TABLE S3
+# Non-native species-level assignments per marker: every contributing ASV with
+# its Feature ID, classifier confidence, and read counts. Also prints a
+# recomputed Table 5 and the number of UNIQUE non-native species across markers
+# (13), which is the figure Reviewer 2's comment turns on.
+# Output: R output/Table_S3_non_native_ASVs.csv and
+#         R output/Table_S3_non_native_species.csv
+#========================================================================
+
+#Classifier confidence per ASV, read directly from the QIIME2 taxonomy artifacts
+#(qza_to_phyloseq discards the Confidence column)
+tax_confidence <- function(path, marker) {
+  read_qza(path)$data %>%
+    transmute(Marker     = marker,
+              Feature_ID = as.character(Feature.ID),
+              Confidence = round(as.numeric(Confidence), 3))
+}
+
+confidence_all <- bind_rows(
+  tax_confidence("Input files/BW-all18S-taxonomy-rescript-naive-bayes-classified.qza", "all18S"),
+  tax_confidence("Input files/BW-SSU-taxonomy-rescript-naive-bayes-classified.qza",    "SSU"),
+  tax_confidence("Input files/BW-CO1-Leray-taxonomy-rescript-naive-bayes-classified.qza", "COI"))
+
+#Phylum corrections checked against WoRMS (marinespecies.org)
+phylum_fix <- c("Ciona intestinalis" = "Chordata")
+
+#One row per NIS ASV: taxonomy, rarefied reads, and number of samples detected in
+nis_asvs <- function(ps_rare, ps_raw, marker) {
+  nis <- subset_taxa(ps_rare, Species %in% NIS_chr)
+  if (ntaxa(nis) == 0) return(NULL)
+
+  melted <- psmelt(nis) %>%
+    group_by(Feature_ID = OTU, Phylum, Class, Order, Family, Genus, Species) %>%
+    dplyr::summarize(Reads_rarefied = sum(Abundance),
+                     Samples_detected = sum(Abundance > 0),
+                     .groups = "drop")
+
+  #Raw (pre-rarefaction) totals for the same ASVs, matched on Feature ID
+  raw_totals <- taxa_sums(ps_raw)
+  melted %>%
+    mutate(Marker = marker,
+           Reads_raw = as.numeric(raw_totals[Feature_ID]),
+           Phylum = ifelse(Species %in% names(phylum_fix),
+                           phylum_fix[Species], as.character(Phylum)))
+}
+
+table_S3 <- bind_rows(
+    nis_asvs(all18S_rare_ASV, all18S_physeq_fix, "all18S"),
+    nis_asvs(SSU_rare_ASV,    SSU_physeq_fix,    "SSU"),
+    nis_asvs(Leray_rare_ASV,  Leray_physeq_fix,  "COI")) %>%
+  left_join(confidence_all, by = c("Marker", "Feature_ID")) %>%
+  dplyr::select(Marker, Phylum, Class, Order, Family, Genus, Species,
+                Feature_ID, Confidence, Reads_rarefied, Reads_raw,
+                Samples_detected) %>%
+  arrange(Marker, Phylum, Species, desc(Reads_rarefied))
+
+knitr::kable(table_S3, caption = "Table S3. Non-native species-level assignments per marker") %>%
+  kableExtra::kable_styling("striped") %>%
+  kableExtra::scroll_box(width = "100%")
+```
+
+<div style="border: 1px solid #ddd; padding: 5px; overflow-x: scroll; width:100%; ">
+
+<table class="table table-striped" style="margin-left: auto; margin-right: auto;">
+
+<caption>
+
+Table S3. Non-native species-level assignments per marker
+</caption>
+
+<thead>
+
+<tr>
+
+<th style="text-align:left;">
+
+Marker
+</th>
+
+<th style="text-align:left;">
+
+Phylum
+</th>
+
+<th style="text-align:left;">
+
+Class
+</th>
+
+<th style="text-align:left;">
+
+Order
+</th>
+
+<th style="text-align:left;">
+
+Family
+</th>
+
+<th style="text-align:left;">
+
+Genus
+</th>
+
+<th style="text-align:left;">
+
+Species
+</th>
+
+<th style="text-align:left;">
+
+Feature_ID
+</th>
+
+<th style="text-align:right;">
+
+Confidence
+</th>
+
+<th style="text-align:right;">
+
+Reads_rarefied
+</th>
+
+<th style="text-align:right;">
+
+Reads_raw
+</th>
+
+<th style="text-align:right;">
+
+Samples_detected
+</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+<tr>
+
+<td style="text-align:left;">
+
+COI
+</td>
+
+<td style="text-align:left;">
+
+Annelida
+</td>
+
+<td style="text-align:left;">
+
+Polychaeta
+</td>
+
+<td style="text-align:left;">
+
+Sabellida
+</td>
+
+<td style="text-align:left;">
+
+Serpulidae
+</td>
+
+<td style="text-align:left;">
+
+Hydroides
+</td>
+
+<td style="text-align:left;">
+
+Hydroides elegans
+</td>
+
+<td style="text-align:left;">
+
+69f146e25359278c21051711e948ce58
+</td>
+
+<td style="text-align:right;">
+
+1.000
+</td>
+
+<td style="text-align:right;">
+
+7
+</td>
+
+<td style="text-align:right;">
+
+12
+</td>
+
+<td style="text-align:right;">
+
+2
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+COI
+</td>
+
+<td style="text-align:left;">
+
+Annelida
+</td>
+
+<td style="text-align:left;">
+
+Polychaeta
+</td>
+
+<td style="text-align:left;">
+
+Phyllodocida
+</td>
+
+<td style="text-align:left;">
+
+Syllidae
+</td>
+
+<td style="text-align:left;">
+
+Myrianida
+</td>
+
+<td style="text-align:left;">
+
+Myrianida pentadentata
+</td>
+
+<td style="text-align:left;">
+
+bcf1bf2e180c1d5d6076bcb96115c3d5
+</td>
+
+<td style="text-align:right;">
+
+1.000
+</td>
+
+<td style="text-align:right;">
+
+820
+</td>
+
+<td style="text-align:right;">
+
+1512
+</td>
+
+<td style="text-align:right;">
+
+2
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+COI
+</td>
+
+<td style="text-align:left;">
+
+Annelida
+</td>
+
+<td style="text-align:left;">
+
+Polychaeta
+</td>
+
+<td style="text-align:left;">
+
+Phyllodocida
+</td>
+
+<td style="text-align:left;">
+
+Syllidae
+</td>
+
+<td style="text-align:left;">
+
+Myrianida
+</td>
+
+<td style="text-align:left;">
+
+Myrianida pentadentata
+</td>
+
+<td style="text-align:left;">
+
+a653ebdfff2abe254a4604bd5f6bfe3e
+</td>
+
+<td style="text-align:right;">
+
+0.999
+</td>
+
+<td style="text-align:right;">
+
+40
+</td>
+
+<td style="text-align:right;">
+
+79
+</td>
+
+<td style="text-align:right;">
+
+2
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+COI
+</td>
+
+<td style="text-align:left;">
+
+Annelida
+</td>
+
+<td style="text-align:left;">
+
+Polychaeta
+</td>
+
+<td style="text-align:left;">
+
+Spionida
+</td>
+
+<td style="text-align:left;">
+
+Spionidae
+</td>
+
+<td style="text-align:left;">
+
+Pseudopolydora
+</td>
+
+<td style="text-align:left;">
+
+Pseudopolydora paucibranchiata
+</td>
+
+<td style="text-align:left;">
+
+047a88da022200bb823c845961dcc600
+</td>
+
+<td style="text-align:right;">
+
+1.000
+</td>
+
+<td style="text-align:right;">
+
+2
+</td>
+
+<td style="text-align:right;">
+
+3
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+COI
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Thecostraca
+</td>
+
+<td style="text-align:left;">
+
+Balanomorpha
+</td>
+
+<td style="text-align:left;">
+
+Balanidae
+</td>
+
+<td style="text-align:left;">
+
+Amphibalanus
+</td>
+
+<td style="text-align:left;">
+
+Amphibalanus amphitrite
+</td>
+
+<td style="text-align:left;">
+
+37a0a4b86e4fc2e8883e403c37272f4a
+</td>
+
+<td style="text-align:right;">
+
+1.000
+</td>
+
+<td style="text-align:right;">
+
+3
+</td>
+
+<td style="text-align:right;">
+
+7
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+COI
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Hexanauplia
+</td>
+
+<td style="text-align:left;">
+
+Cyclopoida
+</td>
+
+<td style="text-align:left;">
+
+Oithonidae
+</td>
+
+<td style="text-align:left;">
+
+Oithona
+</td>
+
+<td style="text-align:left;">
+
+Oithona davisae
+</td>
+
+<td style="text-align:left;">
+
+cc8f7393e761b3bea6269d79e358e085
+</td>
+
+<td style="text-align:right;">
+
+1.000
+</td>
+
+<td style="text-align:right;">
+
+9
+</td>
+
+<td style="text-align:right;">
+
+7
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+COI
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Hexanauplia
+</td>
+
+<td style="text-align:left;">
+
+Cyclopoida
+</td>
+
+<td style="text-align:left;">
+
+Oithonidae
+</td>
+
+<td style="text-align:left;">
+
+Oithona
+</td>
+
+<td style="text-align:left;">
+
+Oithona davisae
+</td>
+
+<td style="text-align:left;">
+
+a7d1f80825fdce903975113abdef1d3d
+</td>
+
+<td style="text-align:right;">
+
+1.000
+</td>
+
+<td style="text-align:right;">
+
+8
+</td>
+
+<td style="text-align:right;">
+
+26
+</td>
+
+<td style="text-align:right;">
+
+3
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+COI
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Hexanauplia
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomidae
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus marinus
+</td>
+
+<td style="text-align:left;">
+
+0d2aafdc27a44feb4e88f2b6ff6b83fb
+</td>
+
+<td style="text-align:right;">
+
+1.000
+</td>
+
+<td style="text-align:right;">
+
+1453
+</td>
+
+<td style="text-align:right;">
+
+2042
+</td>
+
+<td style="text-align:right;">
+
+12
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+COI
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Hexanauplia
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomidae
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus marinus
+</td>
+
+<td style="text-align:left;">
+
+edf230d3cfdfe5fdfe08398b323e331e
+</td>
+
+<td style="text-align:right;">
+
+1.000
+</td>
+
+<td style="text-align:right;">
+
+393
+</td>
+
+<td style="text-align:right;">
+
+629
+</td>
+
+<td style="text-align:right;">
+
+6
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+COI
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Hexanauplia
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomidae
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus marinus
+</td>
+
+<td style="text-align:left;">
+
+c53143a88d02fe4cb7ded96615189f96
+</td>
+
+<td style="text-align:right;">
+
+1.000
+</td>
+
+<td style="text-align:right;">
+
+209
+</td>
+
+<td style="text-align:right;">
+
+318
+</td>
+
+<td style="text-align:right;">
+
+3
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+COI
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Hexanauplia
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomidae
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus marinus
+</td>
+
+<td style="text-align:left;">
+
+9c53f25d7154a3bfeab2f24c67c265de
+</td>
+
+<td style="text-align:right;">
+
+1.000
+</td>
+
+<td style="text-align:right;">
+
+155
+</td>
+
+<td style="text-align:right;">
+
+173
+</td>
+
+<td style="text-align:right;">
+
+2
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+COI
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Hexanauplia
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomidae
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus marinus
+</td>
+
+<td style="text-align:left;">
+
+d66498164ed69f576ae1c39a669ea895
+</td>
+
+<td style="text-align:right;">
+
+1.000
+</td>
+
+<td style="text-align:right;">
+
+40
+</td>
+
+<td style="text-align:right;">
+
+54
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+COI
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Hexanauplia
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomidae
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus marinus
+</td>
+
+<td style="text-align:left;">
+
+544c270523ae14923f645a750c8dfab9
+</td>
+
+<td style="text-align:right;">
+
+1.000
+</td>
+
+<td style="text-align:right;">
+
+3
+</td>
+
+<td style="text-align:right;">
+
+9
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+COI
+</td>
+
+<td style="text-align:left;">
+
+Bryozoa
+</td>
+
+<td style="text-align:left;">
+
+Gymnolaemata
+</td>
+
+<td style="text-align:left;">
+
+Cheilostomatida
+</td>
+
+<td style="text-align:left;">
+
+Membraniporidae
+</td>
+
+<td style="text-align:left;">
+
+Membranipora
+</td>
+
+<td style="text-align:left;">
+
+Membranipora membranacea
+</td>
+
+<td style="text-align:left;">
+
+359e6ca0da39a64e0e205dc2b0aadc9e
+</td>
+
+<td style="text-align:right;">
+
+0.945
+</td>
+
+<td style="text-align:right;">
+
+30
+</td>
+
+<td style="text-align:right;">
+
+28
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+COI
+</td>
+
+<td style="text-align:left;">
+
+Chordata
+</td>
+
+<td style="text-align:left;">
+
+Actinopteri
+</td>
+
+<td style="text-align:left;">
+
+Clupeiformes
+</td>
+
+<td style="text-align:left;">
+
+Clupeidae
+</td>
+
+<td style="text-align:left;">
+
+Dorosoma
+</td>
+
+<td style="text-align:left;">
+
+Dorosoma cepedianum
+</td>
+
+<td style="text-align:left;">
+
+814aa35f82a0c7044f0b4e1d68d21bdd
+</td>
+
+<td style="text-align:right;">
+
+0.940
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+<td style="text-align:right;">
+
+2
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+COI
+</td>
+
+<td style="text-align:left;">
+
+Mollusca
+</td>
+
+<td style="text-align:left;">
+
+Gastropoda
+</td>
+
+<td style="text-align:left;">
+
+Cephalaspidea
+</td>
+
+<td style="text-align:left;">
+
+Philinidae
+</td>
+
+<td style="text-align:left;">
+
+Philine
+</td>
+
+<td style="text-align:left;">
+
+Philine auriformis
+</td>
+
+<td style="text-align:left;">
+
+5e2b8ef539876d9c37bdfdbf797959f2
+</td>
+
+<td style="text-align:right;">
+
+1.000
+</td>
+
+<td style="text-align:right;">
+
+13
+</td>
+
+<td style="text-align:right;">
+
+14
+</td>
+
+<td style="text-align:right;">
+
+2
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+COI
+</td>
+
+<td style="text-align:left;">
+
+Mollusca
+</td>
+
+<td style="text-align:left;">
+
+Gastropoda
+</td>
+
+<td style="text-align:left;">
+
+Cephalaspidea
+</td>
+
+<td style="text-align:left;">
+
+Philinidae
+</td>
+
+<td style="text-align:left;">
+
+Philine
+</td>
+
+<td style="text-align:left;">
+
+Philine auriformis
+</td>
+
+<td style="text-align:left;">
+
+0088fd1659cbed03babedf420ce8fcca
+</td>
+
+<td style="text-align:right;">
+
+0.999
+</td>
+
+<td style="text-align:right;">
+
+8
+</td>
+
+<td style="text-align:right;">
+
+14
+</td>
+
+<td style="text-align:right;">
+
+2
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+COI
+</td>
+
+<td style="text-align:left;">
+
+Mollusca
+</td>
+
+<td style="text-align:left;">
+
+Gastropoda
+</td>
+
+<td style="text-align:left;">
+
+Cephalaspidea
+</td>
+
+<td style="text-align:left;">
+
+Philinidae
+</td>
+
+<td style="text-align:left;">
+
+Philine
+</td>
+
+<td style="text-align:left;">
+
+Philine auriformis
+</td>
+
+<td style="text-align:left;">
+
+93968353e78cbde33ef1542359c07d26
+</td>
+
+<td style="text-align:right;">
+
+0.999
+</td>
+
+<td style="text-align:right;">
+
+7
+</td>
+
+<td style="text-align:right;">
+
+4
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+COI
+</td>
+
+<td style="text-align:left;">
+
+Mollusca
+</td>
+
+<td style="text-align:left;">
+
+Gastropoda
+</td>
+
+<td style="text-align:left;">
+
+Cephalaspidea
+</td>
+
+<td style="text-align:left;">
+
+Philinidae
+</td>
+
+<td style="text-align:left;">
+
+Philine
+</td>
+
+<td style="text-align:left;">
+
+Philine auriformis
+</td>
+
+<td style="text-align:left;">
+
+1748c13dbef4be5397d86ac3cb58bb91
+</td>
+
+<td style="text-align:right;">
+
+1.000
+</td>
+
+<td style="text-align:right;">
+
+5
+</td>
+
+<td style="text-align:right;">
+
+11
+</td>
+
+<td style="text-align:right;">
+
+2
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+COI
+</td>
+
+<td style="text-align:left;">
+
+Mollusca
+</td>
+
+<td style="text-align:left;">
+
+Bivalvia
+</td>
+
+<td style="text-align:left;">
+
+Cardiida
+</td>
+
+<td style="text-align:left;">
+
+Semelidae
+</td>
+
+<td style="text-align:left;">
+
+Theora
+</td>
+
+<td style="text-align:left;">
+
+Theora lubrica
+</td>
+
+<td style="text-align:left;">
+
+98fc6233e9aee07b3d1d86808be510b0
+</td>
+
+<td style="text-align:right;">
+
+1.000
+</td>
+
+<td style="text-align:right;">
+
+39
+</td>
+
+<td style="text-align:right;">
+
+68
+</td>
+
+<td style="text-align:right;">
+
+8
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+COI
+</td>
+
+<td style="text-align:left;">
+
+Mollusca
+</td>
+
+<td style="text-align:left;">
+
+Bivalvia
+</td>
+
+<td style="text-align:left;">
+
+Cardiida
+</td>
+
+<td style="text-align:left;">
+
+Semelidae
+</td>
+
+<td style="text-align:left;">
+
+Theora
+</td>
+
+<td style="text-align:left;">
+
+Theora lubrica
+</td>
+
+<td style="text-align:left;">
+
+6d7d0457fe7c46cc1d2ba20d5e6c4403
+</td>
+
+<td style="text-align:right;">
+
+1.000
+</td>
+
+<td style="text-align:right;">
+
+3
+</td>
+
+<td style="text-align:right;">
+
+4
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+SSU
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Maxillopoda
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus marinus
+</td>
+
+<td style="text-align:left;">
+
+6cc24d6367f6d9486fdee9ec6743d0f6
+</td>
+
+<td style="text-align:right;">
+
+0.958
+</td>
+
+<td style="text-align:right;">
+
+1052
+</td>
+
+<td style="text-align:right;">
+
+1792
+</td>
+
+<td style="text-align:right;">
+
+10
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+SSU
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Maxillopoda
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus marinus
+</td>
+
+<td style="text-align:left;">
+
+4a2f850526e9c4c4bcb28555c6bde4e6
+</td>
+
+<td style="text-align:right;">
+
+0.991
+</td>
+
+<td style="text-align:right;">
+
+542
+</td>
+
+<td style="text-align:right;">
+
+849
+</td>
+
+<td style="text-align:right;">
+
+3
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+SSU
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Maxillopoda
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus marinus
+</td>
+
+<td style="text-align:left;">
+
+d3bf937afe029c26fac9ab6b982d3b11
+</td>
+
+<td style="text-align:right;">
+
+0.871
+</td>
+
+<td style="text-align:right;">
+
+182
+</td>
+
+<td style="text-align:right;">
+
+328
+</td>
+
+<td style="text-align:right;">
+
+3
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+SSU
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Maxillopoda
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus marinus
+</td>
+
+<td style="text-align:left;">
+
+40f934c5d033632e89ea9af747f4f953
+</td>
+
+<td style="text-align:right;">
+
+0.991
+</td>
+
+<td style="text-align:right;">
+
+61
+</td>
+
+<td style="text-align:right;">
+
+115
+</td>
+
+<td style="text-align:right;">
+
+2
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+SSU
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Maxillopoda
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus marinus
+</td>
+
+<td style="text-align:left;">
+
+4cc20d275239115ace3d2cb1051774e7
+</td>
+
+<td style="text-align:right;">
+
+0.788
+</td>
+
+<td style="text-align:right;">
+
+2
+</td>
+
+<td style="text-align:right;">
+
+3
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+SSU
+</td>
+
+<td style="text-align:left;">
+
+Bryozoa
+</td>
+
+<td style="text-align:left;">
+
+Gymnolaemata
+</td>
+
+<td style="text-align:left;">
+
+Ctenostomatida
+</td>
+
+<td style="text-align:left;">
+
+Ctenostomatida
+</td>
+
+<td style="text-align:left;">
+
+Ctenostomatida
+</td>
+
+<td style="text-align:left;">
+
+Anguinella palmata
+</td>
+
+<td style="text-align:left;">
+
+0c1d1f50c103dd7481e016fede839aa3
+</td>
+
+<td style="text-align:right;">
+
+1.000
+</td>
+
+<td style="text-align:right;">
+
+7
+</td>
+
+<td style="text-align:right;">
+
+24
+</td>
+
+<td style="text-align:right;">
+
+3
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+SSU
+</td>
+
+<td style="text-align:left;">
+
+Bryozoa
+</td>
+
+<td style="text-align:left;">
+
+Gymnolaemata
+</td>
+
+<td style="text-align:left;">
+
+Ctenostomatida
+</td>
+
+<td style="text-align:left;">
+
+Ctenostomatida
+</td>
+
+<td style="text-align:left;">
+
+Ctenostomatida
+</td>
+
+<td style="text-align:left;">
+
+Anguinella palmata
+</td>
+
+<td style="text-align:left;">
+
+506a7a326aa5e8db8214a47002ccde84
+</td>
+
+<td style="text-align:right;">
+
+1.000
+</td>
+
+<td style="text-align:right;">
+
+4
+</td>
+
+<td style="text-align:right;">
+
+18
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+SSU
+</td>
+
+<td style="text-align:left;">
+
+Chordata
+</td>
+
+<td style="text-align:left;">
+
+Arachnida
+</td>
+
+<td style="text-align:left;">
+
+Opiliones
+</td>
+
+<td style="text-align:left;">
+
+Opiliones
+</td>
+
+<td style="text-align:left;">
+
+Opiliones
+</td>
+
+<td style="text-align:left;">
+
+Ciona intestinalis
+</td>
+
+<td style="text-align:left;">
+
+213578c85d82b2f9c79ed8669a4282ee
+</td>
+
+<td style="text-align:right;">
+
+0.805
+</td>
+
+<td style="text-align:right;">
+
+24
+</td>
+
+<td style="text-align:right;">
+
+33
+</td>
+
+<td style="text-align:right;">
+
+2
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+SSU
+</td>
+
+<td style="text-align:left;">
+
+Mollusca
+</td>
+
+<td style="text-align:left;">
+
+Bivalvia
+</td>
+
+<td style="text-align:left;">
+
+Pectinoida
+</td>
+
+<td style="text-align:left;">
+
+Pectinoida
+</td>
+
+<td style="text-align:left;">
+
+Pectinoida
+</td>
+
+<td style="text-align:left;">
+
+Argopecten irradians
+</td>
+
+<td style="text-align:left;">
+
+b179b0520c16365351a6ff90fee325ef
+</td>
+
+<td style="text-align:right;">
+
+0.760
+</td>
+
+<td style="text-align:right;">
+
+12
+</td>
+
+<td style="text-align:right;">
+
+23
+</td>
+
+<td style="text-align:right;">
+
+2
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Maxillopoda
+</td>
+
+<td style="text-align:left;">
+
+Sessilia
+</td>
+
+<td style="text-align:left;">
+
+Sessilia
+</td>
+
+<td style="text-align:left;">
+
+Sessilia
+</td>
+
+<td style="text-align:left;">
+
+Amphibalanus amphitrite
+</td>
+
+<td style="text-align:left;">
+
+38a06d840bfcbac279d356fdff027ee5
+</td>
+
+<td style="text-align:right;">
+
+0.891
+</td>
+
+<td style="text-align:right;">
+
+3
+</td>
+
+<td style="text-align:right;">
+
+5
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Maxillopoda
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus marinus
+</td>
+
+<td style="text-align:left;">
+
+f3f9979a4cf7c7900d8822c1e5958dc1
+</td>
+
+<td style="text-align:right;">
+
+0.999
+</td>
+
+<td style="text-align:right;">
+
+140
+</td>
+
+<td style="text-align:right;">
+
+483
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Maxillopoda
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus marinus
+</td>
+
+<td style="text-align:left;">
+
+9e91f29a96632e07fd12c696465f7bf8
+</td>
+
+<td style="text-align:right;">
+
+0.999
+</td>
+
+<td style="text-align:right;">
+
+119
+</td>
+
+<td style="text-align:right;">
+
+265
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Maxillopoda
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus marinus
+</td>
+
+<td style="text-align:left;">
+
+0652e2623724bc806b6f743103992cb3
+</td>
+
+<td style="text-align:right;">
+
+1.000
+</td>
+
+<td style="text-align:right;">
+
+73
+</td>
+
+<td style="text-align:right;">
+
+243
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Maxillopoda
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus marinus
+</td>
+
+<td style="text-align:left;">
+
+f887af34f5cb52d9fa5a7f6c3aa25fc1
+</td>
+
+<td style="text-align:right;">
+
+0.995
+</td>
+
+<td style="text-align:right;">
+
+65
+</td>
+
+<td style="text-align:right;">
+
+272
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Maxillopoda
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus marinus
+</td>
+
+<td style="text-align:left;">
+
+0180b2135d01de964e5691b79cb3dafb
+</td>
+
+<td style="text-align:right;">
+
+0.999
+</td>
+
+<td style="text-align:right;">
+
+64
+</td>
+
+<td style="text-align:right;">
+
+243
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Maxillopoda
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus marinus
+</td>
+
+<td style="text-align:left;">
+
+a9bf7838eb06da648280f22a68d47be5
+</td>
+
+<td style="text-align:right;">
+
+0.999
+</td>
+
+<td style="text-align:right;">
+
+60
+</td>
+
+<td style="text-align:right;">
+
+182
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Maxillopoda
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus marinus
+</td>
+
+<td style="text-align:left;">
+
+aece0f5b019fbb9e53e3d0c458f4047f
+</td>
+
+<td style="text-align:right;">
+
+0.999
+</td>
+
+<td style="text-align:right;">
+
+58
+</td>
+
+<td style="text-align:right;">
+
+265
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Maxillopoda
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus marinus
+</td>
+
+<td style="text-align:left;">
+
+4546db6d3ecf316f050397023a9e2277
+</td>
+
+<td style="text-align:right;">
+
+0.999
+</td>
+
+<td style="text-align:right;">
+
+53
+</td>
+
+<td style="text-align:right;">
+
+185
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Maxillopoda
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus marinus
+</td>
+
+<td style="text-align:left;">
+
+f19b2acd3136f993f45374553d0f3b10
+</td>
+
+<td style="text-align:right;">
+
+0.999
+</td>
+
+<td style="text-align:right;">
+
+47
+</td>
+
+<td style="text-align:right;">
+
+105
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Maxillopoda
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus marinus
+</td>
+
+<td style="text-align:left;">
+
+2979f27477eb633bf37d112fa88e1208
+</td>
+
+<td style="text-align:right;">
+
+0.995
+</td>
+
+<td style="text-align:right;">
+
+43
+</td>
+
+<td style="text-align:right;">
+
+164
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Maxillopoda
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus marinus
+</td>
+
+<td style="text-align:left;">
+
+9ca1f7ff55ad68b001195a483308b341
+</td>
+
+<td style="text-align:right;">
+
+1.000
+</td>
+
+<td style="text-align:right;">
+
+43
+</td>
+
+<td style="text-align:right;">
+
+89
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Maxillopoda
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus marinus
+</td>
+
+<td style="text-align:left;">
+
+a91356030345b9ec76f5e7cfb70b274d
+</td>
+
+<td style="text-align:right;">
+
+0.995
+</td>
+
+<td style="text-align:right;">
+
+41
+</td>
+
+<td style="text-align:right;">
+
+160
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Maxillopoda
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus marinus
+</td>
+
+<td style="text-align:left;">
+
+f4d783161ccddc511cd4b226fbdce65d
+</td>
+
+<td style="text-align:right;">
+
+0.996
+</td>
+
+<td style="text-align:right;">
+
+41
+</td>
+
+<td style="text-align:right;">
+
+102
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Maxillopoda
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus marinus
+</td>
+
+<td style="text-align:left;">
+
+2e457db0b38f1fed24c32e157a735d81
+</td>
+
+<td style="text-align:right;">
+
+0.995
+</td>
+
+<td style="text-align:right;">
+
+40
+</td>
+
+<td style="text-align:right;">
+
+100
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Maxillopoda
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus marinus
+</td>
+
+<td style="text-align:left;">
+
+29dcc432ddf53f81f37de3cfe6c7e8cf
+</td>
+
+<td style="text-align:right;">
+
+0.979
+</td>
+
+<td style="text-align:right;">
+
+36
+</td>
+
+<td style="text-align:right;">
+
+118
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Maxillopoda
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus marinus
+</td>
+
+<td style="text-align:left;">
+
+335a57eead236ad08abc6a44a1ddf880
+</td>
+
+<td style="text-align:right;">
+
+0.998
+</td>
+
+<td style="text-align:right;">
+
+36
+</td>
+
+<td style="text-align:right;">
+
+96
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Maxillopoda
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus marinus
+</td>
+
+<td style="text-align:left;">
+
+f73965f5bce9b7260e29537bd1b010d1
+</td>
+
+<td style="text-align:right;">
+
+0.999
+</td>
+
+<td style="text-align:right;">
+
+36
+</td>
+
+<td style="text-align:right;">
+
+129
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Maxillopoda
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus marinus
+</td>
+
+<td style="text-align:left;">
+
+e44092ebf1f0d1a4ed90f0fc90d12136
+</td>
+
+<td style="text-align:right;">
+
+0.999
+</td>
+
+<td style="text-align:right;">
+
+34
+</td>
+
+<td style="text-align:right;">
+
+184
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Maxillopoda
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus marinus
+</td>
+
+<td style="text-align:left;">
+
+eeac049acaffaedbb0d8ee1b6325dca7
+</td>
+
+<td style="text-align:right;">
+
+0.999
+</td>
+
+<td style="text-align:right;">
+
+33
+</td>
+
+<td style="text-align:right;">
+
+116
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Maxillopoda
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus marinus
+</td>
+
+<td style="text-align:left;">
+
+fb544fb32abbe5a5e24512e259a37b4c
+</td>
+
+<td style="text-align:right;">
+
+0.998
+</td>
+
+<td style="text-align:right;">
+
+30
+</td>
+
+<td style="text-align:right;">
+
+59
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Maxillopoda
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus marinus
+</td>
+
+<td style="text-align:left;">
+
+8e385c77f19c659b6616b2aa2b78b80b
+</td>
+
+<td style="text-align:right;">
+
+0.995
+</td>
+
+<td style="text-align:right;">
+
+29
+</td>
+
+<td style="text-align:right;">
+
+70
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Maxillopoda
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus marinus
+</td>
+
+<td style="text-align:left;">
+
+87c3c333e402a85dd54d108e1bf60c48
+</td>
+
+<td style="text-align:right;">
+
+0.999
+</td>
+
+<td style="text-align:right;">
+
+28
+</td>
+
+<td style="text-align:right;">
+
+87
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Maxillopoda
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus marinus
+</td>
+
+<td style="text-align:left;">
+
+3ccc553f6b0d67cc064f02162e33f83a
+</td>
+
+<td style="text-align:right;">
+
+0.999
+</td>
+
+<td style="text-align:right;">
+
+27
+</td>
+
+<td style="text-align:right;">
+
+82
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Maxillopoda
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus marinus
+</td>
+
+<td style="text-align:left;">
+
+c573c0d0c540b19f42e4b19aeb73a752
+</td>
+
+<td style="text-align:right;">
+
+0.999
+</td>
+
+<td style="text-align:right;">
+
+27
+</td>
+
+<td style="text-align:right;">
+
+106
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Maxillopoda
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus marinus
+</td>
+
+<td style="text-align:left;">
+
+565e81d4d38da8a44c3fa47dd7941a62
+</td>
+
+<td style="text-align:right;">
+
+0.999
+</td>
+
+<td style="text-align:right;">
+
+25
+</td>
+
+<td style="text-align:right;">
+
+84
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Maxillopoda
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus marinus
+</td>
+
+<td style="text-align:left;">
+
+63c608a831c64b5279e607cdfeee09c4
+</td>
+
+<td style="text-align:right;">
+
+0.996
+</td>
+
+<td style="text-align:right;">
+
+24
+</td>
+
+<td style="text-align:right;">
+
+62
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Maxillopoda
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus marinus
+</td>
+
+<td style="text-align:left;">
+
+cfb2af6aba7dc9d07c4c3fe090a028cc
+</td>
+
+<td style="text-align:right;">
+
+0.996
+</td>
+
+<td style="text-align:right;">
+
+21
+</td>
+
+<td style="text-align:right;">
+
+45
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Maxillopoda
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus marinus
+</td>
+
+<td style="text-align:left;">
+
+2b33a3a7845f38169e2bc8d70031907d
+</td>
+
+<td style="text-align:right;">
+
+0.996
+</td>
+
+<td style="text-align:right;">
+
+19
+</td>
+
+<td style="text-align:right;">
+
+91
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Maxillopoda
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus marinus
+</td>
+
+<td style="text-align:left;">
+
+cf283decc12ea8e6124ea6eaed05fbb4
+</td>
+
+<td style="text-align:right;">
+
+0.999
+</td>
+
+<td style="text-align:right;">
+
+17
+</td>
+
+<td style="text-align:right;">
+
+62
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Maxillopoda
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus marinus
+</td>
+
+<td style="text-align:left;">
+
+b3c1abd4aee19c7d207bf87bf38dc8b0
+</td>
+
+<td style="text-align:right;">
+
+0.985
+</td>
+
+<td style="text-align:right;">
+
+15
+</td>
+
+<td style="text-align:right;">
+
+44
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Maxillopoda
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus marinus
+</td>
+
+<td style="text-align:left;">
+
+39566213331888538ddc5459d613ac9d
+</td>
+
+<td style="text-align:right;">
+
+0.999
+</td>
+
+<td style="text-align:right;">
+
+13
+</td>
+
+<td style="text-align:right;">
+
+33
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Maxillopoda
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus marinus
+</td>
+
+<td style="text-align:left;">
+
+1e50d92d032c2d145dae37b8773f64b0
+</td>
+
+<td style="text-align:right;">
+
+0.984
+</td>
+
+<td style="text-align:right;">
+
+10
+</td>
+
+<td style="text-align:right;">
+
+45
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Maxillopoda
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus marinus
+</td>
+
+<td style="text-align:left;">
+
+9e865ba5700a5defff8a860c01ebed17
+</td>
+
+<td style="text-align:right;">
+
+0.999
+</td>
+
+<td style="text-align:right;">
+
+9
+</td>
+
+<td style="text-align:right;">
+
+30
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Maxillopoda
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus marinus
+</td>
+
+<td style="text-align:left;">
+
+939632f0297b2ecb7b494c93a6c0c15a
+</td>
+
+<td style="text-align:right;">
+
+0.995
+</td>
+
+<td style="text-align:right;">
+
+8
+</td>
+
+<td style="text-align:right;">
+
+32
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Maxillopoda
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus marinus
+</td>
+
+<td style="text-align:left;">
+
+a4393809a9476fc5282976dcb9a34cec
+</td>
+
+<td style="text-align:right;">
+
+0.985
+</td>
+
+<td style="text-align:right;">
+
+8
+</td>
+
+<td style="text-align:right;">
+
+30
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Maxillopoda
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Calanoida
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus marinus
+</td>
+
+<td style="text-align:left;">
+
+e34e4ca60b439356157d3cd121337c5f
+</td>
+
+<td style="text-align:right;">
+
+0.996
+</td>
+
+<td style="text-align:right;">
+
+8
+</td>
+
+<td style="text-align:right;">
+
+53
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+</tbody>
+
+</table>
+
+</div>
+
+``` r
+write.csv(table_S3, "R output/Table_S3_non_native_ASVs.csv", row.names = FALSE)
+
+
+#Species-level summary: this is what Table 5 is counted from
+table_S3_species <- table_S3 %>%
+  group_by(Marker, Phylum, Species) %>%
+  dplyr::summarize(n_ASVs = n(),
+                   Confidence_min = min(Confidence),
+                   Confidence_max = max(Confidence),
+                   Reads_rarefied = sum(Reads_rarefied),
+                   Reads_raw = sum(Reads_raw),
+                   Samples_detected = max(Samples_detected),
+                   .groups = "drop")
+
+knitr::kable(table_S3_species, caption = "Non-native species per marker (basis for Table 5)") %>%
+  kableExtra::kable_styling("striped")
+```
+
+<table class="table table-striped" style="color: black; margin-left: auto; margin-right: auto;">
+
+<caption>
+
+Non-native species per marker (basis for Table 5)
+</caption>
+
+<thead>
+
+<tr>
+
+<th style="text-align:left;">
+
+Marker
+</th>
+
+<th style="text-align:left;">
+
+Phylum
+</th>
+
+<th style="text-align:left;">
+
+Species
+</th>
+
+<th style="text-align:right;">
+
+n_ASVs
+</th>
+
+<th style="text-align:right;">
+
+Confidence_min
+</th>
+
+<th style="text-align:right;">
+
+Confidence_max
+</th>
+
+<th style="text-align:right;">
+
+Reads_rarefied
+</th>
+
+<th style="text-align:right;">
+
+Reads_raw
+</th>
+
+<th style="text-align:right;">
+
+Samples_detected
+</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+<tr>
+
+<td style="text-align:left;">
+
+COI
+</td>
+
+<td style="text-align:left;">
+
+Annelida
+</td>
+
+<td style="text-align:left;">
+
+Hydroides elegans
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+<td style="text-align:right;">
+
+1.000
+</td>
+
+<td style="text-align:right;">
+
+1.000
+</td>
+
+<td style="text-align:right;">
+
+7
+</td>
+
+<td style="text-align:right;">
+
+12
+</td>
+
+<td style="text-align:right;">
+
+2
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+COI
+</td>
+
+<td style="text-align:left;">
+
+Annelida
+</td>
+
+<td style="text-align:left;">
+
+Myrianida pentadentata
+</td>
+
+<td style="text-align:right;">
+
+2
+</td>
+
+<td style="text-align:right;">
+
+0.999
+</td>
+
+<td style="text-align:right;">
+
+1.000
+</td>
+
+<td style="text-align:right;">
+
+860
+</td>
+
+<td style="text-align:right;">
+
+1591
+</td>
+
+<td style="text-align:right;">
+
+2
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+COI
+</td>
+
+<td style="text-align:left;">
+
+Annelida
+</td>
+
+<td style="text-align:left;">
+
+Pseudopolydora paucibranchiata
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+<td style="text-align:right;">
+
+1.000
+</td>
+
+<td style="text-align:right;">
+
+1.000
+</td>
+
+<td style="text-align:right;">
+
+2
+</td>
+
+<td style="text-align:right;">
+
+3
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+COI
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Amphibalanus amphitrite
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+<td style="text-align:right;">
+
+1.000
+</td>
+
+<td style="text-align:right;">
+
+1.000
+</td>
+
+<td style="text-align:right;">
+
+3
+</td>
+
+<td style="text-align:right;">
+
+7
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+COI
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Oithona davisae
+</td>
+
+<td style="text-align:right;">
+
+2
+</td>
+
+<td style="text-align:right;">
+
+1.000
+</td>
+
+<td style="text-align:right;">
+
+1.000
+</td>
+
+<td style="text-align:right;">
+
+17
+</td>
+
+<td style="text-align:right;">
+
+33
+</td>
+
+<td style="text-align:right;">
+
+3
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+COI
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus marinus
+</td>
+
+<td style="text-align:right;">
+
+6
+</td>
+
+<td style="text-align:right;">
+
+1.000
+</td>
+
+<td style="text-align:right;">
+
+1.000
+</td>
+
+<td style="text-align:right;">
+
+2253
+</td>
+
+<td style="text-align:right;">
+
+3225
+</td>
+
+<td style="text-align:right;">
+
+12
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+COI
+</td>
+
+<td style="text-align:left;">
+
+Bryozoa
+</td>
+
+<td style="text-align:left;">
+
+Membranipora membranacea
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+<td style="text-align:right;">
+
+0.945
+</td>
+
+<td style="text-align:right;">
+
+0.945
+</td>
+
+<td style="text-align:right;">
+
+30
+</td>
+
+<td style="text-align:right;">
+
+28
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+COI
+</td>
+
+<td style="text-align:left;">
+
+Chordata
+</td>
+
+<td style="text-align:left;">
+
+Dorosoma cepedianum
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+<td style="text-align:right;">
+
+0.940
+</td>
+
+<td style="text-align:right;">
+
+0.940
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+<td style="text-align:right;">
+
+2
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+COI
+</td>
+
+<td style="text-align:left;">
+
+Mollusca
+</td>
+
+<td style="text-align:left;">
+
+Philine auriformis
+</td>
+
+<td style="text-align:right;">
+
+4
+</td>
+
+<td style="text-align:right;">
+
+0.999
+</td>
+
+<td style="text-align:right;">
+
+1.000
+</td>
+
+<td style="text-align:right;">
+
+33
+</td>
+
+<td style="text-align:right;">
+
+43
+</td>
+
+<td style="text-align:right;">
+
+2
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+COI
+</td>
+
+<td style="text-align:left;">
+
+Mollusca
+</td>
+
+<td style="text-align:left;">
+
+Theora lubrica
+</td>
+
+<td style="text-align:right;">
+
+2
+</td>
+
+<td style="text-align:right;">
+
+1.000
+</td>
+
+<td style="text-align:right;">
+
+1.000
+</td>
+
+<td style="text-align:right;">
+
+42
+</td>
+
+<td style="text-align:right;">
+
+72
+</td>
+
+<td style="text-align:right;">
+
+8
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+SSU
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus marinus
+</td>
+
+<td style="text-align:right;">
+
+5
+</td>
+
+<td style="text-align:right;">
+
+0.788
+</td>
+
+<td style="text-align:right;">
+
+0.991
+</td>
+
+<td style="text-align:right;">
+
+1839
+</td>
+
+<td style="text-align:right;">
+
+3087
+</td>
+
+<td style="text-align:right;">
+
+10
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+SSU
+</td>
+
+<td style="text-align:left;">
+
+Bryozoa
+</td>
+
+<td style="text-align:left;">
+
+Anguinella palmata
+</td>
+
+<td style="text-align:right;">
+
+2
+</td>
+
+<td style="text-align:right;">
+
+1.000
+</td>
+
+<td style="text-align:right;">
+
+1.000
+</td>
+
+<td style="text-align:right;">
+
+11
+</td>
+
+<td style="text-align:right;">
+
+42
+</td>
+
+<td style="text-align:right;">
+
+3
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+SSU
+</td>
+
+<td style="text-align:left;">
+
+Chordata
+</td>
+
+<td style="text-align:left;">
+
+Ciona intestinalis
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+<td style="text-align:right;">
+
+0.805
+</td>
+
+<td style="text-align:right;">
+
+0.805
+</td>
+
+<td style="text-align:right;">
+
+24
+</td>
+
+<td style="text-align:right;">
+
+33
+</td>
+
+<td style="text-align:right;">
+
+2
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+SSU
+</td>
+
+<td style="text-align:left;">
+
+Mollusca
+</td>
+
+<td style="text-align:left;">
+
+Argopecten irradians
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+<td style="text-align:right;">
+
+0.760
+</td>
+
+<td style="text-align:right;">
+
+0.760
+</td>
+
+<td style="text-align:right;">
+
+12
+</td>
+
+<td style="text-align:right;">
+
+23
+</td>
+
+<td style="text-align:right;">
+
+2
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Amphibalanus amphitrite
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+<td style="text-align:right;">
+
+0.891
+</td>
+
+<td style="text-align:right;">
+
+0.891
+</td>
+
+<td style="text-align:right;">
+
+3
+</td>
+
+<td style="text-align:right;">
+
+5
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:left;">
+
+Arthropoda
+</td>
+
+<td style="text-align:left;">
+
+Pseudodiaptomus marinus
+</td>
+
+<td style="text-align:right;">
+
+36
+</td>
+
+<td style="text-align:right;">
+
+0.979
+</td>
+
+<td style="text-align:right;">
+
+1.000
+</td>
+
+<td style="text-align:right;">
+
+1380
+</td>
+
+<td style="text-align:right;">
+
+4516
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+</tbody>
+
+</table>
+
+``` r
+write.csv(table_S3_species, "R output/Table_S3_non_native_species.csv", row.names = FALSE)
+
+
+#Table 5 counts, and the number of UNIQUE species across markers
+table5_check <- table_S3_species %>%
+  dplyr::count(Phylum, Marker) %>%
+  pivot_wider(names_from = Marker, values_from = n, values_fill = 0)
+
+cat("Table 5 (recomputed):
+"); print(as.data.frame(table5_check))
+```
+
+    ## Table 5 (recomputed):
+
+    ##       Phylum COI SSU all18S
+    ## 1   Annelida   3   0      0
+    ## 2 Arthropoda   3   1      2
+    ## 3    Bryozoa   1   1      0
+    ## 4   Chordata   1   1      0
+    ## 5   Mollusca   2   1      0
+
+``` r
+cat("
+Per-marker totals:
+")
+```
+
+    ## 
+    ## Per-marker totals:
+
+``` r
+print(table_S3_species %>% dplyr::count(Marker, name = "Species"))
+```
+
+    ## # A tibble: 3 × 2
+    ##   Marker Species
+    ##   <chr>    <int>
+    ## 1 COI         10
+    ## 2 SSU          4
+    ## 3 all18S       2
+
+``` r
+cat("
+Unique non-native species across all markers:",
+    n_distinct(table_S3_species$Species), "
+")
+```
+
+    ## 
+    ## Unique non-native species across all markers: 13
+
+``` r
+cat("Species detected by more than one marker:
+")
+```
+
+    ## Species detected by more than one marker:
+
+``` r
+print(table_S3_species %>% dplyr::count(Species, name = "n_markers") %>% dplyr::filter(n_markers > 1))
+```
+
+    ## # A tibble: 2 × 2
+    ##   Species                 n_markers
+    ##   <chr>                       <int>
+    ## 1 Amphibalanus amphitrite         2
+    ## 2 Pseudodiaptomus marinus         3
+
+# 16 Table 4
+
+Species-level assignments per phylum per marker, regenerated from the
+data rather than tallied by hand. Counts use the same accepted-species
+lists as the intersection analysis above (`taxa_*_sp_only`), so the
+exclusions applied here are identical to those used elsewhere in the
+document. Phylum labels are corrected against the World Register of
+Marine Species (WoRMS) where the reference database disagrees. A value
+of 0 means the phylum was detected by that marker but no member was
+assigned at species level; “-” means the phylum was not detected by that
+marker at all.
+
+``` r
+#WoRMS-checked phylum corrections (same lookup as the Table S3 chunk)
+phylum_fix_t4 <- c("Ciona intestinalis" = "Chordata")
+
+#Placeholder phylum labels created by tax_fix; excluded from the table
+placeholder_phylum <- "^Un[.]|^Unassigned|Kingdom$|Phylum$"
+
+#Species-level assignments per phylum for one marker.
+#sp_only is that marker's accepted species list from the intersection analysis.
+phylum_species_counts <- function(ps, sp_only, marker) {
+  #drop any taxa left with zero reads after rarefying
+  ps <- prune_taxa(taxa_sums(ps) > 0, ps)
+
+  tax <- as.data.frame(tax_table(ps)) %>%
+    rownames_to_column("Feature_ID") %>%
+    mutate(Species = gsub("_", " ", Species),
+           Phylum  = ifelse(Species %in% names(phylum_fix_t4),
+                            phylum_fix_t4[Species], as.character(Phylum))) %>%
+    dplyr::filter(!grepl(placeholder_phylum, Phylum))
+
+  #phyla detected by this marker at ANY taxonomic rank -> distinguishes 0 from "-"
+  detected <- tibble(Phylum = sort(unique(tax$Phylum)))
+
+  #species-level assignments only, each unique species name counted once
+  assigned <- tax %>%
+    dplyr::filter(Species %in% sp_only) %>%
+    distinct(Phylum, Species) %>%
+    dplyr::count(Phylum, name = "n")
+
+  detected %>%
+    left_join(assigned, by = "Phylum") %>%
+    mutate(n = ifelse(is.na(n), 0L, as.integer(n)),
+           Marker = marker)
+}
+
+table4_long <- bind_rows(
+  phylum_species_counts(all18S_rare, taxa_all18S_sp_only$Species, "all18S"),
+  phylum_species_counts(SSU_rare,    taxa_SSU_sp_only$Species,    "SSU"),
+  phylum_species_counts(Leray_rare,  taxa_Leray_sp_only$Species,  "COI"))
+
+#Wide form; NA means the phylum was not detected by that marker at all
+table4_wide <- table4_long %>%
+  dplyr::select(Phylum, Marker, n) %>%
+  pivot_wider(names_from = Marker, values_from = n) %>%
+  arrange(Phylum)
+
+#Column totals: sum of species-level assignments per marker
+table4_totals <- table4_long %>%
+  group_by(Marker) %>%
+  dplyr::summarize(n = sum(n), .groups = "drop") %>%
+  pivot_wider(names_from = Marker, values_from = n) %>%
+  mutate(Phylum = "Total")
+
+table4 <- bind_rows(table4_wide, table4_totals) %>%
+  dplyr::select(Phylum, all18S, SSU, COI) %>%
+  mutate(across(c(all18S, SSU, COI),
+                ~ ifelse(is.na(.x), "-", as.character(.x))))
+
+knitr::kable(table4,
+             caption = "Table 4. Species-level assignments in each phylum per marker") %>%
+  kableExtra::kable_styling("striped")
+```
+
+<table class="table table-striped" style="color: black; margin-left: auto; margin-right: auto;">
+
+<caption>
+
+Table 4. Species-level assignments in each phylum per marker
+</caption>
+
+<thead>
+
+<tr>
+
+<th style="text-align:left;">
+
+Phylum
+</th>
+
+<th style="text-align:left;">
+
+all18S
+</th>
+
+<th style="text-align:left;">
+
+SSU
+</th>
+
+<th style="text-align:left;">
+
+COI
+</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+<tr>
+
+<td style="text-align:left;">
+
+Amoebozoa
+</td>
+
+<td style="text-align:left;">
+
+- </td>
+
+  <td style="text-align:left;">
+
+  1
+  </td>
+
+  <td style="text-align:left;">
+
+  - </td>
+
+    </tr>
+
+    <tr>
+
+    <td style="text-align:left;">
+
+    Annelida
+    </td>
+
+    <td style="text-align:left;">
+
+    7
+    </td>
+
+    <td style="text-align:left;">
+
+    12
+    </td>
+
+    <td style="text-align:left;">
+
+    21
+    </td>
+
+    </tr>
+
+    <tr>
+
+    <td style="text-align:left;">
+
+    Arthropoda
+    </td>
+
+    <td style="text-align:left;">
+
+    11
+    </td>
+
+    <td style="text-align:left;">
+
+    13
+    </td>
+
+    <td style="text-align:left;">
+
+    27
+    </td>
+
+    </tr>
+
+    <tr>
+
+    <td style="text-align:left;">
+
+    Ascomycota
+    </td>
+
+    <td style="text-align:left;">
+
+    - </td>
+
+      <td style="text-align:left;">
+
+      0
+      </td>
+
+      <td style="text-align:left;">
+
+      0
+      </td>
+
+      </tr>
+
+      <tr>
+
+      <td style="text-align:left;">
+
+      Basidiomycota
+      </td>
+
+      <td style="text-align:left;">
+
+      - </td>
+
+        <td style="text-align:left;">
+
+        - </td>
+
+          <td style="text-align:left;">
+
+          1
+          </td>
+
+          </tr>
+
+          <tr>
+
+          <td style="text-align:left;">
+
+          Bicosoecida
+          </td>
+
+          <td style="text-align:left;">
+
+          1
+          </td>
+
+          <td style="text-align:left;">
+
+          - </td>
+
+            <td style="text-align:left;">
+
+            - </td>
+
+              </tr>
+
+              <tr>
+
+              <td style="text-align:left;">
+
+              Bryozoa
+              </td>
+
+              <td style="text-align:left;">
+
+              1
+              </td>
+
+              <td style="text-align:left;">
+
+              1
+              </td>
+
+              <td style="text-align:left;">
+
+              1
+              </td>
+
+              </tr>
+
+              <tr>
+
+              <td style="text-align:left;">
+
+              Cercozoa
+              </td>
+
+              <td style="text-align:left;">
+
+              2
+              </td>
+
+              <td style="text-align:left;">
+
+              1
+              </td>
+
+              <td style="text-align:left;">
+
+              - </td>
+
+                </tr>
+
+                <tr>
+
+                <td style="text-align:left;">
+
+                Chaetognatha
+                </td>
+
+                <td style="text-align:left;">
+
+                0
+                </td>
+
+                <td style="text-align:left;">
+
+                1
+                </td>
+
+                <td style="text-align:left;">
+
+                0
+                </td>
+
+                </tr>
+
+                <tr>
+
+                <td style="text-align:left;">
+
+                Chordata
+                </td>
+
+                <td style="text-align:left;">
+
+                0
+                </td>
+
+                <td style="text-align:left;">
+
+                1
+                </td>
+
+                <td style="text-align:left;">
+
+                2
+                </td>
+
+                </tr>
+
+                <tr>
+
+                <td style="text-align:left;">
+
+                Cnidaria
+                </td>
+
+                <td style="text-align:left;">
+
+                0
+                </td>
+
+                <td style="text-align:left;">
+
+                2
+                </td>
+
+                <td style="text-align:left;">
+
+                5
+                </td>
+
+                </tr>
+
+                <tr>
+
+                <td style="text-align:left;">
+
+                Diatomea
+                </td>
+
+                <td style="text-align:left;">
+
+                - </td>
+
+                  <td style="text-align:left;">
+
+                  0
+                  </td>
+
+                  <td style="text-align:left;">
+
+                  - </td>
+
+                    </tr>
+
+                    <tr>
+
+                    <td style="text-align:left;">
+
+                    Echinodermata
+                    </td>
+
+                    <td style="text-align:left;">
+
+                    0
+                    </td>
+
+                    <td style="text-align:left;">
+
+                    2
+                    </td>
+
+                    <td style="text-align:left;">
+
+                    6
+                    </td>
+
+                    </tr>
+
+                    <tr>
+
+                    <td style="text-align:left;">
+
+                    Entoprocta
+                    </td>
+
+                    <td style="text-align:left;">
+
+                    0
+                    </td>
+
+                    <td style="text-align:left;">
+
+                    - </td>
+
+                      <td style="text-align:left;">
+
+                      1
+                      </td>
+
+                      </tr>
+
+                      <tr>
+
+                      <td style="text-align:left;">
+
+                      Haptophyta
+                      </td>
+
+                      <td style="text-align:left;">
+
+                      1
+                      </td>
+
+                      <td style="text-align:left;">
+
+                      1
+                      </td>
+
+                      <td style="text-align:left;">
+
+                      1
+                      </td>
+
+                      </tr>
+
+                      <tr>
+
+                      <td style="text-align:left;">
+
+                      Hemichordata
+                      </td>
+
+                      <td style="text-align:left;">
+
+                      - </td>
+
+                        <td style="text-align:left;">
+
+                        0
+                        </td>
+
+                        <td style="text-align:left;">
+
+                        0
+                        </td>
+
+                        </tr>
+
+                        <tr>
+
+                        <td style="text-align:left;">
+
+                        Heterokontophyta
+                        </td>
+
+                        <td style="text-align:left;">
+
+                        9
+                        </td>
+
+                        <td style="text-align:left;">
+
+                        7
+                        </td>
+
+                        <td style="text-align:left;">
+
+                        4
+                        </td>
+
+                        </tr>
+
+                        <tr>
+
+                        <td style="text-align:left;">
+
+                        Holozoa
+                        </td>
+
+                        <td style="text-align:left;">
+
+                        - </td>
+
+                          <td style="text-align:left;">
+
+                          0
+                          </td>
+
+                          <td style="text-align:left;">
+
+                          - </td>
+
+                            </tr>
+
+                            <tr>
+
+                            <td style="text-align:left;">
+
+                            Labyrinthulomycetes
+                            </td>
+
+                            <td style="text-align:left;">
+
+                            0
+                            </td>
+
+                            <td style="text-align:left;">
+
+                            - </td>
+
+                              <td style="text-align:left;">
+
+                              - </td>
+
+                                </tr>
+
+                                <tr>
+
+                                <td style="text-align:left;">
+
+                                Mollusca
+                                </td>
+
+                                <td style="text-align:left;">
+
+                                5
+                                </td>
+
+                                <td style="text-align:left;">
+
+                                12
+                                </td>
+
+                                <td style="text-align:left;">
+
+                                33
+                                </td>
+
+                                </tr>
+
+                                <tr>
+
+                                <td style="text-align:left;">
+
+                                Myzozoa
+                                </td>
+
+                                <td style="text-align:left;">
+
+                                0
+                                </td>
+
+                                <td style="text-align:left;">
+
+                                1
+                                </td>
+
+                                <td style="text-align:left;">
+
+                                0
+                                </td>
+
+                                </tr>
+
+                                <tr>
+
+                                <td style="text-align:left;">
+
+                                Nematoda
+                                </td>
+
+                                <td style="text-align:left;">
+
+                                1
+                                </td>
+
+                                <td style="text-align:left;">
+
+                                0
+                                </td>
+
+                                <td style="text-align:left;">
+
+                                0
+                                </td>
+
+                                </tr>
+
+                                <tr>
+
+                                <td style="text-align:left;">
+
+                                Nemertea
+                                </td>
+
+                                <td style="text-align:left;">
+
+                                1
+                                </td>
+
+                                <td style="text-align:left;">
+
+                                1
+                                </td>
+
+                                <td style="text-align:left;">
+
+                                1
+                                </td>
+
+                                </tr>
+
+                                <tr>
+
+                                <td style="text-align:left;">
+
+                                Ochrophyta
+                                </td>
+
+                                <td style="text-align:left;">
+
+                                - </td>
+
+                                  <td style="text-align:left;">
+
+                                  1
+                                  </td>
+
+                                  <td style="text-align:left;">
+
+                                  1
+                                  </td>
+
+                                  </tr>
+
+                                  <tr>
+
+                                  <td style="text-align:left;">
+
+                                  Phoronida
+                                  </td>
+
+                                  <td style="text-align:left;">
+
+                                  - </td>
+
+                                    <td style="text-align:left;">
+
+                                    3
+                                    </td>
+
+                                    <td style="text-align:left;">
+
+                                    0
+                                    </td>
+
+                                    </tr>
+
+                                    <tr>
+
+                                    <td style="text-align:left;">
+
+                                    Platyhelminthes
+                                    </td>
+
+                                    <td style="text-align:left;">
+
+                                    2
+                                    </td>
+
+                                    <td style="text-align:left;">
+
+                                    1
+                                    </td>
+
+                                    <td style="text-align:left;">
+
+                                    2
+                                    </td>
+
+                                    </tr>
+
+                                    <tr>
+
+                                    <td style="text-align:left;">
+
+                                    Retaria
+                                    </td>
+
+                                    <td style="text-align:left;">
+
+                                    - </td>
+
+                                      <td style="text-align:left;">
+
+                                      0
+                                      </td>
+
+                                      <td style="text-align:left;">
+
+                                      - </td>
+
+                                        </tr>
+
+                                        <tr>
+
+                                        <td style="text-align:left;">
+
+                                        Rhodophyta
+                                        </td>
+
+                                        <td style="text-align:left;">
+
+                                        - </td>
+
+                                          <td style="text-align:left;">
+
+                                          - </td>
+
+                                            <td style="text-align:left;">
+
+                                            1
+                                            </td>
+
+                                            </tr>
+
+                                            <tr>
+
+                                            <td style="text-align:left;">
+
+                                            Total
+                                            </td>
+
+                                            <td style="text-align:left;">
+
+                                            41
+                                            </td>
+
+                                            <td style="text-align:left;">
+
+                                            61
+                                            </td>
+
+                                            <td style="text-align:left;">
+
+                                            107
+                                            </td>
+
+                                            </tr>
+
+                                            </tbody>
+
+                                            </table>
+
+``` r
+write.csv(table4, "R output/table4_species_per_phylum.csv", row.names = FALSE)
+
+
+#Cross-checks: these should agree with confidence_sensitivity.csv at threshold 0.7
+cat("\nPhyla in table:", nrow(table4_wide), "\n")
+```
+
+    ## 
+    ## Phyla in table: 28
+
+``` r
+cat("Per-marker totals:\n")
+```
+
+    ## Per-marker totals:
+
+``` r
+print(as.data.frame(table4_totals))
+```
+
+    ##   COI SSU all18S Phylum
+    ## 1 107  61     41  Total
+
+``` r
+cat("\nUnique species across markers (union):",
+    n_distinct(c(taxa_all18S_sp_only$Species,
+                 taxa_SSU_sp_only$Species,
+                 taxa_Leray_sp_only$Species)), "\n")
+```
+
+    ## 
+    ## Unique species across markers (union): 183
+
+``` r
+cat("Species shared by all three markers:",
+    length(Reduce(intersect, list(taxa_all18S_sp_only$Species,
+                                  taxa_SSU_sp_only$Species,
+                                  taxa_Leray_sp_only$Species))), "\n")
+```
+
+    ## Species shared by all three markers: 2
+
+# 17 Export tables to Excel
+
+Writes every numbered table in the manuscript and supplement to two
+Excel workbooks, one sheet per table, so values can be pasted into Word
+rather than transcribed by hand. Run this chunk last: it depends on
+objects created throughout the document.
+
+Tables S2, S3 and S5 are assembled here from the test objects and the
+iNEXT output, because those analyses print to the console rather than
+producing a tidy data frame.
+
+``` r
+if (!requireNamespace("writexl", quietly = TRUE)) install.packages("writexl")
+library(writexl)
+
+set.seed(163984)  #reproducible bootstrap CIs
+
+## ---- Table 5: non-native species per phylum per marker -------------------
+table5 <- table5_check %>%
+  dplyr::select(Phylum, any_of(c("all18S", "SSU", "COI"))) %>%
+  mutate(across(any_of(c("all18S", "SSU", "COI")),
+                ~ ifelse(is.na(.x) | .x == 0, "-", as.character(.x))))
+
+table5_totals <- table_S3_species %>%
+  dplyr::count(Marker, name = "n") %>%
+  pivot_wider(names_from = Marker, values_from = n) %>%
+  mutate(Phylum = "Total") %>%
+  dplyr::select(Phylum, any_of(c("all18S", "SSU", "COI"))) %>%
+  mutate(across(any_of(c("all18S", "SSU", "COI")), as.character))
+
+table5_unique <- tibble(Phylum = "Unique species across markers",
+                        all18S = "", SSU = "",
+                        COI    = as.character(n_distinct(table_S3_species$Species)))
+
+table5_final <- bind_rows(table5, table5_totals, table5_unique)
+
+## ---- Table S2: tank Wilcoxon tests ---------------------------------------
+tidy_wilcox <- function(x, marker, measure) {
+  data.frame(Marker = marker, Measure = measure,
+             W = unname(x$statistic), p_value = x$p.value)
+}
+tableS2 <- bind_rows(
+  tidy_wilcox(wilcoxon_shannon_tank_all18S,  "all18S", "Shannon"),
+  tidy_wilcox(wilcoxon_observed_tank_all18S, "all18S", "Observed"),
+  tidy_wilcox(wilcoxon_shannon_tank_SSU,     "SSU",    "Shannon"),
+  tidy_wilcox(wilcoxon_observed_tank_SSU,    "SSU",    "Observed"),
+  tidy_wilcox(wilcoxon_shannon_tank_Leray,   "COI",    "Shannon"),
+  tidy_wilcox(wilcoxon_observed_tank_Leray,  "COI",    "Observed"))
+
+## ---- Table S3: pairwise Wilcoxon between markers -------------------------
+#marker.rich.wil and marker.shan.wil were converted to data frames earlier
+tableS3_richness <- marker.rich.wil %>% rownames_to_column("Comparison")
+tableS3_shannon  <- marker.shan.wil %>% rownames_to_column("Comparison")
+
+## ---- Table S5: non-native coverage ---------------------------------------
+nis_labels <- c(SSU = "SSU", Leray = "COI")
+
+tableS5a <- purrr::map_dfr(c(0.50, 0.90, 0.95, 0.99), function(lvl) {
+  estimateD(iNEXT_all_NIS, datatype = "incidence_freq",
+            base = "coverage", level = lvl, conf = 0.95) %>%
+    dplyr::filter(Order.q == 0) %>%
+    transmute(Locus         = unname(nis_labels[as.character(Assemblage)]),
+              Coverage      = paste0(lvl * 100, "%"),
+              Samples_exact = t,
+              Samples       = round(t))
+}) %>%
+  left_join(tibble(Locus = c("SSU", "COI"), Observed_n = c(20, 15)), by = "Locus") %>%
+  mutate(Uncertain = Samples_exact > 2 * Observed_n,
+         Samples   = ifelse(Uncertain, paste0(Samples, "*"), as.character(Samples)))
+
+tableS5a_wide <- tableS5a %>%
+  dplyr::select(Locus, Coverage, Samples) %>%
+  pivot_wider(names_from = Coverage, values_from = Samples)
+
+tableS5b <- purrr::map_dfr(1:5, function(n) {
+  estimateD(iNEXT_all_NIS, datatype = "incidence_freq",
+            base = "size", level = n, conf = 0.95) %>%
+    dplyr::filter(Order.q == 0) %>%
+    transmute(Locus   = unname(nis_labels[as.character(Assemblage)]),
+              Samples = n,
+              Percent = round(SC * 100))
+}) %>%
+  pivot_wider(names_from = Samples, values_from = Percent)
+
+## ---- Write the workbooks -------------------------------------------------
+manuscript_tables <- list(
+  "Table 2"           = table2_species,
+  "Table 3"           = table3_species,
+  "Table 4"           = table4,
+  "Table 5"           = table5_final)
+
+supplementary_tables <- list(
+  "Table S1 confidence"  = confidence_sensitivity,
+  "Table S2 tank"        = tableS2,
+  "Table S3a richness"   = tableS3_richness,
+  "Table S3b Shannon"    = tableS3_shannon,
+  "Table S4 non-native"  = table_S3_species,
+  "Table S4 ASV level"   = table_S3,
+  "Table S5a samples"    = tableS5a_wide,
+  "Table S5b coverage"   = tableS5b,
+  "Table S6a samples"    = tableS6a_wide,
+  "Table S6b coverage"   = tableS6b_wide,
+  "OTU richness"         = otu_richness,
+  "OTU richness combined" = otu_richness_combined,
+  "OTU coverage combined" = otu_combined_coverage,
+  "ASV assignment rate"  = asv_assignment,
+  "Singleton removal"    = singleton_summary)
+
+write_xlsx(manuscript_tables,    "R output/Manuscript_tables.xlsx")
+write_xlsx(supplementary_tables, "R output/Supplementary_tables.xlsx")
+
+cat("wrote R output/Manuscript_tables.xlsx (", length(manuscript_tables), "sheets )\n")
+```
+
+    ## wrote R output/Manuscript_tables.xlsx ( 4 sheets )
+
+``` r
+cat("wrote R output/Supplementary_tables.xlsx (", length(supplementary_tables), "sheets )\n")
+```
+
+    ## wrote R output/Supplementary_tables.xlsx ( 15 sheets )

@@ -1,0 +1,17 @@
+"Marker","Phylum","Species","n_ASVs","Confidence_min","Confidence_max","Reads_rarefied","Reads_raw","Samples_detected"
+"COI","Annelida","Hydroides elegans",1,1,1,7,12,2
+"COI","Annelida","Myrianida pentadentata",2,0.999,1,860,1591,2
+"COI","Annelida","Pseudopolydora paucibranchiata",1,1,1,2,3,1
+"COI","Arthropoda","Amphibalanus amphitrite",1,1,1,3,7,1
+"COI","Arthropoda","Oithona davisae",2,1,1,17,33,3
+"COI","Arthropoda","Pseudodiaptomus marinus",6,1,1,2253,3225,12
+"COI","Bryozoa","Membranipora membranacea",1,0.945,0.945,30,28,1
+"COI","Chordata","Dorosoma cepedianum",1,0.94,0.94,1,2,1
+"COI","Mollusca","Philine auriformis",4,0.999,1,33,43,2
+"COI","Mollusca","Theora lubrica",2,1,1,42,72,8
+"SSU","Arthropoda","Pseudodiaptomus marinus",5,0.788,0.991,1839,3087,10
+"SSU","Bryozoa","Anguinella palmata",2,1,1,11,42,3
+"SSU","Chordata","Ciona intestinalis",1,0.805,0.805,24,33,2
+"SSU","Mollusca","Argopecten irradians",1,0.76,0.76,12,23,2
+"all18S","Arthropoda","Amphibalanus amphitrite",1,0.891,0.891,3,5,1
+"all18S","Arthropoda","Pseudodiaptomus marinus",36,0.979,1,1380,4516,1

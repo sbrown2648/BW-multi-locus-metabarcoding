@@ -29,6 +29,7 @@ library(grid)
 library(reshape2)
 library(phyloseq)
 library(phyloseq.extended)
+library(ranacapa)
 library(tidyr)
 library(viridis)
 library(DESeq2)
@@ -49,6 +50,7 @@ library(DECIPHER)
 library(dada2)
 library(microbiome)
 library(Biostrings)
+library(iNEXT)
 
 set.seed(163984)
 ```
@@ -66,7 +68,7 @@ all18S_physeq <- qza_to_phyloseq(
   metadata = "Input files/BW-oversampled-QIIME2-metadata-all18S.tsv"
 )
 
-#Add rep seqs to the refseq phyloseq slot; will need this to cluster ASVs into OTUs later
+#Add rep seqs to the refseq phyloseq slot
 all18S_reference_seqs <- readDNAStringSet(file = "Input files/BW-all18S-dna-sequences.fasta",
   format = "fasta", nrec = -1L, skip = 0L, seek.first.rec = FALSE, use.names = TRUE)
 
@@ -88,7 +90,7 @@ SSU_physeq <- qza_to_phyloseq(
   metadata = "Input files/BW-oversampled-QIIME2-metadata-SSU.tsv"
 )
 
-#Add rep seqs to the refseq phyloseq slot; will need this to cluster ASVs into OTUs later
+#Add rep seqs to the refseq phyloseq slot
 SSU_reference_seqs <- readDNAStringSet(file = "Input files/BW-SSU-dna-sequences.fasta",
   format = "fasta", nrec = -1L, skip = 0L, seek.first.rec = FALSE, use.names = TRUE)
 
@@ -110,7 +112,7 @@ Leray_physeq <- qza_to_phyloseq(
   metadata = "Input files/BW-oversampled-QIIME2-metadata-mlCOIintF.tsv"
 )
 
-#Add rep seqs to the refseq phyloseq slot; will need this to cluster ASVs into OTUs later
+#Add rep seqs to the refseq phyloseq slot
 Leray_reference_seqs <- readDNAStringSet(file = "Input files/BW-Leray-dna-sequences.fasta",
   format = "fasta", nrec = -1L, skip = 0L, seek.first.rec = FALSE, use.names = TRUE)
 
@@ -322,6 +324,53 @@ length(which(readsumsdf_ASVs$nreads <= 1))
 length(which(readsumsdf_ASVs$nreads == 2))
 ```
 
+## Remove singletons
+
+Global singletons (ASVs with a total count of 1 across all samples) are removed here, along with any ASVs retaining a count of zero. Note that DADA2 does not report singleton ASVs by default, so few or no ASVs are expected to be removed at this step; the chunk reports exactly what was removed so that the filtering applied to the dataset is documented.
+
+```{r remove singletons, warning = FALSE, messages = FALSE, error = FALSE}
+
+#Report singleton/doubleton counts and drop ASVs with a total count <= 1
+drop_singletons <- function(ps, marker) {
+  totals <- taxa_sums(ps)
+
+  summary_row <- data.frame(
+    Marker          = marker,
+    ASVs_before     = ntaxa(ps),
+    Reads_before    = sum(totals),
+    Zero_count      = sum(totals == 0),
+    Singletons      = sum(totals == 1),
+    Doubletons      = sum(totals == 2),
+    ASVs_removed    = sum(totals <= 1),
+    Reads_removed   = sum(totals[totals <= 1]),
+    ASVs_after      = sum(totals > 1)
+  )
+
+  list(ps = prune_taxa(totals > 1, ps), summary = summary_row)
+}
+
+all18S_singletons <- drop_singletons(all18S_physeq, "all18S")
+SSU_singletons    <- drop_singletons(SSU_physeq,    "SSU")
+Leray_singletons  <- drop_singletons(Leray_physeq,  "COI")
+
+#Overwrite the phyloseq objects so all downstream analyses use the filtered data
+all18S_physeq <- all18S_singletons$ps
+SSU_physeq    <- SSU_singletons$ps
+Leray_physeq  <- Leray_singletons$ps
+
+singleton_summary <- rbind(all18S_singletons$summary,
+                           SSU_singletons$summary,
+                           Leray_singletons$summary) %>%
+  mutate(Percent_ASVs_removed  = round(ASVs_removed / ASVs_before * 100, 2),
+         Percent_reads_removed = round(Reads_removed / Reads_before * 100, 4))
+
+knitr::kable(singleton_summary,
+             caption = "ASVs removed as singletons or zero-count features") %>%
+  kableExtra::kable_styling("striped")
+
+write.csv(singleton_summary, "R output/singleton_removal_summary.csv", row.names = FALSE)
+```
+
 ## Create a table displaying the number of reads per sample
 
 all18S
@@ -505,78 +554,56 @@ View(tax_table(Leray_physeq_fix))
 
 ## Convert ASVs to OTUs using speedyseq
 
-OTUs will be used for the iNEXT rarefaction curves - see the section "Rarefaction and extrapolation curves"
+ASVs are clustered at 97% similarity for the OTU-level rarefaction and extrapolation analysis reported in the Supplementary Information (Figure S5, Table S6). That analysis is a taxonomy-independent check that the undersampling seen in the main results is not an artefact of restricting the data to named species; it is not used for any species-level inference.
+
+The DECIPHER alignment and distance matrix are the slowest step in this document, so each clustered object is cached to `Cached objects/` on the first run and read back on later knits. Delete the .rds files to force a re-run - necessary if the upstream filtering changes, or if DECIPHER is updated (the submitted OTU estimates of 544 / 742 / 425 came from an older release; the current one gives 542 / 714 / 353).
+
+```{r OTU cache helper, warning = FALSE, messages = FALSE, error = FALSE}
+
+dir.create("Cached objects", showWarnings = FALSE)
+
+#Cluster at 97% similarity and merge, or return the cached result if one exists
+cluster_to_otus <- function(ps, cache_file, nproc = 1) {
+  path <- file.path("Cached objects", cache_file)
+  if (file.exists(path)) {
+    message("reading cached OTUs from ", path)
+    return(readRDS(path))
+  }
+
+  aln <- DECIPHER::AlignSeqs(refseq(ps), processors = nproc)
+  d   <- DECIPHER::DistanceMatrix(aln, processors = nproc)
+  clusters <- DECIPHER::Treeline(
+    myDistMatrix = d,
+    method     = "complete",
+    type       = "clusters",
+    cutoff     = 0.03,   # corresponds to 97% OTUs
+    processors = nproc
+  )
+
+  ps_otu <- merge_taxa_vec(ps, group = clusters$cluster, tax_adjust = 2)
+  saveRDS(ps_otu, path)
+  ps_otu
+}
+```
 
 all18S
 
 ```{r all18S ASVs to OTUs}
-
-dna <- refseq(all18S_physeq_filt)
-nproc <- 1 # Increase to use multiple processors
-aln <- DECIPHER::AlignSeqs(dna, processors = nproc)
-d <- DECIPHER::DistanceMatrix(aln, processors = nproc)
-clusters <- DECIPHER::TreeLine(
-  myDistMatrix = d, 
-  method = "complete",
-  type = "clusters",
-  cutoff = 0.03, # corresponds to 97% OTUs
-  processors = nproc
-)
-
-#Merge taxa to get the merged phyloseq object
-ps_all18S_OTU <- merge_taxa_vec(
-  all18S_physeq_filt, 
-  group = clusters$cluster,
-  tax_adjust = 2
-)
+ps_all18S_OTU <- cluster_to_otus(all18S_physeq_filt, "ps_all18S_OTU.rds")
 ```
 
 SSU
 
+NOTE: this clusters `SSU_physeq` because no SSU sample fell below the 10,000 read threshold, so there is no `SSU_physeq_filt` to use - `SSU_physeq` is already the filtered object for this marker. See "Filter samples" above.
+
 ```{r SSU ASVs to OTUs}
-
-dna <- refseq(SSU_physeq)
-nproc <- 1 # Increase to use multiple processors
-aln <- DECIPHER::AlignSeqs(dna, processors = nproc)
-d <- DECIPHER::DistanceMatrix(aln, processors = nproc)
-clusters <- DECIPHER::TreeLine(
-  myDistMatrix = d, 
-  method = "complete",
-  type = "clusters",
-  cutoff = 0.03, # corresponds to 97% OTUs
-  processors = nproc
-)
-
-#Merge taxa to get the merged phyloseq object
-ps_SSU_OTU <- merge_taxa_vec(
-  SSU_physeq, 
-  group = clusters$cluster,
-  tax_adjust = 2
-)
+ps_SSU_OTU <- cluster_to_otus(SSU_physeq, "ps_SSU_OTU.rds")
 ```
 
 Leray
 
 ```{r Leray ASVs to OTUs}
-
-dna <- refseq(Leray_physeq_filt)
-nproc <- 1 # Increase to use multiple processors
-aln <- DECIPHER::AlignSeqs(dna, processors = nproc)
-d <- DECIPHER::DistanceMatrix(aln, processors = nproc)
-clusters <- DECIPHER::TreeLine(
-  myDistMatrix = d, 
-  method = "complete",
-  type = "clusters",
-  cutoff = 0.03, # corresponds to 97% OTUs
-  processors = nproc
-)
-
-#Merge taxa to get the merged phyloseq object
-ps_Leray_OTU <- merge_taxa_vec(
-  Leray_physeq_filt, 
-  group = clusters$cluster,
-  tax_adjust = 2
-)
+ps_Leray_OTU <- cluster_to_otus(Leray_physeq_filt, "ps_Leray_OTU.rds")
 ```
 
 ## Agglomerate by species
@@ -886,6 +913,13 @@ all_marker_w_reads$marker <- factor(all_marker_w_reads$marker,
 
 ```{r reads boxplot tank marker}
 
+#========================================================================
+# SUPPLEMENTARY FIGURE S2, panel A
+# Average number of reads per marker AND tank, before rarefying (samples
+# excluded from the analysis have already been removed).
+# Output: R output/reads_boxplot_tank_marker_no_rarefy.svg
+#========================================================================
+
 #Plot
 reads_tank_box <- ggplot(data=all_marker_w_reads, 
                     aes(x=marker, y=reads), alpha=0.1) + 
@@ -913,6 +947,12 @@ ggsave(filename="R output/reads_boxplot_tank_marker_no_rarefy.svg",
 ### Reads: marker type
 
 ```{r reads boxplot marker}
+
+#========================================================================
+# SUPPLEMENTARY FIGURE S3, panel A
+# Average number of reads per marker (no tank split), before rarefying.
+# Output: R output/reads_boxplot_marker_no_rarefy.svg
+#========================================================================
 
 #Plot
 reads_marker_box <- ggplot(data=all_marker_w_reads, 
@@ -960,20 +1000,55 @@ Leray_rare <- Leray_rare_ASV %>%
   tax_glom(taxrank = "Species")
 ```
 
-# Rarefy OTUs
+## Rarefy OTUs
 
-Analyses under this section are done using OTUs.
+Rarefied at the same depth as the species-level data (14,156 reads) so the two analyses are comparable. Used only by the supplementary OTU analysis.
 
 ```{r OTU rarefy}
 
 all18S_rare_OTU <- rarefy_even_depth(ps_all18S_OTU, rngseed = 1643, sample.size = 14156)
-SSU_rare_OTU <- rarefy_even_depth(ps_SSU_OTU, rngseed = 1643, sample.size = 14156)
-Leray_rare_OTU <- rarefy_even_depth(ps_Leray_OTU, rngseed = 1643, sample.size = 14156)
+SSU_rare_OTU    <- rarefy_even_depth(ps_SSU_OTU,    rngseed = 1643, sample.size = 14156)
+Leray_rare_OTU  <- rarefy_even_depth(ps_Leray_OTU,  rngseed = 1643, sample.size = 14156)
 
-#View the tax_tables
-View(tax_table(all18S_rare_OTU))
-View(tax_table(SSU_rare_OTU))
-View(tax_table(Leray_rare_OTU))
+cat("OTUs retained after rarefying:\n")
+cat("  all18S:", ntaxa(all18S_rare_OTU), "\n")
+cat("  SSU   :", ntaxa(SSU_rare_OTU),    "\n")
+cat("  COI   :", ntaxa(Leray_rare_OTU),  "\n")
+```
+
+## Species-level subsets
+
+The alpha diversity comparisons and the tank comparisons below use only those ASVs that received a species-level assignment, so that they report the same unit as the main results. The `*_rare` objects still contain placeholder labels left by `tax_fix` (e.g. "Polychaeta Class", "Acartia Genus", "uncultured eukaryote") for ASVs the classifier could not name to species; those are excluded here.
+
+```{r species level subsets, warning = FALSE, messages = FALSE, error = FALSE}
+
+#NOTE: do NOT rewrite Species names in *_rare here. Two taxonomy corrections
+#further down match on underscored names (Anthopleura_elegantissima,
+#Ditylum_brightwellii) and silently stop firing if the underscores are removed
+#early. is_species_label() normalises internally instead.
+
+#TRUE for a binomial species name, FALSE for a rank placeholder or an
+#uninformative label. Checked against the hard-coded exclusion lists used for the
+#intersection analysis - see the verification chunk in that section.
+is_species_label <- function(x) {
+  x <- trimws(gsub("_", " ", as.character(x)))
+  grepl("[[:space:]]", x) &
+    !grepl("(Kingdom|Phylum|Class|Order|Family|Genus|Clade)$", x) &
+    #"sp"/"cf" must be followed by a period, whitespace or end of string, so that
+    #real epithets beginning with those letters (e.g. Ophiothrix spiculata) are kept
+    !grepl("(^|[[:space:]])(sp|cf)([.]|[[:space:]]|$)", x, ignore.case = TRUE) &
+    !grepl("(^|[[:space:]])(uncultured|unidentified|environmental|metagenome|Unassigned|Haplosporidian)",
+           x, ignore.case = TRUE)
+}
+
+all18S_rare_sp <- subset_taxa(all18S_rare, is_species_label(Species))
+SSU_rare_sp    <- subset_taxa(SSU_rare,    is_species_label(Species))
+Leray_rare_sp  <- subset_taxa(Leray_rare,  is_species_label(Species))
+
+cat("species-level taxa retained / total taxa in *_rare:\n")
+cat("  all18S:", ntaxa(all18S_rare_sp), "/", ntaxa(all18S_rare), "\n")
+cat("  SSU   :", ntaxa(SSU_rare_sp),    "/", ntaxa(SSU_rare),    "\n")
+cat("  COI   :", ntaxa(Leray_rare_sp),  "/", ntaxa(Leray_rare),  "\n")
 ```
 
 ## Alpha diversity - with rarefaction
@@ -984,9 +1059,9 @@ First, creating copies of the rarefied physeq objects so that changes applied he
 
 ```{r rare copy}
 
-all18S_rare_alpha <- all18S_rare_OTU
-SSU_rare_alpha <- SSU_rare_OTU
-Leray_rare_alpha <- Leray_rare_OTU
+all18S_rare_alpha <- all18S_rare_sp
+SSU_rare_alpha <- SSU_rare_sp
+Leray_rare_alpha <- Leray_rare_sp
 ```
 
 all18S
@@ -997,10 +1072,10 @@ all18S
 sample_names(all18S_rare_alpha) <- paste(gsub("-", "_", sample_names(all18S_rare_alpha)), sep = "_")
 
 #Calculating richness - Shannon diversity and number of observations (Observed) in a new dataframe
-all18S_richness_rare <- data.frame(estimate_richness(all18S_rare_alpha, measures = c("Shannon", "Observed", "Chao1")))
+all18S_richness_rare <- data.frame(estimate_richness(all18S_rare_alpha, measures = c("Shannon", "Observed")))
 
-all18S_richness_rare <- setNames(cbind(rownames(all18S_richness_rare), all18S_richness_rare, row.names = NULL), 
-                     c("ID", "Observed", "Shannon", "Chao1"))
+all18S_richness_rare <- setNames(cbind(rownames(all18S_richness_rare), all18S_richness_rare, row.names = NULL),
+                     c("ID", "Observed", "Shannon"))
 
 #Add the sample metadata to the dataframe
 s <- data.frame(sample_data(all18S_rare_alpha))
@@ -1082,6 +1157,13 @@ all_marker_alpha_rare$marker <- factor(all_marker_alpha_rare$marker,
 
 ```{r Shannon rare boxplot tank marker}
 
+#========================================================================
+# SUPPLEMENTARY FIGURE S2, panel C
+# Average Shannon diversity per marker and tank, after rarefying.
+# NOTE: now species-level assignments only (*_rare_sp); was OTU-based before.
+# Output: R output/shannon_boxplot_tank_marker_rarefy.svg
+#========================================================================
+
 #Plot
 shannon_box_rare <- ggplot(data=all_marker_alpha_rare, 
                            aes(x=marker, y=Shannon), alpha=0.1) +   
@@ -1105,6 +1187,13 @@ ggsave(filename="R output/shannon_boxplot_tank_marker_rarefy.svg",
 #### Shannon diversity: marker type
 
 ```{r shannon boxplot marker rare}
+
+#========================================================================
+# SUPPLEMENTARY FIGURE S3, panel C
+# Average Shannon diversity per marker (no tank split), after rarefying.
+# NOTE: now species-level assignments only (*_rare_sp); was OTU-based before.
+# Output: R output/shannon_boxplot_marker_rarefy.svg
+#========================================================================
 
 #Plot
 shannon_box_marker_rare <- ggplot(data=all_marker_alpha_rare, 
@@ -1137,6 +1226,14 @@ boxplot_shannon_marker_stats
 
 ```{r richness boxplot tank marker rare}
 
+#========================================================================
+# SUPPLEMENTARY FIGURE S2, panel B
+# Average richness per marker and tank, after rarefying.
+# NOTE: now species-level assignments only (*_rare_sp); was OTU richness in the
+# version, so both the caption and the axis label need updating.
+# Output: R output/observed_boxplot_tank_marker_rarefy.svg
+#========================================================================
+
 #Plot
 observed_box_rare <- ggplot(data=all_marker_alpha_rare, aes(x=marker, y=Observed), 
                       alpha=0.1) +   
@@ -1160,6 +1257,15 @@ ggsave(filename="R output/observed_boxplot_tank_marker_rarefy.svg",
 #### Richness: marker type
 
 ```{r richness boxplot marker rare}
+
+#========================================================================
+# SUPPLEMENTARY FIGURE S3, panel B
+# Average richness per marker (no tank split), after rarefying. This is the
+# source of the marker richness comparison reported in the Results.
+# NOTE: now species-level assignments only (*_rare_sp); was OTU richness
+# the submitted version - that value must be recomputed.
+# Output: R output/observed_boxplot_marker_rarefy.svg
+#========================================================================
 
 #Plot
 observed_box_marker_rare <- ggplot(data=all_marker_alpha_rare, 
@@ -1198,6 +1304,13 @@ Some information from the tutorial linked above: “To further investigate if pa
 
 ```{r alpha div stats shannon}
 
+#========================================================================
+# SUPPLEMENTARY TABLE S2, part b
+# Pairwise Wilcoxon Rank Sum tests of SHANNON DIVERSITY between the three
+# amplicons (Benjamini-Hochberg / fdr adjusted).
+# NOTE: now species-level assignments only (*_rare_sp); was OTU-based before.
+#========================================================================
+
 #Wilcoxon pairwise test - marker
 marker.shan.wil <- pairwise.wilcox.test(all_marker_alpha_rare$Shannon, all_marker_alpha_rare$marker, p.adjust.method="fdr", paired=FALSE) 
 marker.shan.wil
@@ -1216,6 +1329,15 @@ knitr::kable(marker.shan.wil) %>%
 
 ```{r alpha div stats richness}
 
+#========================================================================
+# SUPPLEMENTARY TABLE S2, part a
+# Pairwise Wilcoxon Rank Sum tests of RICHNESS (Observed) between the three
+# amplicons (Benjamini-Hochberg / fdr adjusted). Also the source of the
+# Results statement that richness is significantly higher for COI.
+# NOTE: now species-level assignments only (*_rare_sp); was OTU richness in the
+# version, so the reported median (98) must be recomputed.
+#========================================================================
+
 #Wilcoxon pairwise test - marker
 marker.rich.wil <- pairwise.wilcox.test(all_marker_alpha_rare$Observed, all_marker_alpha_rare$marker, p.adjust.method="fdr", paired=FALSE) 
 marker.rich.wil
@@ -1233,6 +1355,13 @@ knitr::kable(marker.rich.wil) %>%
 ### Shannon - Tank
 
 ```{r alpha div tank shannon}
+
+#========================================================================
+# SUPPLEMENTARY TABLE S1, Shannon rows
+# Wilcoxon Rank Sum tests comparing SHANNON DIVERSITY between the two tanks,
+# separately for each amplicon. Supports pooling samples across tanks.
+# NOTE: now species-level assignments only (*_rare_sp); was OTU-based before.
+#========================================================================
 
 #Filter into seperate dataframes for each marker
 marker_all18S_alpha <- all_marker_alpha_rare %>% 
@@ -1263,6 +1392,14 @@ wilcoxon_shannon_tank_Leray
 
 ```{r alpha div tank richness}
 
+#========================================================================
+# SUPPLEMENTARY TABLE S1, Observed rows
+# Wilcoxon Rank Sum tests comparing RICHNESS (Observed) between the two tanks,
+# separately for each amplicon. The COI comparison is the one reported as
+# significant in the Results.
+# NOTE: now species-level assignments only (*_rare_sp); was OTU-based before.
+#========================================================================
+
 #Using the same dataframes here as were created above to examine Shannon diversity
 
 #Test for differences between tanks - all18S
@@ -1280,272 +1417,191 @@ wilcoxon_observed_tank_Leray
 
 ## Rarefaction and extrapolation curves
 
-### Combined R+E curves
+The colour palette used by every marker-level plot below.
 
-Using the rarefied data sets here to ensure that the number of reads doesn't influence the R&E curves.
+```{r plot palette, warning = FALSE, messages = FALSE, error = FALSE}
 
-```{r curves, warning = FALSE, messages = FALSE, error = FALSE}
-
-library(iNEXT)
-
-#Need species as row, number of samples each species occurs in as data
-
-#calculate average abundance of each species in each sample and remove unessessary columns
-all18S_rare_sample_occurrance_OTU <- all18S_rare_OTU %>%
-  psmelt() %>% #Melt to long format
-  select(!c(Kingdom, Phylum, Class, Order, Family, Genus, Species)) %>%
-  group_by(ID,
-           OTU) %>%
-  dplyr::summarize(Mean = mean(Abundance, na.rm=TRUE), 
-                   .groups = "keep") #Calculate average
-
-SSU_rare_sample_occurrance_OTU <- SSU_rare_OTU %>%
-  psmelt() %>% #Melt to long format
-  select(!c(Kingdom, Phylum, Class, Order, Family, Genus, Species)) %>%
-  group_by(ID,
-           OTU) %>%
-  dplyr::summarize(Mean = mean(Abundance, na.rm=TRUE), 
-                   .groups = "keep") #Calculate average
-
-Leray_rare_sample_occurrance_OTU <- Leray_rare_OTU %>%
-  psmelt() %>% #Melt to long format
-  select(!c(Kingdom, Phylum, Class, Order, Family, Genus, Species)) %>%
-  group_by(ID,
-           OTU) %>%
-  dplyr::summarize(Mean = mean(Abundance, na.rm=TRUE), 
-                   .groups = "keep") #Calculate average
-
-
-#Remove any species with a Mean value of 0 
-all18S_rare_sample_occurrance_clean_OTU <- filter(all18S_rare_sample_occurrance_OTU, 
-                                              Mean > 0)
-
-SSU_rare_sample_occurrance_clean_OTU <- filter(SSU_rare_sample_occurrance_OTU, 
-                                              Mean > 0)
-
-Leray_rare_sample_occurrance_clean_OTU <- filter(Leray_rare_sample_occurrance_OTU, 
-                                              Mean > 0)
-
-
-#Calculate the frequency of species occurance across samples
-all18S_rare_occ_OTU <- all18S_rare_sample_occurrance_clean_OTU %>%
-  group_by(OTU) %>%
-  #Count samples by species
-  dplyr::summarize(all18S=n_distinct(ID, na.rm=TRUE), 
-                   .groups = "keep") %>%
-  column_to_rownames("OTU")
-
-SSU_rare_occ_OTU <- SSU_rare_sample_occurrance_clean_OTU %>%
-  group_by(OTU) %>%
-  #Count samples by species
-  dplyr::summarize(SSU=n_distinct(ID, na.rm=TRUE), 
-                   .groups = "keep") %>%
-  column_to_rownames("OTU")
-
-Leray_rare_occ_OTU <- Leray_rare_sample_occurrance_clean_OTU %>%
-  group_by(OTU) %>%
-  #Count samples by species
-  dplyr::summarize(Leray=n_distinct(ID, na.rm=TRUE), 
-                   .groups = "keep") %>%
-  column_to_rownames("OTU")
-
-
-
-#The first entry of each column should be the total number of sampling units
-#Step 1: Calculate the abundance of each species, averaging between duplicate samples
-iNEXT_s1 <- all18S_rare_OTU %>%
-  psmelt() %>% #Melt to long format
-  select(!c(Phylum, Class, Order, Family, Genus, Species)) %>%
-  group_by(ID,
-           OTU) %>%
-  dplyr::summarize(Mean = mean(Abundance, na.rm=TRUE), 
-                   .groups = "keep")
-
-iNEXT_s2 <- SSU_rare_OTU %>%
-  psmelt() %>% #Melt to long format
-  select(!c(Phylum, Class, Order, Family, Genus, Species)) %>%
-  group_by(ID,
-           OTU) %>%
-  dplyr::summarize(Mean = mean(Abundance, na.rm=TRUE), 
-                   .groups = "keep")
-
-iNEXT_s4 <- Leray_rare_OTU %>%
-  psmelt() %>% #Melt to long format
-  select(!c(Phylum, Class, Order, Family, Genus, Species)) %>%
-  group_by(ID,
-           OTU) %>%
-  dplyr::summarize(Mean = mean(Abundance, na.rm=TRUE), 
-                   .groups = "keep")
-
-#Step 2; find number of samples and change the output dataframe's column to the same name as the columns in the above dataframes
-all18S_sites <- as.data.frame(n_distinct(iNEXT_s1$ID, na.rm=TRUE))
-colnames(all18S_sites)[1] <- "all18S" 
-
-SSU_sites <- as.data.frame(n_distinct(iNEXT_s2$ID, na.rm=TRUE))
-colnames(SSU_sites)[1] <- "SSU" 
-
-Leray_sites <- as.data.frame(n_distinct(iNEXT_s4$ID, na.rm=TRUE))
-colnames(Leray_sites)[1] <- "Leray"
-
-#Step 3: Add to the dataframes; number of sites MUST be the first row
-all18S_iNEXT_final <- rbind(all18S_sites, all18S_rare_occ_OTU[])
-SSU_iNEXT_final <- rbind(SSU_sites, SSU_rare_occ_OTU[])
-Leray_iNEXT_final <- rbind(Leray_sites, Leray_rare_occ_OTU[])
-
-
-
-#For use in iNEXT, dataframes must be combined into a list
-#Step 1: Make each dataframe into a list
-list_iNEXT_all18S <- list(all18S_iNEXT_final$all18S)
-list_iNEXT_SSU <- list(SSU_iNEXT_final$SSU)
-list_iNEXT_Leray <- list(Leray_iNEXT_final$Leray)
-
-#Step 2: Make list for iNEXT
-iNEXT_all_primers <- list(list_iNEXT_all18S[[1]], list_iNEXT_SSU[[1]], list_iNEXT_Leray[[1]]) %>%
-  setNames(c("all18S", "SSU", "Leray"))
-
-
-
-#Create iNEXT object
-primers.out.inc <- iNEXT(iNEXT_all_primers, q=0, datatype="incidence_freq", endpoint = 50)
-
-#Choose color palette (these are colorblind-friendly)
+#Colorblind-friendly palette, shared by the tank-level and species-level R+E
+#curves and the phylum bar charts
 molecular_cols <- c("all18S" = "#E69F00", "SSU" = "#009E73", "Leray"= "#56B4E9")
-
-#Sample‐size‐based R/E curves
-all_rarecurve <- ggiNEXT(primers.out.inc, type=1, color.var="Assemblage") + 
-  scale_colour_manual(values = molecular_cols) +
-  scale_fill_manual(values = molecular_cols) +
-  theme_minimal()+
-  theme(panel.border = element_rect(fill=NA, colour = "black"), 
-        panel.grid.minor = element_blank(), 
-        panel.grid.major = element_blank(), 
-        axis.text.x  = element_text(vjust = 0.5, hjust=1, 
-                                    size=8, colour="black"), 
-        axis.text.y = element_text(size=8, colour="black"), 
-        plot.title = element_text(hjust = 0.5), 
-        axis.ticks.x = element_line(colour="#000000", linewidth = 0.1), 
-        axis.ticks.y = element_line(colour="#000000", linewidth = 0.1),
-        legend.text = element_text(size = 7)) +
-  labs(y = "OTU richness")
-
-print(all_rarecurve)
-
 ```
 
-Now create a second plot showing the sample coverage (type=2):
+### Combined R+E curves (OTU level)
 
-```{r sample coverage curve, warning = FALSE, messages = FALSE, error = FALSE}
+Taxonomy-independent rarefaction and extrapolation, on the rarefied OTU data so that read depth does not influence the curves. Reported in the Supplementary Information as Figure S5 and Table S6 - see "Convert ASVs to OTUs using speedyseq" above for why these are kept out of the main results.
 
-#Sample‐size‐based R/E curves
-sample_cov_rarecurve <- ggiNEXT(primers.out.inc, type=2, color.var="Assemblage") + 
-  scale_colour_manual(values = molecular_cols) +
-  scale_fill_manual(values = molecular_cols) +
-  theme_minimal()+
-  theme(panel.border = element_rect(fill=NA, colour = "black"), 
-        panel.grid.minor = element_blank(), 
-        panel.grid.major = element_blank(), 
-        axis.text.x  = element_text(vjust = 0.5, hjust=1, 
-                                    size=8, colour="black"), 
-        axis.text.y = element_text(size=8, colour="black"), 
-        plot.title = element_text(hjust = 0.5), 
-        axis.ticks.x = element_line(colour="#000000", linewidth = 0.1), 
-        axis.ticks.y = element_line(colour="#000000", linewidth = 0.1),
+```{r OTU curves, warning = FALSE, messages = FALSE, error = FALSE}
+
+#========================================================================
+# SUPPLEMENTARY FIGURE S5, panels A-B
+# OTU-level accumulation (panel A) and sample-coverage (panel B) curves,
+# from ASVs clustered at 97% similarity and rarefied at 14,156 reads.
+# Output: R output/FigS5_OTU_rarecurve.svg
+#========================================================================
+
+set.seed(163984)  #reproducible bootstrap CIs
+
+#iNEXT incidence_freq input: the number of sampling units, followed by the
+#number of samples each OTU occurs in
+otu_incidence <- function(ps) {
+  melted <- ps %>%
+    psmelt() %>%
+    group_by(ID, OTU) %>%
+    dplyr::summarize(Mean = mean(Abundance, na.rm = TRUE), .groups = "drop")
+
+  #Counted before absences are dropped, so it matches the sample count reported
+  #elsewhere even if some sample held no OTUs at all
+  n_samples <- n_distinct(melted$ID, na.rm = TRUE)
+
+  freq <- melted %>%
+    dplyr::filter(Mean > 0) %>%
+    group_by(OTU) %>%
+    dplyr::summarize(n = n_distinct(ID, na.rm = TRUE), .groups = "drop") %>%
+    pull(n)
+
+  c(n_samples, freq)
+}
+
+iNEXT_all_primers <- list(
+  all18S = otu_incidence(all18S_rare_OTU),
+  SSU    = otu_incidence(SSU_rare_OTU),
+  Leray  = otu_incidence(Leray_rare_OTU))
+
+primers.out.inc <- iNEXT(iNEXT_all_primers, q = 0,
+                         datatype = "incidence_freq", endpoint = 50)
+
+#Shared theme for the two panels
+otu_curve_theme <- theme_minimal() +
+  theme(panel.border = element_rect(fill = NA, colour = "black"),
+        panel.grid.minor = element_blank(),
+        panel.grid.major = element_blank(),
+        axis.text.x = element_text(vjust = 0.5, hjust = 1, size = 8, colour = "black"),
+        axis.text.y = element_text(size = 8, colour = "black"),
+        plot.title  = element_text(hjust = 0.5),
+        axis.ticks.x = element_line(colour = "#000000", linewidth = 0.1),
+        axis.ticks.y = element_line(colour = "#000000", linewidth = 0.1),
         legend.text = element_text(size = 7))
 
-print(sample_cov_rarecurve)
-
-```
-
-Combine these plots:
-
-```{r curve combine OTU, warning = FALSE, messages = FALSE, error = FALSE}
-
-#Remove legend from the first plot
-all_rarecurve2 <- ggiNEXT(primers.out.inc, type=1, color.var="Assemblage") + 
+#Panel A: OTU richness. The legend lives on panel B only.
+otu_rarecurve <- ggiNEXT(primers.out.inc, type = 1, color.var = "Assemblage") +
   scale_colour_manual(values = molecular_cols) +
   scale_fill_manual(values = molecular_cols) +
-  theme_minimal()+
-  theme(panel.border = element_rect(fill=NA, colour = "black"), 
-        panel.grid.minor = element_blank(), 
-        panel.grid.major = element_blank(), 
-        axis.text.x  = element_text(vjust = 0.5, hjust=1, 
-                                    size=8, colour="black"), 
-        axis.text.y = element_text(size=8, colour="black"), 
-        plot.title = element_text(hjust = 0.5), 
-        axis.ticks.x = element_line(colour="#000000", linewidth = 0.1), 
-        axis.ticks.y = element_line(colour="#000000", linewidth = 0.1),
-        legend.position="none") +
-  labs(y = "OTU richness")
+  otu_curve_theme +
+  labs(y = "OTU richness") +
+  theme(legend.position = "none")
 
-print(all_rarecurve2)
+#Panel B: sample coverage
+otu_cov_rarecurve <- ggiNEXT(primers.out.inc, type = 2, color.var = "Assemblage") +
+  scale_colour_manual(values = molecular_cols) +
+  scale_fill_manual(values = molecular_cols) +
+  otu_curve_theme
 
+print(otu_rarecurve)
+print(otu_cov_rarecurve)
 
-#Combine with the sample coverage plot using patchwork
-rarecurve_combo <- all_rarecurve2 + sample_cov_rarecurve
+otu_rarecurve_combo <- otu_rarecurve + otu_cov_rarecurve
 
-#Save as an svg file
-ggsave(filename="R output/Fig1_combined_rarecurve_OTU.svg", 
-       plot=rarecurve_combo, width=10, height=4, device=svg)
-
-
+ggsave(filename = "R output/FigS5_OTU_rarecurve.svg",
+       plot = otu_rarecurve_combo, width = 10, height = 4, device = svg)
 ```
 
-#### Print sample coverage values
+#### Table S6 - OTU level sampling requirements
 
-```{r sample coverage values}
+Table S6a: samples needed to reach each level of sample coverage. Table S6b: coverage achieved with one to five samples. Same form as the species-level Tables 2 and 3, from the iNEXT object built above.
 
-sample_cov_rarecurve_values <- as.data.frame(sample_cov_rarecurve$data)
-sample_cov_rarecurve_values
-```
+```{r OTU level table S6, warning = FALSE, messages = FALSE, error = FALSE}
 
-#### Point estimation function
+#========================================================================
+# SUPPLEMENTARY TABLE S6
+# a: samples required per coverage level; b: coverage at n = 1-5.
+# Also prints observed/estimated OTU richness for the supplementary text.
+# Outputs: R output/table_S6a_OTU_samples.csv, table_S6b_OTU_coverage.csv,
+#          R output/otu_richness_per_marker.csv, otu_coverage_at_full_n.csv
+#========================================================================
 
-```{r curves estimation function}
+set.seed(163984)  #reproducible bootstrap CIs
 
+marker_labels_otu <- c(all18S = "all18S", SSU = "SSU", Leray = "COI")
 
-#estimate number of samples needed to achieve  50% coverage
-estimateD(iNEXT_all_primers, datatype = "incidence_freq", base = "coverage", level = 0.50, conf = 0.95)
+#Observed number of samples per marker, read off the iNEXT input itself so it
+#cannot drift from the data
+observed_n_otu <- tibble(
+  Locus      = unname(marker_labels_otu[names(iNEXT_all_primers)]),
+  Observed_n = vapply(iNEXT_all_primers, function(x) x[1], numeric(1)))
 
-#estimate number of samples needed to achieve 90% coverage
-estimateD(iNEXT_all_primers, datatype = "incidence_freq", base = "coverage", level = 0.90, conf = 0.95)
+tableS6a <- purrr::map_dfr(c(0.50, 0.90, 0.95, 0.99), function(lvl) {
+  estimateD(iNEXT_all_primers, datatype = "incidence_freq",
+            base = "coverage", level = lvl, conf = 0.95) %>%
+    dplyr::filter(Order.q == 0) %>%
+    transmute(Locus         = unname(marker_labels_otu[as.character(Assemblage)]),
+              Coverage      = paste0(lvl * 100, "%"),
+              Samples_exact = t,
+              Samples       = round(t),
+              Method        = Method)
+}) %>%
+  left_join(observed_n_otu, by = "Locus") %>%
+  #Flag estimates needing more than twice the observed number of samples
+  mutate(Uncertain = Samples_exact > 2 * Observed_n)
 
-#estimate number of samples needed to achieve 95% coverage
-estimateD(iNEXT_all_primers, datatype = "incidence_freq", base = "coverage", level = 0.95, conf = 0.95)
+tableS6a_wide <- tableS6a %>%
+  mutate(Samples = ifelse(Uncertain, paste0(Samples, "*"), as.character(Samples))) %>%
+  dplyr::select(Locus, Coverage, Samples) %>%
+  pivot_wider(names_from = Coverage, values_from = Samples)
 
-#estimate number of samples needed to achieve 99% coverage
-estimateD(iNEXT_all_primers, datatype = "incidence_freq", base = "coverage", level = 0.99, conf = 0.95)
+knitr::kable(tableS6a_wide,
+             caption = "Table S6a: samples required per coverage level (OTU level)") %>%
+  kableExtra::kable_styling("striped")
 
-#estimate number of samples needed to achieve 99% coverage
-estimateD(iNEXT_all_primers, datatype = "incidence_freq", base = "coverage", level = 1.0, conf = 0.95)
+tableS6b <- purrr::map_dfr(1:5, function(n) {
+  estimateD(iNEXT_all_primers, datatype = "incidence_freq",
+            base = "size", level = n, conf = 0.95) %>%
+    dplyr::filter(Order.q == 0) %>%
+    transmute(Locus    = unname(marker_labels_otu[as.character(Assemblage)]),
+              Samples  = n,
+              Percent  = round(SC * 100),
+              Richness = round(qD, 1))
+})
 
+tableS6b_wide <- tableS6b %>%
+  dplyr::select(Locus, Samples, Percent) %>%
+  pivot_wider(names_from = Samples, values_from = Percent)
 
+knitr::kable(tableS6b_wide,
+             caption = "Table S6b: percent coverage at n = 1-5 samples (OTU level)") %>%
+  kableExtra::kable_styling("striped")
 
-#estimate coverage associated with sample size
-estimateD(iNEXT_all_primers, datatype = "incidence_freq", base = "size", level = 1, conf = 0.95)
+#Observed and asymptotic OTU richness, quoted in the supplementary text
+otu_richness <- primers.out.inc$AsyEst %>%
+  dplyr::filter(Diversity == "Species richness") %>%
+  transmute(Locus     = unname(marker_labels_otu[as.character(Assemblage)]),
+            Observed  = round(Observed, 0),
+            Estimated = round(Estimator, 0),
+            LCL       = round(LCL, 0),
+            UCL       = round(UCL, 0))
 
-#estimate coverage associated with sample size
-estimateD(iNEXT_all_primers, datatype = "incidence_freq", base = "size", level = 2, conf = 0.95)
+knitr::kable(otu_richness,
+             caption = "Estimated OTU richness per marker (97% clustering)") %>%
+  kableExtra::kable_styling("striped")
 
-#estimate coverage associated with sample size
-estimateD(iNEXT_all_primers, datatype = "incidence_freq", base = "size", level = 3, conf = 0.95)
+#Coverage reached at each marker's own number of samples, for the supplement
+coverage_at_n_otu <- purrr::pmap_dfr(
+  list(observed_n_otu$Locus, observed_n_otu$Observed_n),
+  function(loc, n) {
+    estimateD(iNEXT_all_primers, datatype = "incidence_freq",
+              base = "size", level = n, conf = 0.95) %>%
+      dplyr::filter(Order.q == 0,
+                    unname(marker_labels_otu[as.character(Assemblage)]) == loc) %>%
+      transmute(Locus = loc, Samples = n, Percent = round(SC * 100))
+  })
 
-#estimate coverage associated with sample size
-estimateD(iNEXT_all_primers, datatype = "incidence_freq", base = "size", level = 4, conf = 0.95)
+knitr::kable(coverage_at_n_otu,
+             caption = "OTU coverage reached at each marker's full sample size") %>%
+  kableExtra::kable_styling("striped")
 
-#estimate coverage associated with sample size
-estimateD(iNEXT_all_primers, datatype = "incidence_freq", base = "size", level = 5, conf = 0.95)
-
-
-#Running these with the actual number of samples
-#estimate coverage associated with sample size -all18S had 19 samples
-estimateD(iNEXT_all_primers, datatype = "incidence_freq", base = "size", level = 19, conf = 0.95)
-
-#estimate coverage associated with sample size - SSU had 20 samples
-estimateD(iNEXT_all_primers, datatype = "incidence_freq", base = "size", level = 20, conf = 0.95)
-
-#estimate coverage associated with sample size - Leray had 15 samples
-estimateD(iNEXT_all_primers, datatype = "incidence_freq", base = "size", level = 15, conf = 0.95)
+write.csv(tableS6a,          "R output/table_S6a_OTU_samples.csv",   row.names = FALSE)
+write.csv(tableS6b,          "R output/table_S6b_OTU_coverage.csv",  row.names = FALSE)
+write.csv(otu_richness,      "R output/otu_richness_per_marker.csv", row.names = FALSE)
+write.csv(coverage_at_n_otu, "R output/otu_coverage_at_full_n.csv",  row.names = FALSE)
 ```
 
 ### Individual ballast water tanks per marker
@@ -1557,7 +1613,7 @@ estimateD(iNEXT_all_primers, datatype = "incidence_freq", base = "size", level =
 #Need species as row, number of samples each species occurs in as data
 
 #calculate average abundance of each species in each sample and tank and remove unessessary columns
-all18S_tanks_sample_occurrance <- all18S_rare_OTU %>%
+all18S_tanks_sample_occurrance <- all18S_rare_sp %>%
   psmelt() %>% #Melt to long format
   select(!c(Kingdom, Phylum, Class, Order, Family, Genus, Species)) %>%
   group_by(Tank, ID,
@@ -1636,6 +1692,7 @@ iNEXT_all18S_tanks <- list(list_iNEXT_all18S_57[[1]], list_iNEXT_all18S_58[[1]],
 
 
 #Create iNEXT object
+set.seed(163984)  #reproducible bootstrap/permutation/ordination
 all18S.tanks.out.inc <- iNEXT(iNEXT_all18S_tanks, q=0, datatype="incidence_freq")
 
 #Choose color palette (these are colorblind-friendly)
@@ -1694,7 +1751,7 @@ print(all18S_sample_cov_rarecurve)
 #Need species as row, number of samples each species occurs in as data
 
 #calculate average abundance of each species in each sample and tank and remove unessessary columns
-SSU_tanks_sample_occurrance <- SSU_rare_OTU %>%
+SSU_tanks_sample_occurrance <- SSU_rare_sp %>%
   psmelt() %>% #Melt to long format
   select(!c(Kingdom, Phylum, Class, Order, Family, Genus, Species)) %>%
   group_by(Tank, ID,
@@ -1773,6 +1830,7 @@ iNEXT_SSU_tanks <- list(list_iNEXT_SSU_57[[1]], list_iNEXT_SSU_58[[1]], list_iNE
 
 
 #Create iNEXT object
+set.seed(163984)  #reproducible bootstrap/permutation/ordination
 SSU.tanks.out.inc <- iNEXT(iNEXT_SSU_tanks, q=0, datatype="incidence_freq")
 
 #Choose color palette (these are colorblind-friendly)
@@ -1832,7 +1890,7 @@ print(SSU_sample_cov_rarecurve)
 #Need species as row, number of samples each species occurs in as data
 
 #calculate average abundance of each species in each sample and tank and remove unessessary columns
-Leray_tanks_sample_occurrance <- Leray_rare_OTU %>%
+Leray_tanks_sample_occurrance <- Leray_rare_sp %>%
   psmelt() %>% #Melt to long format
   select(!c(Kingdom, Phylum, Class, Order, Family, Genus, Species)) %>%
   group_by(Tank, ID,
@@ -1911,6 +1969,7 @@ iNEXT_Leray_tanks <- list(list_iNEXT_Leray_57[[1]], list_iNEXT_Leray_58[[1]], li
 
 
 #Create iNEXT object
+set.seed(163984)  #reproducible bootstrap/permutation/ordination
 Leray.tanks.out.inc <- iNEXT(iNEXT_Leray_tanks, q=0, datatype="incidence_freq")
 
 #Choose color palette (these are colorblind-friendly)
@@ -1967,6 +2026,15 @@ print(Leray_sample_cov_rarecurve)
 
 ```{r R and E curves for tank combined, warning = FALSE, messages = FALSE, error = FALSE}
 
+#========================================================================
+# SUPPLEMENTARY FIGURE S1, panel a
+# Accumulation and sample-coverage curves for each BW tank separately, per
+# marker. Supports the statement that samples could be pooled across tanks.
+# NOTE: now built from species-level assignments (*_rare_sp); was OTU-based in
+# submitted version, so the caption wording needs updating.
+# Output: R output/Combined_rare_tank.svg
+#========================================================================
+
 combined_RE_plot <- all18S_tank_rarecurve + SSU_tank_rarecurve + Leray_tank_rarecurve +
   all18S_sample_cov_rarecurve + SSU_sample_cov_rarecurve + Leray_sample_cov_rarecurve +  plot_layout(ncol = 3) +   plot_layout(guides = 'collect')
 
@@ -1980,9 +2048,9 @@ Transform dataframes to relative abundance
 
 ```{r rel abun transform}
 
-all18S_rare_OTU_RA = transform_sample_counts(all18S_rare_OTU, function(x){x / sum(x)})
-SSU_rare_OTU_RA = transform_sample_counts(SSU_rare_OTU, function(x){x / sum(x)})
-Leray_rare_OTU_RA = transform_sample_counts(Leray_rare_OTU, function(x){x / sum(x)})
+all18S_rare_RA = transform_sample_counts(all18S_rare_sp, function(x){x / sum(x)})
+SSU_rare_RA = transform_sample_counts(SSU_rare_sp, function(x){x / sum(x)})
+Leray_rare_RA = transform_sample_counts(Leray_rare_sp, function(x){x / sum(x)})
 ```
 
 ### Individual markers
@@ -1992,14 +2060,14 @@ Leray_rare_OTU_RA = transform_sample_counts(Leray_rare_OTU, function(x){x / sum(
 ```{r all 18S NMDS bray}
 
 all18S.nmds.ord <- ordinate(
-  physeq = all18S_rare_OTU_RA, 
+  physeq = all18S_rare_RA, 
   method = "NMDS", 
   distance = "bray"
 )
 
 #Plot, color coding by Tank
 all18S.nmds.tank <- plot_ordination(
-  physeq = all18S_rare_OTU_RA,
+  physeq = all18S_rare_RA,
   ordination = all18S.nmds.ord) + 
   scale_colour_manual(values = c("Tank 57" = "#7570B3", "Tank 58" = "#D95F02"), "Tank") +
   geom_point(mapping = aes(colour = factor(Tank), size = 5)) +
@@ -2027,8 +2095,9 @@ print(all18S.nmds.tank)
 #Run PERMANOVA with Bray-Curtis dissimilarity
 
 #all18S
-all18S_bray <- phyloseq::distance(all18S_rare_OTU_RA, method = "bray")
-all18S_bray_df <- data.frame(sample_data(all18S_rare_OTU_RA))
+all18S_bray <- phyloseq::distance(all18S_rare_RA, method = "bray")
+all18S_bray_df <- data.frame(sample_data(all18S_rare_RA))
+set.seed(163984)  #reproducible bootstrap/permutation/ordination
 all18S_output <- adonis2(all18S_bray ~ Tank, data = all18S_bray_df)
 all18S_output
 ```
@@ -2038,14 +2107,14 @@ all18S_output
 ```{r SSU NMDS bray}
 
 SSU.nmds.ord <- ordinate(
-  physeq = SSU_rare_OTU_RA, 
+  physeq = SSU_rare_RA, 
   method = "NMDS", 
   distance = "bray"
 )
 
 #Plot, color coding by Tank
 SSU.nmds.tank <- plot_ordination(
-  physeq = SSU_rare_OTU_RA,
+  physeq = SSU_rare_RA,
   ordination = SSU.nmds.ord) + 
   scale_colour_manual(values = c("Tank 57" = "#7570B3", "Tank 58" = "#D95F02"), "Tank") +
   geom_point(mapping = aes(colour = factor(Tank), size = 5)) +
@@ -2074,8 +2143,9 @@ print(SSU.nmds.tank)
 #Run PERMANOVA with Bray-Curtis dissimilarity
 
 #SSU
-SSU_bray <- phyloseq::distance(SSU_rare_OTU_RA, method = "bray")
-SSU_bray_df <- data.frame(sample_data(SSU_rare_OTU_RA))
+SSU_bray <- phyloseq::distance(SSU_rare_RA, method = "bray")
+SSU_bray_df <- data.frame(sample_data(SSU_rare_RA))
+set.seed(163984)  #reproducible bootstrap/permutation/ordination
 SSU_output <- adonis2(SSU_bray ~ Tank, data = SSU_bray_df)
 SSU_output
 
@@ -2086,14 +2156,14 @@ SSU_output
 ```{r Leray NMDS bray}
 
 Leray.nmds.ord <- ordinate(
-  physeq = Leray_rare_OTU_RA, 
+  physeq = Leray_rare_RA, 
   method = "NMDS", 
   distance = "bray"
 )
 
 #Plot, color coding by Tank
 Leray.nmds.tank <- plot_ordination(
-  physeq = Leray_rare_OTU_RA,
+  physeq = Leray_rare_RA,
   ordination = Leray.nmds.ord) + 
   scale_colour_manual(values = c("Tank 57" = "#7570B3", "Tank 58" = "#D95F02"), "Tank") +
   geom_point(mapping = aes(colour = factor(Tank), size = 5)) +
@@ -2123,8 +2193,9 @@ print(Leray.nmds.tank)
 #Run PERMANOVA with Bray-Curtis dissimilarity
 
 #F230
-Leray_bray <- phyloseq::distance(Leray_rare_OTU_RA, method = "bray")
-Leray_bray_df <- data.frame(sample_data(Leray_rare_OTU_RA))
+Leray_bray <- phyloseq::distance(Leray_rare_RA, method = "bray")
+Leray_bray_df <- data.frame(sample_data(Leray_rare_RA))
+set.seed(163984)  #reproducible bootstrap/permutation/ordination
 Leray_output <- adonis2(Leray_bray ~ Tank, data = Leray_bray_df)
 Leray_output
 
@@ -2133,6 +2204,15 @@ Leray_output
 #### Combine plots
 
 ```{r NMDS tank plots combine}
+
+#========================================================================
+# SUPPLEMENTARY FIGURE S1, panel b
+# NMDS ordination (Bray-Curtis) showing tank differences for each marker.
+# PERMANOVA results for these panels are in the preceding chunks; the COI
+# tank difference is the one reported as significant in the Results.
+# NOTE: now species-level assignments only (*_rare_sp); was OTU-based before.
+# Output: R output/Combined_NMDS_tank_plots.svg
+#========================================================================
 
 combined_NMDS_tank_plot <- all18S.nmds.tank + SSU.nmds.tank + Leray.nmds.tank +  plot_layout(ncol = 4) + plot_layout(guides = 'collect')
 
@@ -2642,19 +2722,15 @@ all18SSeqR_phylum_tank_1percentgrouped <- all18S_rare %>%
   tax_glom(taxrank = "Phylum") %>%                    #Agglomerate at phylum level
   transform_sample_counts(function(x) {x/sum(x)}) %>% #Transform to rel. abundance
   psmelt() %>%                                        #Melt to long format
-  group_by(Tank, Sample_number) %>%
-  mutate(totalSum = sum(Abundance)) %>%
-  ungroup() %>%   
-  group_by(Tank, Sample_number, Phylum, totalSum) %>%
-  dplyr::summarize(Abundance = 
-                     sum(Abundance, na.rm=TRUE), 
-                   Phylum = 
-                     ifelse(Abundance < 0.01, "<1%", Phylum)) %>% 
-  group_by(Tank, Sample_number, Phylum, totalSum) %>%
-  summarise(
-    Abundance = sum(Abundance),
-    RelAb = Abundance/totalSum) %>%
-  unique()
+  group_by(Tank, Sample_number, Phylum) %>%
+  dplyr::summarize(Abundance = sum(Abundance, na.rm = TRUE), 
+                   .groups = "drop") %>%
+  #Relabel phyla below 1% relative abundance, then re-sum within the new labels
+  #(samples already sum to 1 after transform_sample_counts, so no totalSum needed)
+  mutate(Phylum = ifelse(Abundance < 0.01, "<1%", Phylum)) %>%
+  group_by(Tank, Sample_number, Phylum) %>%
+  dplyr::summarize(RelAb = sum(Abundance), 
+                   .groups = "drop")
 
 #Creating plot  
 all18SSeqR_tank_phylum_bar_1percentgrouped <- ggplot(all18SSeqR_phylum_tank_1percentgrouped, aes(x = Sample_number, y = RelAb, fill = Phylum)) + 
@@ -2690,19 +2766,15 @@ SSU_SeqR_phylum_tank_1percentgrouped <- SSU_rare %>%
   tax_glom(taxrank = "Phylum") %>%                    #Agglomerate at phylum level
   transform_sample_counts(function(x) {x/sum(x)}) %>% #Transform to rel. abundance
   psmelt() %>%                                        #Melt to long format
-  group_by(Tank, Sample_number) %>%
-  mutate(totalSum = sum(Abundance)) %>%
-  ungroup() %>%   
-  group_by(Tank, Sample_number, Phylum, totalSum) %>%
-  dplyr::summarize(Abundance = 
-                     sum(Abundance, na.rm=TRUE), 
-                   Phylum = 
-                     ifelse(Abundance < 0.01, "<1%", Phylum)) %>% 
-  group_by(Tank, Sample_number, Phylum, totalSum) %>%
-  summarise(
-    Abundance = sum(Abundance),
-    RelAb = Abundance/totalSum) %>%
-  unique()
+  group_by(Tank, Sample_number, Phylum) %>%
+  dplyr::summarize(Abundance = sum(Abundance, na.rm = TRUE), 
+                   .groups = "drop") %>%
+  #Relabel phyla below 1% relative abundance, then re-sum within the new labels
+  #(samples already sum to 1 after transform_sample_counts, so no totalSum needed)
+  mutate(Phylum = ifelse(Abundance < 0.01, "<1%", Phylum)) %>%
+  group_by(Tank, Sample_number, Phylum) %>%
+  dplyr::summarize(RelAb = sum(Abundance), 
+                   .groups = "drop")
 
 #Creating plot  
 SSU_SeqR_tank_phylum_bar_1percentgrouped <- ggplot(SSU_SeqR_phylum_tank_1percentgrouped, aes(x = Sample_number, y = RelAb, fill = Phylum)) + 
@@ -2738,19 +2810,15 @@ Leray_SeqR_phylum_tank_1percentgrouped <- Leray_rare %>%
   tax_glom(taxrank = "Phylum") %>%                    #Agglomerate at phylum level
   transform_sample_counts(function(x) {x/sum(x)}) %>% #Transform to rel. abundance
   psmelt() %>%                                        #Melt to long format
-  group_by(Tank, Sample_number) %>%
-  mutate(totalSum = sum(Abundance)) %>%
-  ungroup() %>%   
-  group_by(Tank, Sample_number, Phylum, totalSum) %>%
-  dplyr::summarize(Abundance = 
-                     sum(Abundance, na.rm=TRUE), 
-                   Phylum = 
-                     ifelse(Abundance < 0.01, "<1%", Phylum)) %>% 
-  group_by(Tank, Sample_number, Phylum, totalSum) %>%
-  summarise(
-    Abundance = sum(Abundance),
-    RelAb = Abundance/totalSum) %>%
-  unique()
+  group_by(Tank, Sample_number, Phylum) %>%
+  dplyr::summarize(Abundance = sum(Abundance, na.rm = TRUE), 
+                   .groups = "drop") %>%
+  #Relabel phyla below 1% relative abundance, then re-sum within the new labels
+  #(samples already sum to 1 after transform_sample_counts, so no totalSum needed)
+  mutate(Phylum = ifelse(Abundance < 0.01, "<1%", Phylum)) %>%
+  group_by(Tank, Sample_number, Phylum) %>%
+  dplyr::summarize(RelAb = sum(Abundance), 
+                   .groups = "drop")
 
 #Creating plot  
 Leray_SeqR_tank_phylum_bar_1percentgrouped <- ggplot(Leray_SeqR_phylum_tank_1percentgrouped, aes(x = Sample_number, y = RelAb, fill = Phylum)) + 
@@ -2780,6 +2848,15 @@ ggsave(filename="R output/Leray_SeqR_phylum_tank_bar_1percentgrouped.svg",
 #### Combine plots
 
 ```{r combining plots with 1% grouped}
+
+#========================================================================
+# MANUSCRIPT FIGURE 3
+# Stacked barplot of phylum relative abundance per sample, faceted by tank
+# and marker. Phyla below 1% relative abundance are pooled into the '<1%'
+# category (NOTE: the submitted caption calls this category 'other' - see
+# Reviewer 2's comment; caption and legend need to be made consistent).
+# Output: R output/Combined_phylum_tank_bar_final.svg
+#========================================================================
 
 combined_community_plot_2 <- (
     all18SSeqR_tank_phylum_bar_1percentgrouped +
@@ -2938,6 +3015,15 @@ marker_all_combined_sample <- merge(marker_18S_combined_sample,
 
 ```{r phyla boxplot}
 
+#========================================================================
+# SUPPLEMENTARY FIGURE S4
+# Box plots of relative abundance for ALL phyla across the three markers,
+# based on data rarefied at 14,156 reads. (Figure 4 shows the top 10 only.)
+# NOTE: the submitted caption says '4 genomic loci' - should be 3, per
+# Reviewer 2's comment.
+# Output: R output/all_marker_phylum_avg_boxplot.svg
+#========================================================================
+
 #Plot
 combined_boxplot <- ggplot(data=marker_all_combined_sample, aes(x=marker, y=Mean), alpha=0.1) + 
   geom_boxplot(aes(fill=marker)) +
@@ -2972,6 +3058,13 @@ boxplot_all_phyla_stats
 Not including unassigned
 
 ```{r phyla boxplot top taxa}
+
+#========================================================================
+# MANUSCRIPT FIGURE 4
+# Box plots of relative abundance for the 10 most abundant phyla, compared
+# across the three markers, based on data rarefied at 14,156 reads.
+# Output: R output/all_marker_phylum_avg_boxplot_top10.svg
+#========================================================================
 
 #Calculate phyla that account for >0.2% of the total - looking at percentage across all samples and markers
 marker_all_combined_sample_top_phyla <- marker_all_combined_sample %>%              group_by(Phylum) %>%
@@ -3318,9 +3411,39 @@ taxa_Leray_sp_only <- taxa_Leray %>%
 
 ```
 
+### Verify the species-level filter
+
+The rule-based filter used earlier (`is_species_label`, in the "Species-level subsets" section) should select exactly the same species names as the hard-coded exclusion lists above. This chunk checks that; if it reports a mismatch, update whichever of the two is out of date before interpreting Figures S1-S3 or Tables S1-S2.
+
+```{r verify species filter, warning = FALSE, messages = FALSE, error = FALSE}
+
+check_species_filter <- function(ps, sp_only, marker) {
+  a <- sort(unique(gsub("_", " ", as.character(tax_table(ps)[, "Species"]))))
+  b <- sort(unique(as.character(sp_only)))
+  cat(marker, "- rule:", length(a), " lists:", length(b),
+      " identical:", identical(a, b), "\n")
+  if (!identical(a, b)) {
+    if (length(setdiff(a, b))) cat("    only via rule :", setdiff(a, b), "\n")
+    if (length(setdiff(b, a))) cat("    only via lists:", setdiff(b, a), "\n")
+  }
+}
+
+check_species_filter(all18S_rare_sp, taxa_all18S_sp_only$Species, "all18S")
+check_species_filter(SSU_rare_sp,    taxa_SSU_sp_only$Species,    "SSU")
+check_species_filter(Leray_rare_sp,  taxa_Leray_sp_only$Species,  "COI")
+```
+
 ### Using SuperExactTest
 
 ```{r species superexact test}
+
+#========================================================================
+# MANUSCRIPT FIGURE 2, panel D
+# SuperExactTest intersection plot: overlap of SPECIES across the three
+# markers. This is the source of the statement that only two species were
+# detected by all three markers. Drawn with plot(res, ...) - not written by
+# ggsave; exported manually (R output/Intersection_species.png).
+#========================================================================
 
 #Make each dataframe into a list
 list_taxa_sp_all18S <- list(taxa_all18S_sp_only$Species)
@@ -3350,6 +3473,13 @@ Don't need to edit the Phylum-level names, as they were already edited in the Co
 ### Using SuperExactTest
 
 ```{r intersection analysis phylum, warning = FALSE, messages = FALSE, error = FALSE}
+
+#========================================================================
+# MANUSCRIPT FIGURE 2, panel B
+# SuperExactTest intersection plot: overlap of PHYLA across the three markers.
+# Drawn with plot(res, ...) - not written by ggsave; exported manually
+# (R output/Intersection_phylum.png).
+#========================================================================
 
 #Calculate average community composition for each marker
 all18S_phylum_super <- all18S_rare %>%
@@ -3483,11 +3613,11 @@ Leray_rare_occurrance <- Leray_rare2 %>%
 #Remove samples not included in all marker datasets 
 all18S_rare_occurrance <- all18S_rare_occurrance %>%
   filter(!ID %in% 
-           c("VMT-57-01", "VNT-57-07", "VMT-58-01", "VMT-58-02", "VMT-58-08"))
+           c("VMT-57-01", "VMT-57-07", "VMT-58-01", "VMT-58-02", "VMT-58-08"))
 
 SSU_rare_occurrance <- SSU_rare_occurrance %>%
   filter(!ID %in% 
-           c("VMT-57-01", "VNT-57-07", "VMT-58-01", "VMT-58-02", "VMT-58-08", 
+           c("VMT-57-01", "VMT-57-07", "VMT-58-01", "VMT-58-02", "VMT-58-08", 
              "VMT-58-09"))
 
 Leray_rare_occurrance <- Leray_rare_occurrance %>%
@@ -3581,9 +3711,16 @@ marker_combined_rare_final_clean_species <- marker_combined_rare_final_clean %>%
   column_to_rownames("Species")
 
 
-#The first entry of each column should be the total number of sampling units
-Samples <- c(15)
+#The first entry of each column should be the total number of sampling units.
+#Derived from the data rather than hard-coded so it cannot disagree with the
+#samples actually retained above. This is 14: the samples sequenced for all
+#three markers. It read 15 until the "VNT-57-07" typo in the exclusion lists
+#above was corrected to "VMT-57-07" - that sample has no COI data, so it was
+#being counted as a combined-marker sample while contributing 18S only.
+Samples <- c(n_distinct(marker_combined_rare_final_clean$ID))
 marker_number <- data.frame(Samples)
+
+cat("samples in the combined species-level analysis:", Samples, "\n")
 
 #Add to the dataframe; number of amplicons MUST be the first row
 all_markers_rare_species_occ2 <- rbind(marker_number, 
@@ -3597,6 +3734,7 @@ list_iNEXT_primers_combined <- list(all_markers_rare_species_occ2$Samples)%>%
 
 
 #Create iNEXT object
+set.seed(163984)  #reproducible bootstrap/permutation/ordination
 markers.out.inc <- iNEXT(list_iNEXT_primers_combined, q=0, 
                          datatype="incidence_freq", endpoint = 50)
 
@@ -3650,6 +3788,13 @@ Combine these plots:
 
 ```{r curve combine grouped, warning = FALSE, messages = FALSE, error = FALSE}
 
+#========================================================================
+# MANUSCRIPT FIGURE 1, panels C-D (submitted version: panels E and F)
+# Species-level accumulation and sample-coverage curves with the three
+# markers combined, over the 14 samples sequenced for all three markers.
+# Output: R output/Combined_rarecurve_Species_grouped.png
+#========================================================================
+
 #Remove legend from the first plot
 all_rarecurve2 <- ggiNEXT(markers.out.inc, type=1, color.var="Assemblage") + 
   scale_colour_manual(values = marker_cols) +
@@ -3678,6 +3823,125 @@ ggsave(filename="R output/Combined_rarecurve_Species_grouped.png",
        plot=rarecurve_combo, width=10, height=4, device=png)
 ```
 
+### Combined R+E curves across markers (OTU level)
+
+The OTU counterpart of Figure 1C, D: all three markers pooled into a single assemblage. Reported as Figure S5 panels C and D.
+
+This runs on the same samples as the species-level combined analysis above. The sample set is taken from `marker_combined_rare_final_clean` rather than by repeating the exclusion lists, so the two figures cannot drift apart - if that analysis's sample set changes, this one follows.
+
+Pooled OTU counts index the molecular lineages recovered by the three-marker assay. They are not a taxon count: the same organism can contribute one OTU per marker, so the pooled total exceeds the number of organisms present.
+
+```{r OTU combined markers curve, warning = FALSE, messages = FALSE, error = FALSE}
+
+#========================================================================
+# SUPPLEMENTARY FIGURE S5, panels C-D
+# OTU richness (C) and sample coverage (D) with the three markers pooled,
+# the OTU counterpart of Figure 1C-D.
+# Output: R output/FigS5_OTU_rarecurve_combined.svg
+#========================================================================
+
+set.seed(163984)  #reproducible bootstrap CIs
+
+#Relabel the COI sample IDs to the 18S form (VMT57-02-80 -> VMT-57-02), the
+#same mapping Leray_rare2 applies for the species-level combined analysis
+Leray_rare_OTU2 <- Leray_rare_OTU
+sample_data(Leray_rare_OTU2)$ID <- sub(
+  "^VMT([0-9]+)-([0-9]+)-80$", "VMT-\\1-\\2",
+  as.character(sample_data(Leray_rare_OTU2)$ID))
+
+#One row per sample per present OTU, with the marker prepended so OTUs from
+#different gene regions can never be conflated
+otu_long <- function(ps, marker) {
+  ps %>%
+    psmelt() %>%
+    group_by(ID, OTU) %>%
+    dplyr::summarize(Mean = mean(Abundance, na.rm = TRUE), .groups = "drop") %>%
+    dplyr::filter(Mean > 0) %>%
+    transmute(ID  = as.character(ID),
+              OTU = paste(marker, OTU, sep = "_"))
+}
+
+otu_combined <- bind_rows(
+  otu_long(all18S_rare_OTU, "all18S"),
+  otu_long(SSU_rare_OTU,    "SSU"),
+  otu_long(Leray_rare_OTU2, "COI")) %>%
+  dplyr::filter(ID %in% unique(as.character(marker_combined_rare_final_clean$ID))) %>%
+  distinct(ID, OTU)
+
+#Derived from the data, not hard-coded, so it cannot disagree with the samples
+#actually used
+n_samples_combined_otu <- n_distinct(otu_combined$ID)
+cat("samples in the combined OTU analysis:", n_samples_combined_otu, "\n")
+cat("distinct marker-OTU combinations:", n_distinct(otu_combined$OTU), "\n")
+
+otu_combined_freq <- otu_combined %>%
+  dplyr::count(OTU, name = "Samples") %>%
+  pull(Samples)
+
+iNEXT_otu_combined <- list(
+  "Combined markers" = c(n_samples_combined_otu, otu_combined_freq))
+
+otu_markers.out.inc <- iNEXT(iNEXT_otu_combined, q = 0,
+                             datatype = "incidence_freq", endpoint = 50)
+
+#Same grey as the species-level combined panels
+otu_marker_cols <- c("Combined markers" = "#999999")
+
+#Panel C: pooled OTU richness. Legend sits on panel D.
+otu_marker_rarecurve <- ggiNEXT(otu_markers.out.inc, type = 1,
+                                color.var = "Assemblage") +
+  scale_colour_manual(values = otu_marker_cols) +
+  scale_fill_manual(values = otu_marker_cols) +
+  otu_curve_theme +
+  labs(y = "OTU richness") +
+  theme(legend.position = "none")
+
+#Panel D: sample coverage
+otu_marker_cov_rarecurve <- ggiNEXT(otu_markers.out.inc, type = 2,
+                                    color.var = "Assemblage") +
+  scale_colour_manual(values = otu_marker_cols) +
+  scale_fill_manual(values = otu_marker_cols) +
+  otu_curve_theme
+
+print(otu_marker_rarecurve)
+print(otu_marker_cov_rarecurve)
+
+otu_combined_combo <- otu_marker_rarecurve + otu_marker_cov_rarecurve
+
+ggsave(filename = "R output/FigS5_OTU_rarecurve_combined.svg",
+       plot = otu_combined_combo, width = 10, height = 4, device = svg)
+
+#Asymptotic pooled OTU richness, for the supplementary text
+otu_richness_combined <- otu_markers.out.inc$AsyEst %>%
+  dplyr::filter(Diversity == "Species richness") %>%
+  transmute(Assemblage = "Combined markers",
+            Samples    = n_samples_combined_otu,
+            Observed   = round(Observed, 0),
+            Estimated  = round(Estimator, 0),
+            LCL        = round(LCL, 0),
+            UCL        = round(UCL, 0))
+
+knitr::kable(otu_richness_combined,
+             caption = "Pooled OTU richness across the three markers") %>%
+  kableExtra::kable_styling("striped")
+
+#Coverage reached at the full number of samples, and at n = 1-5
+otu_combined_coverage <- purrr::map_dfr(
+  c(1:5, n_samples_combined_otu), function(n) {
+    estimateD(iNEXT_otu_combined, datatype = "incidence_freq",
+              base = "size", level = n, conf = 0.95) %>%
+      dplyr::filter(Order.q == 0) %>%
+      transmute(Samples = n, Percent = round(SC * 100), Richness = round(qD, 1))
+  })
+
+knitr::kable(otu_combined_coverage,
+             caption = "Pooled OTU coverage at n = 1-5 and at the full sample size") %>%
+  kableExtra::kable_styling("striped")
+
+write.csv(otu_richness_combined, "R output/otu_richness_combined.csv",  row.names = FALSE)
+write.csv(otu_combined_coverage, "R output/otu_coverage_combined.csv",  row.names = FALSE)
+```
+
 ### Print sample coverage values
 
 ```{r species level cov values}
@@ -3689,6 +3953,8 @@ species_cov_rarecurve_values
 ### Point estimation function
 
 ```{r point estimation species level}
+
+set.seed(163984)  #reproducible bootstrap CIs
 
 #estimate number of samples needed to achieve  50% coverage
 estimateD(list_iNEXT_primers_combined, datatype = "incidence_freq", base = "coverage", level = 0.50, conf = 0.95)
@@ -3940,6 +4206,7 @@ iNEXT_all_species <- list(list_iNEXT_all18S_species[[1]],
 
 
 #Create iNEXT object
+set.seed(163984)  #reproducible bootstrap/permutation/ordination
 primers.out.inc.species <- iNEXT(iNEXT_all_species, q=0, datatype="incidence_freq", endpoint = 50)
 
 #Choose color palette (these are colorblind-friendly)
@@ -3992,6 +4259,14 @@ Combine these plots:
 
 ```{r curve combine individual, warning = FALSE, messages = FALSE, error = FALSE}
 
+#========================================================================
+# MANUSCRIPT FIGURE 1, panels A-B (submitted version: panels C and D)
+# Species-level accumulation and sample-coverage curves, the three markers
+# plotted separately. Panel objects: all_rarecurve_species2 (richness) and
+# sample_cov_rarecurve_species (coverage).
+# Output: R output/Combined_rarecurve_species.svg
+#========================================================================
+
 #Remove legend from the first plot
 all_rarecurve_species2 <- ggiNEXT(primers.out.inc.species, type=1, color.var="Assemblage") + 
   scale_colour_manual(values = molecular_cols) +
@@ -4013,7 +4288,7 @@ print(all_rarecurve_species2)
 
 
 #Combine with the sample coverage plot using patchwork
-rarecurve_species_combined <- all_rarecurve_species2 + sample_cov_rarecurve
+rarecurve_species_combined <- all_rarecurve_species2 + sample_cov_rarecurve_species
 
 #Save as an png file
 ggsave(filename="R output/Combined_rarecurve_species.svg", 
@@ -4025,9 +4300,190 @@ ggsave(filename="R output/Combined_rarecurve_species.svg",
 
 ```{r individual species level estimation}
 
+set.seed(163984)  #reproducible bootstrap CIs
+
 
 #estimate number of samples needed to achieve 99% coverage
 estimateD(iNEXT_all_species, datatype = "incidence_freq", base = "coverage", level = 1.0, conf = 0.95)
+
+#coverage at each marker's actual number of samples
+estimateD(iNEXT_all_species, datatype = "incidence_freq", base = "size", level = 19, conf = 0.95)  #all18S
+estimateD(iNEXT_all_species, datatype = "incidence_freq", base = "size", level = 20, conf = 0.95)  #SSU
+estimateD(iNEXT_all_species, datatype = "incidence_freq", base = "size", level = 15, conf = 0.95)  #COI
+```
+
+### Tables 2 and 3 - species level
+
+Species-level equivalents of Tables 2 and 3. Table 2: number of samples needed to reach a given sample coverage. Table 3: sample coverage achieved with n = 1 to 5 samples. Both are taken from the same iNEXT object used for Figure 1 (species level, individual markers).
+
+```{r species level tables 2 and 3}
+
+set.seed(163984)  #reproducible bootstrap CIs
+
+marker_labels <- c(all18S = "all18S", SSU = "SSU", Leray = "COI")
+
+#Table 2: samples required to reach each coverage level
+table2_species <- purrr::map_dfr(c(0.50, 0.90, 0.95, 0.99), function(lvl) {
+  estimateD(iNEXT_all_species, datatype = "incidence_freq",
+            base = "coverage", level = lvl, conf = 0.95) %>%
+    dplyr::filter(Order.q == 0) %>%
+    transmute(Locus = marker_labels[as.character(Assemblage)],
+              Coverage = paste0(lvl * 100, "%"),
+              Samples_exact = t,
+              Samples = round(t),
+              Method = Method)
+}) %>%
+  #Flag estimates requiring more than twice the observed number of samples
+  left_join(tibble(Locus = c("all18S", "SSU", "COI"),
+                   Observed_n = c(19, 20, 15)), by = "Locus") %>%
+  mutate(Uncertain = Samples_exact > 2 * Observed_n)
+
+table2_species_wide <- table2_species %>%
+  mutate(Samples = ifelse(Uncertain, paste0(Samples, "*"), as.character(Samples))) %>%
+  dplyr::select(Locus, Coverage, Samples) %>%
+  pivot_wider(names_from = Coverage, values_from = Samples)
+
+knitr::kable(table2_species_wide,
+             caption = "Table 2 (species level): samples required per coverage level") %>%
+  kableExtra::kable_styling("striped")
+
+#Table 3: coverage achieved at n = 1 to 5 samples
+table3_species <- purrr::map_dfr(1:5, function(n) {
+  estimateD(iNEXT_all_species, datatype = "incidence_freq",
+            base = "size", level = n, conf = 0.95) %>%
+    dplyr::filter(Order.q == 0) %>%
+    transmute(Locus = marker_labels[as.character(Assemblage)],
+              Samples = n,
+              Coverage = SC,
+              Percent = round(SC * 100),
+              Richness = round(qD, 1))
+})
+
+table3_species_wide <- table3_species %>%
+  dplyr::select(Locus, Samples, Percent) %>%
+  pivot_wider(names_from = Samples, values_from = Percent)
+
+knitr::kable(table3_species_wide,
+             caption = "Table 3 (species level): percent coverage at n = 1-5 samples") %>%
+  kableExtra::kable_styling("striped")
+
+#Save both
+write.csv(table2_species, "R output/table2_species_level.csv", row.names = FALSE)
+write.csv(table3_species, "R output/table3_species_level.csv", row.names = FALSE)
+```
+
+# Testing classifier confidence
+
+Examining the impact of classifier confidence level on putative non-native species identifications.
+
+```{r classifier confidence testing}
+
+set.seed(163984)  #reproducible bootstrap CIs
+
+#Classifier confidence per ASV, pulled from the QIIME2 taxonomy artifacts
+#(the confidence column is discarded by qza_to_phyloseq)
+get_confidence <- function(path) {
+  read_qza(path)$data %>%
+    dplyr::select(Feature.ID, Confidence) %>%
+    mutate(Confidence = as.numeric(Confidence))
+}
+
+conf_all18S <- get_confidence("Input files/BW-all18S-taxonomy-rescript-naive-bayes-classified.qza")
+conf_SSU    <- get_confidence("Input files/BW-SSU-taxonomy-rescript-naive-bayes-classified.qza")
+conf_Leray  <- get_confidence("Input files/BW-CO1-Leray-taxonomy-rescript-naive-bayes-classified.qza")
+
+#Check that every ASV in the rarefied phyloseq objects has a confidence value
+stopifnot(all(taxa_names(all18S_rare_ASV) %in% conf_all18S$Feature.ID),
+          all(taxa_names(SSU_rare_ASV)    %in% conf_SSU$Feature.ID),
+          all(taxa_names(Leray_rare_ASV)  %in% conf_Leray$Feature.ID))
+
+#Species-level names accepted in the main (0.7) analysis; used to drop
+#genus/family/etc. placeholders exactly as the exclusion lists above do
+species_level_names <- unique(c(taxa_all18S_sp_only$Species,
+                                taxa_SSU_sp_only$Species,
+                                taxa_Leray_sp_only$Species))
+
+#Per-sample species occurrence table for one marker at a given threshold
+species_occurrence <- function(ps_asv, conf, threshold) {
+  keep <- conf %>%
+    dplyr::filter(Confidence >= threshold) %>%
+    pull(Feature.ID)
+
+  prune_taxa(taxa_names(ps_asv) %in% keep, ps_asv) %>%
+    tax_glom(taxrank = "Species") %>%
+    psmelt() %>%
+    dplyr::select(ID, Species, Abundance) %>%
+    mutate(Species = gsub("_", " ", Species),
+
+#Harmonise COI sample IDs (VMT57-02-80 -> VMT-57-02) with the 18S datasets
+           ID = str_replace(as.character(ID), "^VMT(\\d+)-(\\d+)-80$", "VMT-\\1-\\2")) %>%
+    group_by(ID, Species) %>%
+    dplyr::summarize(Mean = mean(Abundance, na.rm = TRUE), .groups = "drop") %>%
+    dplyr::filter(Mean > 0,
+           Species %in% species_level_names)
+}
+
+#Observed richness and iNEXT asymptotic (Chao2-type) estimate from an occurrence table
+richness_summary <- function(occ, label) {
+  incidence <- occ %>%
+    group_by(Species) %>%
+    dplyr::summarize(n = n_distinct(ID), .groups = "drop") %>%
+    pull(n)
+
+  n_samples <- n_distinct(occ$ID)
+
+#iNEXT incidence_freq input: first element is the number of sampling units
+  out <- iNEXT(setNames(list(c(n_samples, incidence)), label),
+               q = 0, datatype = "incidence_freq", endpoint = 50)
+
+  out$AsyEst %>%
+    dplyr::filter(Diversity == "Species richness") %>%
+    transmute(Dataset   = label,
+              Samples   = n_samples,
+              Observed  = Observed,
+              Estimated = Estimator,
+              LCL       = LCL,
+              UCL       = UCL)
+}
+
+#Run the full species-level analysis at one threshold
+species_at_confidence <- function(threshold) {
+  occ_all18S <- species_occurrence(all18S_rare_ASV, conf_all18S, threshold)
+  occ_SSU    <- species_occurrence(SSU_rare_ASV,    conf_SSU,    threshold)
+  occ_Leray  <- species_occurrence(Leray_rare_ASV,  conf_Leray,  threshold)
+
+#Combined-marker analysis uses only the samples present in all three datasets.
+#This is 14, derived here by intersection rather than from the exclusion lists,
+#so it was unaffected by the "VNT-57-07" typo corrected above.
+  shared_ids <- Reduce(intersect, list(unique(occ_all18S$ID),
+                                       unique(occ_SSU$ID),
+                                       unique(occ_Leray$ID)))
+
+  occ_combined <- bind_rows(occ_all18S, occ_SSU, occ_Leray) %>%
+    dplyr::filter(ID %in% shared_ids) %>%
+    distinct(ID, Species)
+
+  bind_rows(
+    richness_summary(occ_all18S,   "all18S"),
+    richness_summary(occ_SSU,      "SSU"),
+    richness_summary(occ_Leray,    "COI"),
+    richness_summary(occ_combined, "Combined markers")
+  ) %>%
+    mutate(Threshold = threshold, .before = 1)
+}
+
+#0.7 is the published analysis. It currently gives Table 4 observed counts of
+#41 / 61 / 107, a COI-only estimate of 204, and a combined estimate of 268
+#(95% CI 218-317) over 14 samples - the values reported in the revision.
+#The initial submission reported 272 (223-321) from a 15-sample combined set.
+confidence_sensitivity <- map_dfr(c(0.7, 0.8, 0.9, 0.95), species_at_confidence) %>%
+  mutate(across(c(Estimated, LCL, UCL), ~ round(.x, 0)))
+
+knitr::kable(confidence_sensitivity) %>%
+  kableExtra::kable_styling("striped")
+
+write.csv(confidence_sensitivity, "R output/confidence_sensitivity.csv", row.names = FALSE)
+
 ```
 
 # NMDS plots
@@ -4046,7 +4502,7 @@ The Phylum names are edited in the community composition; that section should be
 
 #Calculate average community composition for each marker
 all18S_phylum_avg <- all18S_rare %>%
-  tax_glom(taxrank = "Phylum") %>%                     #Agglomerate at class level
+  tax_glom(taxrank = "Phylum") %>%                    #Agglomerate at class level
   psmelt() %>%                                        #Melt to long format
   group_by(Tank, Sample_number, Phylum) %>%
   dplyr::summarize(Mean = 
@@ -4110,6 +4566,13 @@ Based on the following tutorials: [https://jkzorz.github.io/2019/06/06/NMDS.html
 
 ```{r phylum level metaMDS}
 
+#========================================================================
+# MANUSCRIPT FIGURE 2, panel A
+# NMDS ordination (Bray-Curtis) of community composition at PHYLUM level.
+# PERMANOVA for this panel is in the following chunk.
+# Output: R output/phylum_NMDS_all_markers.svg
+#========================================================================
+
 #make community matrix - extract columns with abundance information
 com = marker_all_combined_phylum_wide[,4:ncol(marker_all_combined_phylum_wide)]
 
@@ -4117,6 +4580,7 @@ com = marker_all_combined_phylum_wide[,4:ncol(marker_all_combined_phylum_wide)]
 m_com = as.matrix(com)
 
 #run the metaMDS command from the vegan package to generate an NMDS plot
+set.seed(163984)  #reproducible bootstrap/permutation/ordination
 nmds = metaMDS(m_com, distance = "bray")
 nmds
 
@@ -4172,6 +4636,7 @@ ggsave(filename="R output/phylum_NMDS_all_markers.svg",
 
 
 #Run PERMANOVa using adonis2
+set.seed(163984)  #reproducible bootstrap/permutation/ordination
 adonis_result_phylum_all <- adonis2(m_com ~ marker, 
                                     data = marker_all_combined_phylum_wide, 
                                     method = "bray")
@@ -4327,6 +4792,13 @@ Based on the following tutorials: [https://jkzorz.github.io/2019/06/06/NMDS.html
 
 ```{r species level metaMDS}
 
+#========================================================================
+# MANUSCRIPT FIGURE 2, panel C
+# NMDS ordination (Bray-Curtis) of community composition at SPECIES level.
+# PERMANOVA for this panel is in the following chunk.
+# Output: R output/species_NMDS_all_markers.svg
+#========================================================================
+
 #make community matrix - extract columns with abundance information
 com = marker_all_combined_species_wide[,4:ncol(marker_all_combined_species_wide)]
 
@@ -4334,6 +4806,7 @@ com = marker_all_combined_species_wide[,4:ncol(marker_all_combined_species_wide)
 m_com = as.matrix(com)
 
 #run the metaMDS command from the vegan package to generate an NMDS plot
+set.seed(163984)  #reproducible bootstrap/permutation/ordination
 nmds = metaMDS(m_com, distance = "bray")
 nmds
 
@@ -4389,6 +4862,7 @@ ggsave(filename="R output/species_NMDS_all_markers.svg",
 ```{r permanova metaMDS species}
 
 #Run PERMANOVa using adonis2
+set.seed(163984)  #reproducible bootstrap/permutation/ordination
 adonis_result_species_all <- adonis2(m_com ~ marker, 
                                     data = marker_all_combined_species_wide, 
                                     method = "bray")
@@ -4560,6 +5034,7 @@ iNEXT_all_NIS <- list(list_NIS_iNEXT_SSU[[1]], list_NIS_iNEXT_Leray[[1]]) %>%
 #Note: all18S had too few observations for the rarefaction curve to successfully be calculated with that data included, so I had to remove the all18S NIS data from these R&E curves
 
 #Create iNEXT object
+set.seed(163984)  #reproducible bootstrap/permutation/ordination
 NIS.out.inc <- iNEXT(iNEXT_all_NIS, q=0, datatype="incidence_freq")
 
 #Choose color palette (these are colorblind-friendly)
@@ -4611,6 +5086,13 @@ Combine these plots:
 
 ```{r NIS curve combine NIS, warning = FALSE, messages = FALSE, error = FALSE}
 
+#========================================================================
+# MANUSCRIPT FIGURE 5
+# Accumulation and sample-coverage curves for non-native (NEMESIS-matched)
+# species. all18S could not be interpolated (too few observations).
+# Output: R output/NIS_combined_rarecurve.png
+#========================================================================
+
 #Remove legend from the first plot
 NIS_rarecurve2 <- ggiNEXT(NIS.out.inc, type=1, color.var="Assemblage") + 
   scale_colour_manual(values = molecular_cols) +
@@ -4642,37 +5124,51 @@ ggsave(filename="R output/NIS_combined_rarecurve.png",
 
 ```{r curve point estimate NIS}
 
+#========================================================================
+# SUPPLEMENTARY TABLE S4
+# Samples required to reach 50/90/95/99% coverage of estimated non-native
+# species richness (part a), and coverage achieved at n = 1 to 5 samples
+# (part b), per locus.
+# Every estimateD call below was commented out in the submitted version;
+# they are now live, so Table S4 regenerates on knit. Check the values
+# against the published table - the non-native analysis now runs on
+# species-level data, as elsewhere. Note iNEXT_all_NIS holds only SSU and
+# COI: all18S had too few non-native observations to interpolate.
+#========================================================================
+
+set.seed(163984)  #reproducible bootstrap CIs
+
 #estimate number of samples needed to achieve  50% coverage
-#estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "coverage", level = 0.50, conf = 0.95)
+estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "coverage", level = 0.50, conf = 0.95)
 
 #estimate number of samples needed to achieve 90% coverage
-#estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "coverage", level = 0.90, conf = 0.95)
+estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "coverage", level = 0.90, conf = 0.95)
 
 #estimate number of samples needed to achieve 95% coverage
-#estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "coverage", level = 0.95, conf = 0.95)
+estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "coverage", level = 0.95, conf = 0.95)
 
 #estimate number of samples needed to achieve 99% coverage
-#estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "coverage", level = 0.99, conf = 0.95)
+estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "coverage", level = 0.99, conf = 0.95)
 
 #estimate number of samples needed to achieve 100% coverage
-#estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "coverage", level = 1.0, conf = 0.95)
+estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "coverage", level = 1.0, conf = 0.95)
 
 
 
 #estimate coverage associated with sample size
-##estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "size", level = 1, conf = 0.95)
+estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "size", level = 1, conf = 0.95)
 
 #estimate coverage associated with sample size
-#estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "size", level = 2, conf = 0.95)
+estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "size", level = 2, conf = 0.95)
 
 #estimate coverage associated with sample size
-#estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "size", level = 3, conf = 0.95)
+estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "size", level = 3, conf = 0.95)
 
 #estimate coverage associated with sample size
-#estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "size", level = 4, conf = 0.95)
+estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "size", level = 4, conf = 0.95)
 
 #estimate coverage associated with sample size
-#estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "size", level = 5, conf = 0.95)
+estimateD(iNEXT_all_NIS, datatype = "incidence_freq", base = "size", level = 5, conf = 0.95)
 ```
 
 # Make species-level table for each dataset
@@ -5078,6 +5574,33 @@ species_Leray_filt <- species_Leray_filt %>%
 
 ```
 
+## Proportion of ASVs with a species-level assignment
+
+The percentages reported in the Results. Denominator is every ASV retained in the rarefied dataset for that marker; numerator is those whose Species label is a binomial, using the same `is_species_label()` test applied elsewhere.
+
+```{r asv species assignment percent, warning = FALSE, messages = FALSE, error = FALSE}
+
+asv_assignment_rate <- function(ps, marker) {
+  ps <- prune_taxa(taxa_sums(ps) > 0, ps)
+  lab <- as.character(tax_table(ps)[, "Species"])
+  data.frame(Marker         = marker,
+             ASVs_total     = ntaxa(ps),
+             ASVs_species   = sum(is_species_label(lab)),
+             Percent        = round(sum(is_species_label(lab)) / ntaxa(ps) * 100, 1))
+}
+
+asv_assignment <- bind_rows(
+  asv_assignment_rate(all18S_rare_ASV, "all18S"),
+  asv_assignment_rate(SSU_rare_ASV,    "SSU"),
+  asv_assignment_rate(Leray_rare_ASV,  "COI"))
+
+knitr::kable(asv_assignment,
+             caption = "Proportion of ASVs given a species-level assignment") %>%
+  kableExtra::kable_styling("striped")
+
+write.csv(asv_assignment, "R output/asv_species_assignment_rate.csv", row.names = FALSE)
+```
+
 # Filter ASVs for NIS to get individual ASVs for each NIS
 
 ```{r ASV NIS}
@@ -5107,4 +5630,308 @@ View(otu_table(all18S_ASV_rare_NIS))
 View(otu_table(SSU_ASV_rare_NIS))
 View(otu_table(Leray_ASV_rare_NIS))
 
+```
+
+# Table S3
+
+Non-native species-level assignments for each marker, listing every contributing ASV with its Feature ID, the classifier confidence for that assignment, and read counts. `Confidence` is the QIIME2 `classify-sklearn` naive Bayes confidence value for the taxonomic assignment of that ASV (range 0-1, minimum 0.7 because that is the threshold at which assignments were made). It is NOT a confidence interval.
+
+Phylum labels are taken from the reference database and corrected where they conflict with the World Register of Marine Species (WoRMS).
+
+```{r table S3, warning = FALSE, messages = FALSE, error = FALSE}
+
+#========================================================================
+# SUPPLEMENTARY TABLE S3
+# Non-native species-level assignments per marker: every contributing ASV with
+# its Feature ID, classifier confidence, and read counts. Also prints a
+# recomputed Table 5 and the number of UNIQUE non-native species across markers
+# (13), which is the figure Reviewer 2's comment turns on.
+# Output: R output/Table_S3_non_native_ASVs.csv and
+#         R output/Table_S3_non_native_species.csv
+#========================================================================
+
+#Classifier confidence per ASV, read directly from the QIIME2 taxonomy artifacts
+#(qza_to_phyloseq discards the Confidence column)
+tax_confidence <- function(path, marker) {
+  read_qza(path)$data %>%
+    transmute(Marker     = marker,
+              Feature_ID = as.character(Feature.ID),
+              Confidence = round(as.numeric(Confidence), 3))
+}
+
+confidence_all <- bind_rows(
+  tax_confidence("Input files/BW-all18S-taxonomy-rescript-naive-bayes-classified.qza", "all18S"),
+  tax_confidence("Input files/BW-SSU-taxonomy-rescript-naive-bayes-classified.qza",    "SSU"),
+  tax_confidence("Input files/BW-CO1-Leray-taxonomy-rescript-naive-bayes-classified.qza", "COI"))
+
+#Phylum corrections checked against WoRMS (marinespecies.org)
+phylum_fix <- c("Ciona intestinalis" = "Chordata")
+
+#One row per NIS ASV: taxonomy, rarefied reads, and number of samples detected in
+nis_asvs <- function(ps_rare, ps_raw, marker) {
+  nis <- subset_taxa(ps_rare, Species %in% NIS_chr)
+  if (ntaxa(nis) == 0) return(NULL)
+
+  melted <- psmelt(nis) %>%
+    group_by(Feature_ID = OTU, Phylum, Class, Order, Family, Genus, Species) %>%
+    dplyr::summarize(Reads_rarefied = sum(Abundance),
+                     Samples_detected = sum(Abundance > 0),
+                     .groups = "drop")
+
+  #Raw (pre-rarefaction) totals for the same ASVs, matched on Feature ID
+  raw_totals <- taxa_sums(ps_raw)
+  melted %>%
+    mutate(Marker = marker,
+           Reads_raw = as.numeric(raw_totals[Feature_ID]),
+           Phylum = ifelse(Species %in% names(phylum_fix),
+                           phylum_fix[Species], as.character(Phylum)))
+}
+
+table_S3 <- bind_rows(
+    nis_asvs(all18S_rare_ASV, all18S_physeq_fix, "all18S"),
+    nis_asvs(SSU_rare_ASV,    SSU_physeq_fix,    "SSU"),
+    nis_asvs(Leray_rare_ASV,  Leray_physeq_fix,  "COI")) %>%
+  left_join(confidence_all, by = c("Marker", "Feature_ID")) %>%
+  dplyr::select(Marker, Phylum, Class, Order, Family, Genus, Species,
+                Feature_ID, Confidence, Reads_rarefied, Reads_raw,
+                Samples_detected) %>%
+  arrange(Marker, Phylum, Species, desc(Reads_rarefied))
+
+knitr::kable(table_S3, caption = "Table S3. Non-native species-level assignments per marker") %>%
+  kableExtra::kable_styling("striped") %>%
+  kableExtra::scroll_box(width = "100%")
+
+write.csv(table_S3, "R output/Table_S3_non_native_ASVs.csv", row.names = FALSE)
+
+
+#Species-level summary: this is what Table 5 is counted from
+table_S3_species <- table_S3 %>%
+  group_by(Marker, Phylum, Species) %>%
+  dplyr::summarize(n_ASVs = n(),
+                   Confidence_min = min(Confidence),
+                   Confidence_max = max(Confidence),
+                   Reads_rarefied = sum(Reads_rarefied),
+                   Reads_raw = sum(Reads_raw),
+                   Samples_detected = max(Samples_detected),
+                   .groups = "drop")
+
+knitr::kable(table_S3_species, caption = "Non-native species per marker (basis for Table 5)") %>%
+  kableExtra::kable_styling("striped")
+
+write.csv(table_S3_species, "R output/Table_S3_non_native_species.csv", row.names = FALSE)
+
+
+#Table 5 counts, and the number of UNIQUE species across markers
+table5_check <- table_S3_species %>%
+  dplyr::count(Phylum, Marker) %>%
+  pivot_wider(names_from = Marker, values_from = n, values_fill = 0)
+
+cat("Table 5 (recomputed):
+"); print(as.data.frame(table5_check))
+cat("
+Per-marker totals:
+")
+print(table_S3_species %>% dplyr::count(Marker, name = "Species"))
+cat("
+Unique non-native species across all markers:",
+    n_distinct(table_S3_species$Species), "
+")
+cat("Species detected by more than one marker:
+")
+print(table_S3_species %>% dplyr::count(Species, name = "n_markers") %>% dplyr::filter(n_markers > 1))
+```
+
+# Table 4
+
+Species-level assignments per phylum per marker, regenerated from the data rather than tallied by hand. Counts use the same accepted-species lists as the intersection analysis above (`taxa_*_sp_only`), so the exclusions applied here are identical to those used elsewhere in the document. Phylum labels are corrected against the World Register of Marine Species (WoRMS) where the reference database disagrees. A value of 0 means the phylum was detected by that marker but no member was assigned at species level; "-" means the phylum was not detected by that marker at all.
+
+```{r table 4, warning = FALSE, messages = FALSE, error = FALSE}
+
+#WoRMS-checked phylum corrections (same lookup as the Table S3 chunk)
+phylum_fix_t4 <- c("Ciona intestinalis" = "Chordata")
+
+#Placeholder phylum labels created by tax_fix; excluded from the table
+placeholder_phylum <- "^Un[.]|^Unassigned|Kingdom$|Phylum$"
+
+#Species-level assignments per phylum for one marker.
+#sp_only is that marker's accepted species list from the intersection analysis.
+phylum_species_counts <- function(ps, sp_only, marker) {
+  #drop any taxa left with zero reads after rarefying
+  ps <- prune_taxa(taxa_sums(ps) > 0, ps)
+
+  tax <- as.data.frame(tax_table(ps)) %>%
+    rownames_to_column("Feature_ID") %>%
+    mutate(Species = gsub("_", " ", Species),
+           Phylum  = ifelse(Species %in% names(phylum_fix_t4),
+                            phylum_fix_t4[Species], as.character(Phylum))) %>%
+    dplyr::filter(!grepl(placeholder_phylum, Phylum))
+
+  #phyla detected by this marker at ANY taxonomic rank -> distinguishes 0 from "-"
+  detected <- tibble(Phylum = sort(unique(tax$Phylum)))
+
+  #species-level assignments only, each unique species name counted once
+  assigned <- tax %>%
+    dplyr::filter(Species %in% sp_only) %>%
+    distinct(Phylum, Species) %>%
+    dplyr::count(Phylum, name = "n")
+
+  detected %>%
+    left_join(assigned, by = "Phylum") %>%
+    mutate(n = ifelse(is.na(n), 0L, as.integer(n)),
+           Marker = marker)
+}
+
+table4_long <- bind_rows(
+  phylum_species_counts(all18S_rare, taxa_all18S_sp_only$Species, "all18S"),
+  phylum_species_counts(SSU_rare,    taxa_SSU_sp_only$Species,    "SSU"),
+  phylum_species_counts(Leray_rare,  taxa_Leray_sp_only$Species,  "COI"))
+
+#Wide form; NA means the phylum was not detected by that marker at all
+table4_wide <- table4_long %>%
+  dplyr::select(Phylum, Marker, n) %>%
+  pivot_wider(names_from = Marker, values_from = n) %>%
+  arrange(Phylum)
+
+#Column totals: sum of species-level assignments per marker
+table4_totals <- table4_long %>%
+  group_by(Marker) %>%
+  dplyr::summarize(n = sum(n), .groups = "drop") %>%
+  pivot_wider(names_from = Marker, values_from = n) %>%
+  mutate(Phylum = "Total")
+
+table4 <- bind_rows(table4_wide, table4_totals) %>%
+  dplyr::select(Phylum, all18S, SSU, COI) %>%
+  mutate(across(c(all18S, SSU, COI),
+                ~ ifelse(is.na(.x), "-", as.character(.x))))
+
+knitr::kable(table4,
+             caption = "Table 4. Species-level assignments in each phylum per marker") %>%
+  kableExtra::kable_styling("striped")
+
+write.csv(table4, "R output/table4_species_per_phylum.csv", row.names = FALSE)
+
+
+#Cross-checks: these should agree with confidence_sensitivity.csv at threshold 0.7
+cat("\nPhyla in table:", nrow(table4_wide), "\n")
+cat("Per-marker totals:\n")
+print(as.data.frame(table4_totals))
+cat("\nUnique species across markers (union):",
+    n_distinct(c(taxa_all18S_sp_only$Species,
+                 taxa_SSU_sp_only$Species,
+                 taxa_Leray_sp_only$Species)), "\n")
+cat("Species shared by all three markers:",
+    length(Reduce(intersect, list(taxa_all18S_sp_only$Species,
+                                  taxa_SSU_sp_only$Species,
+                                  taxa_Leray_sp_only$Species))), "\n")
+```
+
+# Export tables to Excel
+
+Writes every numbered table in the manuscript and supplement to two Excel workbooks, one sheet per table, so values can be pasted into Word rather than transcribed by hand. Run this chunk last: it depends on objects created throughout the document.
+
+Tables S2, S3 and S5 are assembled here from the test objects and the iNEXT output, because those analyses print to the console rather than producing a tidy data frame.
+
+```{r export tables to excel, warning = FALSE, messages = FALSE, error = FALSE}
+
+if (!requireNamespace("writexl", quietly = TRUE)) install.packages("writexl")
+library(writexl)
+
+set.seed(163984)  #reproducible bootstrap CIs
+
+## ---- Table 5: non-native species per phylum per marker -------------------
+table5 <- table5_check %>%
+  dplyr::select(Phylum, any_of(c("all18S", "SSU", "COI"))) %>%
+  mutate(across(any_of(c("all18S", "SSU", "COI")),
+                ~ ifelse(is.na(.x) | .x == 0, "-", as.character(.x))))
+
+table5_totals <- table_S3_species %>%
+  dplyr::count(Marker, name = "n") %>%
+  pivot_wider(names_from = Marker, values_from = n) %>%
+  mutate(Phylum = "Total") %>%
+  dplyr::select(Phylum, any_of(c("all18S", "SSU", "COI"))) %>%
+  mutate(across(any_of(c("all18S", "SSU", "COI")), as.character))
+
+table5_unique <- tibble(Phylum = "Unique species across markers",
+                        all18S = "", SSU = "",
+                        COI    = as.character(n_distinct(table_S3_species$Species)))
+
+table5_final <- bind_rows(table5, table5_totals, table5_unique)
+
+## ---- Table S2: tank Wilcoxon tests ---------------------------------------
+tidy_wilcox <- function(x, marker, measure) {
+  data.frame(Marker = marker, Measure = measure,
+             W = unname(x$statistic), p_value = x$p.value)
+}
+tableS2 <- bind_rows(
+  tidy_wilcox(wilcoxon_shannon_tank_all18S,  "all18S", "Shannon"),
+  tidy_wilcox(wilcoxon_observed_tank_all18S, "all18S", "Observed"),
+  tidy_wilcox(wilcoxon_shannon_tank_SSU,     "SSU",    "Shannon"),
+  tidy_wilcox(wilcoxon_observed_tank_SSU,    "SSU",    "Observed"),
+  tidy_wilcox(wilcoxon_shannon_tank_Leray,   "COI",    "Shannon"),
+  tidy_wilcox(wilcoxon_observed_tank_Leray,  "COI",    "Observed"))
+
+## ---- Table S3: pairwise Wilcoxon between markers -------------------------
+#marker.rich.wil and marker.shan.wil were converted to data frames earlier
+tableS3_richness <- marker.rich.wil %>% rownames_to_column("Comparison")
+tableS3_shannon  <- marker.shan.wil %>% rownames_to_column("Comparison")
+
+## ---- Table S5: non-native coverage ---------------------------------------
+nis_labels <- c(SSU = "SSU", Leray = "COI")
+
+tableS5a <- purrr::map_dfr(c(0.50, 0.90, 0.95, 0.99), function(lvl) {
+  estimateD(iNEXT_all_NIS, datatype = "incidence_freq",
+            base = "coverage", level = lvl, conf = 0.95) %>%
+    dplyr::filter(Order.q == 0) %>%
+    transmute(Locus         = unname(nis_labels[as.character(Assemblage)]),
+              Coverage      = paste0(lvl * 100, "%"),
+              Samples_exact = t,
+              Samples       = round(t))
+}) %>%
+  left_join(tibble(Locus = c("SSU", "COI"), Observed_n = c(20, 15)), by = "Locus") %>%
+  mutate(Uncertain = Samples_exact > 2 * Observed_n,
+         Samples   = ifelse(Uncertain, paste0(Samples, "*"), as.character(Samples)))
+
+tableS5a_wide <- tableS5a %>%
+  dplyr::select(Locus, Coverage, Samples) %>%
+  pivot_wider(names_from = Coverage, values_from = Samples)
+
+tableS5b <- purrr::map_dfr(1:5, function(n) {
+  estimateD(iNEXT_all_NIS, datatype = "incidence_freq",
+            base = "size", level = n, conf = 0.95) %>%
+    dplyr::filter(Order.q == 0) %>%
+    transmute(Locus   = unname(nis_labels[as.character(Assemblage)]),
+              Samples = n,
+              Percent = round(SC * 100))
+}) %>%
+  pivot_wider(names_from = Samples, values_from = Percent)
+
+## ---- Write the workbooks -------------------------------------------------
+manuscript_tables <- list(
+  "Table 2"           = table2_species,
+  "Table 3"           = table3_species,
+  "Table 4"           = table4,
+  "Table 5"           = table5_final)
+
+supplementary_tables <- list(
+  "Table S1 confidence"  = confidence_sensitivity,
+  "Table S2 tank"        = tableS2,
+  "Table S3a richness"   = tableS3_richness,
+  "Table S3b Shannon"    = tableS3_shannon,
+  "Table S4 non-native"  = table_S3_species,
+  "Table S4 ASV level"   = table_S3,
+  "Table S5a samples"    = tableS5a_wide,
+  "Table S5b coverage"   = tableS5b,
+  "Table S6a samples"    = tableS6a_wide,
+  "Table S6b coverage"   = tableS6b_wide,
+  "OTU richness"         = otu_richness,
+  "OTU richness combined" = otu_richness_combined,
+  "OTU coverage combined" = otu_combined_coverage,
+  "ASV assignment rate"  = asv_assignment,
+  "Singleton removal"    = singleton_summary)
+
+write_xlsx(manuscript_tables,    "R output/Manuscript_tables.xlsx")
+write_xlsx(supplementary_tables, "R output/Supplementary_tables.xlsx")
+
+cat("wrote R output/Manuscript_tables.xlsx (", length(manuscript_tables), "sheets )\n")
+cat("wrote R output/Supplementary_tables.xlsx (", length(supplementary_tables), "sheets )\n")
 ```
