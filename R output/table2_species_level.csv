@@ -2,12 +2,12 @@
 "all18S","50%",1,1,"Rarefaction",19,FALSE
 "SSU","50%",1,1,"Rarefaction",20,FALSE
 "COI","50%",1,1,"Rarefaction",15,FALSE
-"all18S","90%",16.4922225515801,16,"Rarefaction",19,FALSE
+"all18S","90%",7.77005076619928,8,"Rarefaction",19,FALSE
 "SSU","90%",8.61335158567222,9,"Rarefaction",20,FALSE
 "COI","90%",20.2507986378455,20,"Extrapolation",15,FALSE
-"all18S","95%",46.4125795337437,46,"Extrapolation",19,TRUE
+"all18S","95%",18.2202061351063,18,"Rarefaction",19,FALSE
 "SSU","95%",19.9419669952878,20,"Rarefaction",20,FALSE
 "COI","95%",40.8122178043085,41,"Extrapolation",15,TRUE
-"all18S","99%",116.01766809955,116,"Extrapolation",19,TRUE
+"all18S","99%",45.7535403236797,46,"Extrapolation",19,TRUE
 "SSU","99%",53.0169743354993,53,"Extrapolation",20,TRUE
 "COI","99%",88.5543546376748,89,"Extrapolation",15,TRUE

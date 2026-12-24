@@ -202,6 +202,67 @@ View(tax_table(Leray_physeq))
 
 ```
 
+## Screen for common contaminant groups
+
+Sequence data from negative controls are not available, so contamination cannot be assessed directly. As an indirect check, every ASV is screened here, before any filtering or rarefaction, for taxonomic assignments that would point to laboratory or handling contamination. No ASVs are removed by this step. The screen cannot detect transfer between samples or contamination from marine material, and it can only find groups that are represented in the reference database used for each marker.
+
+```{r contaminant screen, warning = FALSE, message = FALSE}
+
+contaminant_groups <- c(
+  "Mammals"     = "Mammalia|Primates|Hominidae|Homo[ _]sapiens",
+  "Birds"       = "(^|[ _;])Aves([ _;]|$)|Galliformes|Passeriformes",
+  "Land plants" = "Streptophyta|Embryophyt|Tracheophyt|Phragmoplastophyta|Magnoliophyta|Magnoliopsida|Liliopsida|Bryophyta|Pinopsida",
+  "Fungi"       = "Fungi|Ascomycota|Basidiomycota|Mucoromycota|Chytridiomycota",
+  "Vertebrates other than ray-finned fish" = "Vertebrata|Chordata.*(Mammalia|Aves|Amphibia|Lepidosauria)"
+)
+
+#Return one row per ASV that matches a contaminant group
+screen_contaminants <- function(ps, marker) {
+  lineage <- apply(as(tax_table(ps), "matrix"), 1, paste, collapse = ";")
+  totals <- taxa_sums(ps)[names(lineage)]
+
+  do.call(rbind, lapply(names(contaminant_groups), function(group) {
+    hit <- grepl(contaminant_groups[[group]], lineage, ignore.case = TRUE)
+    if (group == "Vertebrates other than ray-finned fish") {
+      hit <- hit & !grepl("Actinopteri|Actinopterygii", lineage)
+    }
+    data.frame(Marker = rep(marker, sum(hit)),
+               Group = rep(group, sum(hit)),
+               ASV = names(lineage)[hit],
+               Reads = unname(totals[hit]),
+               Lineage = unname(lineage[hit]))
+  }))
+}
+
+contaminant_hits <- rbind(screen_contaminants(all18S_physeq, "all18S"),
+                          screen_contaminants(SSU_physeq,    "SSU"),
+                          screen_contaminants(Leray_physeq,  "COI"))
+
+#Summarize by marker and group, keeping groups with no matches
+marker_reads <- c(all18S = sum(taxa_sums(all18S_physeq)),
+                  SSU    = sum(taxa_sums(SSU_physeq)),
+                  COI    = sum(taxa_sums(Leray_physeq)))
+
+contaminant_summary <- expand.grid(Group = names(contaminant_groups),
+                                   Marker = names(marker_reads),
+                                   stringsAsFactors = FALSE)[, c("Marker", "Group")]
+
+in_row <- function(i) {
+  contaminant_hits$Marker == contaminant_summary$Marker[i] &
+    contaminant_hits$Group == contaminant_summary$Group[i]
+}
+contaminant_summary$ASVs  <- sapply(seq_len(nrow(contaminant_summary)), function(i) sum(in_row(i)))
+contaminant_summary$Reads <- sapply(seq_len(nrow(contaminant_summary)), function(i) sum(contaminant_hits$Reads[in_row(i)]))
+contaminant_summary$Percent_reads <- round(100 * contaminant_summary$Reads / marker_reads[contaminant_summary$Marker], 4)
+
+knitr::kable(contaminant_summary, row.names = FALSE,
+             caption = "ASVs assigned to groups that would indicate contamination") %>%
+  kableExtra::kable_styling("striped")
+
+write.csv(contaminant_summary, "R output/contaminant_screen_summary.csv", row.names = FALSE)
+write.csv(contaminant_hits, "R output/contaminant_screen_ASVs.csv", row.names = FALSE)
+```
+
 ## Remove Insecta from all18S data
 
 Already removed Insecta from COI data; removing them from all18S as well, since we're not interested in Insecta. No Insecta in SSU, only need to clean all18S.
@@ -556,7 +617,7 @@ View(tax_table(Leray_physeq_fix))
 
 ASVs are clustered at 97% similarity for the OTU-level rarefaction and extrapolation analysis reported in the Supplementary Information (Figure S5, Table S6). That analysis is a taxonomy-independent check that the undersampling seen in the main results is not an artefact of restricting the data to named species; it is not used for any species-level inference.
 
-The DECIPHER alignment and distance matrix are the slowest step in this document, so each clustered object is cached to `Cached objects/` on the first run and read back on later knits. Delete the .rds files to force a re-run - necessary if the upstream filtering changes, or if DECIPHER is updated (the submitted OTU estimates of 544 / 742 / 425 came from an older release; the current one gives 542 / 714 / 353).
+The DECIPHER alignment and distance matrix are the slowest step in this document, so each clustered object is cached to `Cached objects/` on the first run and read back on later knits. Delete the .rds files to force a re-run - necessary if the upstream filtering changes, or if DECIPHER is updated (the submitted OTU estimates of 544 / 742 / 425 came from an older release; the current one gives 319 / 714 / 353, with all18S reprocessed after primer and adapter trimming).
 
 ```{r OTU cache helper, warning = FALSE, messages = FALSE, error = FALSE}
 
@@ -1028,8 +1089,8 @@ The alpha diversity comparisons and the tank comparisons below use only those AS
 #early. is_species_label() normalises internally instead.
 
 #TRUE for a binomial species name, FALSE for a rank placeholder or an
-#uninformative label. Checked against the hard-coded exclusion lists used for the
-#intersection analysis - see the verification chunk in that section.
+#uninformative label. Used for every species-level subset in this document, including the
+#intersection analysis.
 is_species_label <- function(x) {
   x <- trimws(gsub("_", " ", as.character(x)))
   grepl("[[:space:]]", x) &
@@ -2405,6 +2466,20 @@ tax_table(all18S_rare) <- tax_table(all18S_rare) %>%
                           "Heterokontophyta", as.character(Phylum)))
 
 
+#Extend the corrections above to classes that only appear in the primer- and
+#adapter-trimmed all18S data: these database labels are not WoRMS phyla
+worms_phylum <- c(Nematozoa = "Nematoda", Diatomea = "Heterokontophyta",
+                  Dinoflagellata = "Myzozoa", Protalveolata = "Myzozoa",
+                  Lophophorata = "Phoronida", Peronosporomycetes = "Oomycota")
+for (nm in c("all18S_rare", "SSU_rare", "Leray_rare")) {
+  ps <- get(nm)
+  tt <- as(tax_table(ps), "matrix")
+  hit <- tt[, "Phylum"] %in% names(worms_phylum)
+  tt[hit, "Phylum"] <- unname(worms_phylum[tt[hit, "Phylum"]])
+  tax_table(ps) <- tax_table(tt)
+  assign(nm, ps)
+}
+
 #Double check the taxonomy tables
 View(tax_table(all18S_rare))
 View(tax_table(SSU_rare))
@@ -2449,7 +2524,7 @@ scale_fill_phylum <- function(...){
                         
                          "snow4", "#888888",
                         
-                        "grey27"), 
+                        "grey27", "#8C564B"), 
                       
                       c("Amoebozoa", "Annelida", "Arthropoda", "Ascomycota",
                         
@@ -2474,7 +2549,7 @@ scale_fill_phylum <- function(...){
                         "Retaria", "Rhodophyta", "Tunicata", 
                         
                         
-                        "Un. Animalia Phylum", "Un. Eukaryota Phylum", "Unassigned Kingdom")),
+                        "Un. Animalia Phylum", "Un. Eukaryota Phylum", "Unassigned Kingdom", "Oomycota")),
     ...
   )
 }
@@ -3322,98 +3397,35 @@ taxa_Leray <- data.frame(Leray_species) %>%
 
 #Remove 'Unassigned Kingdom' and similar, since these can't be accurately compared across datasets
 taxa_all18S <- taxa_all18S %>%
-  filter(!Species %in% 
-           c("uncultured eukaryote", "uncultured marine")) 
+  filter(is_species_label(Species)) 
 
 taxa_SSU <- taxa_SSU %>%
-  filter(!Species %in% 
-           c("d  Eukaryota Kingdom", "uncultured eukaryote", "uncultured marine",
-             "uncultured metazoan"))
+  filter(is_species_label(Species))
 
 taxa_Leray <- taxa_Leray %>%
-  filter(!Species %in% 
-           c("Unassigned Kingdom"))
+  filter(is_species_label(Species))
 
 
 
 #Remove non species level assignments from the dataset
 #Remove non-species from all18S
 taxa_all18S_sp_only <- taxa_all18S %>%
-  filter(!Species %in% 
-           c("Actiniaria Genus", "Anthoathecata Genus", "Aphragmophora Genus",
-             "Bivalvia Class", "Caenogastropoda Genus", "Calanoida Genus",
-             "Capitella sp.", "Capitellida Genus", "Chaetoceros Genus", 
-             "Clausia sp.", "Cyclopoida Genus", "Cylindrostoma cf.", 
-             "Dinophyceae Class", "Doris sp.", "Echinoidea Genus", 
-             "Enterogona Genus", "Eucarida Genus", "Eunicida Genus", 
-             "Gymnolaemata Class", "Heterobranchia Genus", "Holothuroidea Genus",
-             "Hydrozoa Class", "Labyrinthulomycetes Order", "Leptothecata Genus",
-             "Loxosomatidae Genus", "Macrostomida Genus", "Maxillopoda Class", 
-             "Monostilifera Genus", "Nemertean sp.", "Ochetostoma sp.",
-             "Ophiuroidea Genus", "Ostreoida Genus", "Palaeonemertea Genus", 
-             "Paleanotus sp.", "Peracarida Genus", "Phascolosomatiformes Genus", 
-             "Phyllochaetopterus sp.", "Phyllodocida Genus", 
-             "Poecilostomatoida Genus", "Polychaeta Class", "Polycladida Genus",
-             "Sabellida Genus", "Sabelliphilidae sp.", "Sagitta sp.", 
-             "Sessilia Genus", "Siphonophorae Genus", "Siphonostomatoida Genus",
-             "Spionida Genus", "Teleostei Genus", "Thalassionema Genus", 
-             "Veneroida Genus")) 
+  filter(is_species_label(Species)) 
 
 #Remove non-species from SSU
 taxa_SSU_sp_only <- taxa_SSU %>%
-  filter(!Species %in% 
-           c("Acanthometra sp.", "Actiniaria Genus", "Alcyonacea Genus", 
-             "Anthoathecata Genus", "Aspergillus Genus", 
-             "Bacillariophyceae Family", "Caenogastropoda Genus", 
-             "Calanoida Genus", "Catiniidae sp.", "Chaetoceros Genus",
-             "Chaetoceros sp.", "Coscinodiscus sp.", "Cyclopoida Genus",
-             "Diatomea Phylum", "Echiuroinea Genus", "Eucarida Genus", 
-             "Facetotecta sp.", "Gymnodoris sp.", "Harpacticoida Genus",
-             "Heterobranchia Genus", "Holothuroidea Genus", 
-             "Lecanoromycetes Class", "Lissomyema sp.", "Maxillopoda Class", 
-             "Mediophyceae Family", "Mediophyceae Genus", "Monostilifera Genus",
-             "Nematozoa Phylum", "Nemertean sp.", "Neoloricata Genus", 
-             "Ophiuroidea Genus", "Orbiniidae Genus", "Palaeonemertea Genus",
-             "Paleanotus sp.", "Phoroniformea Genus", "Phyllodocida Genus",
-             "Poecilostomatoida Genus", "Ptychoderidae Genus", 
-             "Sabellida Genus", "Sagitta sp.", "Siphonophorae Genus", 
-             "Spionida Genus", "Syndiniales Family", "Syndinium Genus", 
-             "Teleostei Genus", "Thalassionema sp.", "Veneroida Genus", 
-             "uncultured Skeletonema", "Haplosporidian parasite"))
+  filter(is_species_label(Species))
 
 #Remove non-species from Leray
 taxa_Leray_sp_only <- taxa_Leray %>%
-  filter(!Species %in% 
-           c("Acartia Genus", "Annelida Phylum", "Aphragmophora Order", 
-             "Arachnida Class", "Arthropoda Phylum", "Bivalvia Class", 
-             "Bougainvillia Genus", "Calanoida Order", "Capitella Genus", 
-             "Clausia Genus", "Corambe Genus", "Corycaeidae Family", 
-             "Ctenostomatida Order", "Cyclopoida Order", "Decapoda Order",
-             "Dinophyceae Class", "Echinodermata Phylum", 
-             "Ectinosomatidae Family", "Edwardsia Genus", "Edwardsiidae Family",
-             "Enteropneusta Class", "Eumida Genus", "Gastropoda Class", 
-             "Hematodinium Genus", "Hemioniscus Genus", "Heptacarpus Genus",
-             "Hexanauplia Class", "Hydrozoa Class", "Isopoda Order", 
-             "Leotiomycetes Class", "Leptogorgia Genus", "Leptothecata Order",
-             "Leuconidae Family", "Lichenoporidae Family", "Loxosomella Genus",
-             "Malacostraca Class", "Membranipora Genus", "Metazoa Kingdom",
-             "Microsetella Genus", "Mollusca Phylum", "Monostilifera Order",
-             "Nemertea Phylum", "Nicolea Genus", "Nitzschia Genus", 
-             "Ophiuroidea Class", "Ostrea Genus", "Ostreidae Family",
-             "Paracalanus Genus", "Pentamera Genus", "Phoronida Phylum", 
-             "Phoronis Genus", "Phoronopsis Genus", "Phyllodocidae Family",
-             "Pinnotheridae Family", "Poecilostomatoida Order", 
-             "Polychaeta Class", "Polycladida Order", "Polynoidae Family",
-             "Pontellidae Family", "Pseudoceros Genus", "Pseudocerotidae Family",
-             "Rhabditida Order", "Sabellariidae Family", "Solidobalanus Genus", 
-             "Spiochaetopterus Genus", "Tubulanus Genus", "Carcinonemertes Genus"))
+  filter(is_species_label(Species))
 
 
 ```
 
 ### Verify the species-level filter
 
-The rule-based filter used earlier (`is_species_label`, in the "Species-level subsets" section) should select exactly the same species names as the hard-coded exclusion lists above. This chunk checks that; if it reports a mismatch, update whichever of the two is out of date before interpreting Figures S1-S3 or Tables S1-S2.
+The species lists above and the rarefied species-level subsets are built with the same rule (`is_species_label`, in the "Species-level subsets" section). This chunk confirms that they contain the same species names; if it reports a mismatch, resolve it before interpreting Figures S1-S3 or Tables S1-S2.
 
 ```{r verify species filter, warning = FALSE, messages = FALSE, error = FALSE}
 
@@ -3646,60 +3658,7 @@ marker_combined_rare_final <- merge(marker_combined_rare,
 
 #Remove non-species level taxonomic assignments
 marker_combined_rare_final_clean <- marker_combined_rare_final %>%
-  filter(!Species %in% 
-           c("Acanthometra sp.", "Acartia Genus", "Actiniaria Genus", 
-             "Alcyonacea Genus", "Annelida Phylum", "Anthoathecata Genus",
-             "Aphragmophora Genus", "Aphragmophora Order", "Arachnida Class",
-             "Arthropoda Phylum", "Aspergillus Genus", "Bacillariophyceae Family",
-             "Bivalvia Class", "Bougainvillia Genus", "Caenogastropoda Genus",
-             "Calanoida Genus", "Calanoida Order", "Capitella Genus", 
-             "Capitella sp.", "Capitellida Genus", "Catiniidae sp.", 
-             "Chaetoceros Genus", "Chaetoceros sp.", "Clausia Genus", 
-             "Clausia sp.", "Corambe Genus", "Corycaeidae Family", 
-             "Coscinodiscus sp.", "Ctenostomatida Order", 
-             "Cyclopoida Genus", "Cyclopoida Order", "Cylindrostoma cf.",
-             "Decapoda Order", "Diatomea Phylum", "Dinophyceae Class",
-             "Doris sp.", "Echinodermata Phylum", "Echinoidea Genus",
-             "Echiuroinea Genus", "Ectinosomatidae Family", 
-             "Edwardsia Genus", "Edwardsiidae Family", 
-             "Enterogona Genus", "Enteropneusta Class", 
-             "Eucarida Genus", "Eumida Genus", "Eunicida Genus", 
-             "Facetotecta sp.", "Gastropoda Class", "Gymnodoris sp.", 
-             "Gymnolaemata Class", "Harpacticoida Genus", "Hematodinium Genus",
-             "Hemioniscus Genus", "Heptacarpus Genus", "Heterobranchia Genus",
-             "Hexanauplia Class", "Holothuroidea Genus", "Hydrozoa Class", 
-             "Isopoda Order", "Labyrinthulomycetes Order", 
-             "Lecanoromycetes Class", "Leotiomycetes Class", "Leptogorgia Genus",
-             "Leptothecata Genus", "Leptothecata Order", "Leuconidae Family",
-             "Lichenoporidae Family", "Lissomyema sp.", 
-             "Loxosomatidae Genus", "Loxosomella Genus", "Macrostomida Genus",
-             "Malacostraca Class", "Maxillopoda Class", 
-             "Mediophyceae Family", "Mediophyceae Genus", "Membranipora Genus",
-             "Metazoa Kingdom", "Microsetella Genus", "Mollusca Phylum",
-             "Monostilifera Genus", "Monostilifera Order", "Nematozoa Phylum",
-             "Nemertea Phylum", "Nemertean sp.", "Neoloricata Genus", 
-             "Nicolea Genus", "Nitzschia Genus", "Ochetostoma sp.", 
-             "Ophiuroidea Class", "Ophiuroidea Genus", "Orbiniidae Genus", 
-             "Ostrea Genus", "Ostreidae Family", "Ostreoida Genus", 
-             "Palaeonemertea Genus", "Paleanotus sp.", "Paracalanus Genus",
-             "Pentamera Genus", "Peracarida Genus", 
-             "Phascolosomatiformes Genus", "Phoronida Phylum", 
-             "Phoroniformea Genus", "Phoronis Genus", "Phoronopsis Genus",
-             "Phyllochaetopterus sp.", "Phyllodocida Genus", 
-             "Phyllodocidae Family", "Pinnotheridae Family", 
-             "Poecilostomatoida Genus", "Poecilostomatoida Order", 
-             "Polychaeta Class", "Polycladida Genus", "Polycladida Order", 
-             "Polynoidae Family", "Pontellidae Family", "Pseudoceros Genus",
-             "Pseudocerotidae Family", "Ptychoderidae Genus", "Rhabditida Order",
-             "Sabellariidae Family", "Sabellida Genus", "Sabelliphilidae sp.",
-             "Sagitta sp.", "Sessilia Genus", "Siphonophorae Genus", 
-             "Siphonostomatoida Genus", "Solidobalanus Genus", 
-             "Spiochaetopterus Genus", "Spionida Genus", "Syndiniales Family",
-             "Syndinium Genus", "Teleostei Genus", "Thalassionema Genus",
-             "Thalassionema sp.", "Tubulanus Genus", "Unassigned Kingdom",
-             "Veneroida Genus", "d  Eukaryota Kingdom", "uncultured eukaryote",
-             "uncultured marine", "uncultured metazoan", "uncultured Skeletonema",
-             "Carcinonemertes Genus", "Haplosporidian parasite"))
+  filter(is_species_label(Species))
 
 
 #Calculate the frequency of species occurance across samples
@@ -4038,91 +3997,28 @@ Leray_rare_sample_occurrance_clean_species <-
 
 #Remove 'Unassigned Kingdom' and similar, since these can't be accurately compared across datasets
 species_all18S_filt <- all18S_rare_sample_occurrance_clean_species %>%
-  filter(!Species %in% 
-           c("uncultured eukaryote", "uncultured marine")) 
+  filter(is_species_label(Species)) 
 
 species_SSU_filt <- SSU_rare_sample_occurrance_clean_species %>%
-  filter(!Species %in% 
-           c("d  Eukaryota Kingdom", "uncultured eukaryote", "uncultured marine",
-             "uncultured metazoan"))
+  filter(is_species_label(Species))
 
 species_Leray_filt <- Leray_rare_sample_occurrance_clean_species %>%
-  filter(!Species %in% 
-           c("Unassigned Kingdom"))
+  filter(is_species_label(Species))
 
 
 
 #Remove non species level assignments from the dataset
 #Remove non-species from all18S
 species_all18S_filt <- species_all18S_filt %>%
-  filter(!Species %in% 
-           c("Actiniaria Genus", "Anthoathecata Genus", "Aphragmophora Genus",
-             "Bivalvia Class", "Caenogastropoda Genus", "Calanoida Genus",
-             "Capitella sp.", "Capitellida Genus", "Chaetoceros Genus", 
-             "Clausia sp.", "Cyclopoida Genus", "Cylindrostoma cf.", 
-             "Dinophyceae Class", "Doris sp.", "Echinoidea Genus", 
-             "Enterogona Genus", "Eucarida Genus", "Eunicida Genus", 
-             "Gymnolaemata Class", "Heterobranchia Genus", "Holothuroidea Genus",
-             "Hydrozoa Class", "Labyrinthulomycetes Order", "Leptothecata Genus",
-             "Loxosomatidae Genus", "Macrostomida Genus", "Maxillopoda Class", 
-             "Monostilifera Genus", "Nemertean sp.", "Ochetostoma sp.",
-             "Ophiuroidea Genus", "Ostreoida Genus", "Palaeonemertea Genus", 
-             "Paleanotus sp.", "Peracarida Genus", "Phascolosomatiformes Genus", 
-             "Phyllochaetopterus sp.", "Phyllodocida Genus", 
-             "Poecilostomatoida Genus", "Polychaeta Class", "Polycladida Genus",
-             "Sabellida Genus", "Sabelliphilidae sp.", "Sagitta sp.", 
-             "Sessilia Genus", "Siphonophorae Genus", "Siphonostomatoida Genus",
-             "Spionida Genus", "Teleostei Genus", "Thalassionema Genus", 
-             "Veneroida Genus")) 
+  filter(is_species_label(Species)) 
 
 #Remove non-species from SSU
 species_SSU_filt <- species_SSU_filt %>%
-  filter(!Species %in% 
-           c("Acanthometra sp.", "Actiniaria Genus", "Alcyonacea Genus", 
-             "Anthoathecata Genus", "Aspergillus Genus", 
-             "Bacillariophyceae Family", "Caenogastropoda Genus", 
-             "Calanoida Genus", "Catiniidae sp.", "Chaetoceros Genus",
-             "Chaetoceros sp.", "Coscinodiscus sp.", "Cyclopoida Genus",
-             "Diatomea Phylum", "Echiuroinea Genus", "Eucarida Genus", 
-             "Facetotecta sp.", "Gymnodoris sp.", "Harpacticoida Genus",
-             "Heterobranchia Genus", "Holothuroidea Genus", 
-             "Lecanoromycetes Class", "Lissomyema sp.", "Maxillopoda Class", 
-             "Mediophyceae Family", "Mediophyceae Genus", "Monostilifera Genus",
-             "Nematozoa Phylum", "Nemertean sp.", "Neoloricata Genus", 
-             "Ophiuroidea Genus", "Orbiniidae Genus", "Palaeonemertea Genus",
-             "Paleanotus sp.", "Phoroniformea Genus", "Phyllodocida Genus",
-             "Poecilostomatoida Genus", "Ptychoderidae Genus", 
-             "Sabellida Genus", "Sagitta sp.", "Siphonophorae Genus", 
-             "Spionida Genus", "Syndiniales Family", "Syndinium Genus", 
-             "Teleostei Genus", "Thalassionema sp.", "Veneroida Genus",
-             "uncultured Skeletonema", "Haplosporidian parasite"))
+  filter(is_species_label(Species))
 
 #Remove non-species from Leray
 species_Leray_filt <- species_Leray_filt %>%
-  filter(!Species %in% 
-           c("Acartia Genus", "Annelida Phylum", "Aphragmophora Order", 
-             "Arachnida Class", "Arthropoda Phylum", "Bivalvia Class", 
-             "Bougainvillia Genus", "Calanoida Order", "Capitella Genus", 
-             "Clausia Genus", "Corambe Genus", "Corycaeidae Family", 
-             "Ctenostomatida Order", "Cyclopoida Order", "Decapoda Order",
-             "Dinophyceae Class", "Echinodermata Phylum", 
-             "Ectinosomatidae Family", "Edwardsia Genus", "Edwardsiidae Family",
-             "Enteropneusta Class", "Eumida Genus", "Gastropoda Class", 
-             "Hematodinium Genus", "Hemioniscus Genus", "Heptacarpus Genus",
-             "Hexanauplia Class", "Hydrozoa Class", "Isopoda Order", 
-             "Leotiomycetes Class", "Leptogorgia Genus", "Leptothecata Order",
-             "Leuconidae Family", "Lichenoporidae Family", "Loxosomella Genus",
-             "Malacostraca Class", "Membranipora Genus", "Metazoa Kingdom",
-             "Microsetella Genus", "Mollusca Phylum", "Monostilifera Order",
-             "Nemertea Phylum", "Nicolea Genus", "Nitzschia Genus", 
-             "Ophiuroidea Class", "Ostrea Genus", "Ostreidae Family",
-             "Paracalanus Genus", "Pentamera Genus", "Phoronida Phylum", 
-             "Phoronis Genus", "Phoronopsis Genus", "Phyllodocidae Family",
-             "Pinnotheridae Family", "Poecilostomatoida Order", 
-             "Polychaeta Class", "Polycladida Order", "Polynoidae Family",
-             "Pontellidae Family", "Pseudoceros Genus", "Pseudocerotidae Family",
-             "Rhabditida Order", "Sabellariidae Family", "Solidobalanus Genus", 
-             "Spiochaetopterus Genus", "Tubulanus Genus", "Carcinonemertes Genus"))
+  filter(is_species_label(Species))
 
 #Calculate the frequency of species occurance across samples
 all18S_rare_occ_species <- species_all18S_filt %>%
@@ -4398,7 +4294,7 @@ stopifnot(all(taxa_names(all18S_rare_ASV) %in% conf_all18S$Feature.ID),
           all(taxa_names(Leray_rare_ASV)  %in% conf_Leray$Feature.ID))
 
 #Species-level names accepted in the main (0.7) analysis; used to drop
-#genus/family/etc. placeholders exactly as the exclusion lists above do
+#genus/family/etc. placeholders exactly as above
 species_level_names <- unique(c(taxa_all18S_sp_only$Species,
                                 taxa_SSU_sp_only$Species,
                                 taxa_Leray_sp_only$Species))
@@ -4472,10 +4368,9 @@ species_at_confidence <- function(threshold) {
     mutate(Threshold = threshold, .before = 1)
 }
 
-#0.7 is the published analysis. It currently gives Table 4 observed counts of
-#41 / 61 / 107, a COI-only estimate of 204, and a combined estimate of 268
-#(95% CI 218-317) over 14 samples - the values reported in the revision.
-#The initial submission reported 272 (223-321) from a 15-sample combined set.
+#0.7 is the main analysis. With primer- and adapter-trimmed all18S data it gives
+#Table 4 observed counts of 77 / 61 / 107, a COI-only estimate of 204, and a
+#combined estimate of 282 (95% CI 237-328) over 14 samples.
 confidence_sensitivity <- map_dfr(c(0.7, 0.8, 0.9, 0.95), species_at_confidence) %>%
   mutate(across(c(Estimated, LCL, UCL), ~ round(.x, 0)))
 
@@ -4689,77 +4584,15 @@ Leray_species_NMDS$marker <- "Leray"
 #Remove non species level assignments from the dataset
 #Remove non-species from all18S
 all18S_species_NMDS <- all18S_species_NMDS %>%
-  filter(!Species %in% 
-           c("Actiniaria Genus", "Anthoathecata Genus", "Aphragmophora Genus",
-             "Bivalvia Class", "Caenogastropoda Genus", "Calanoida Genus",
-             "Capitella sp.", "Capitellida Genus", "Chaetoceros Genus", 
-             "Clausia sp.", "Cyclopoida Genus", "Cylindrostoma cf.", 
-             "Dinophyceae Class", "Doris sp.", "Echinoidea Genus", 
-             "Enterogona Genus", "Eucarida Genus", "Eunicida Genus", 
-             "Gymnolaemata Class", "Heterobranchia Genus", "Holothuroidea Genus",
-             "Hydrozoa Class", "Labyrinthulomycetes Order", "Leptothecata Genus",
-             "Loxosomatidae Genus", "Macrostomida Genus", "Maxillopoda Class", 
-             "Monostilifera Genus", "Nemertean sp.", "Ochetostoma sp.",
-             "Ophiuroidea Genus", "Ostreoida Genus", "Palaeonemertea Genus", 
-             "Paleanotus sp.", "Peracarida Genus", "Phascolosomatiformes Genus", 
-             "Phyllochaetopterus sp.", "Phyllodocida Genus", 
-             "Poecilostomatoida Genus", "Polychaeta Class", "Polycladida Genus",
-             "Sabellida Genus", "Sabelliphilidae sp.", "Sagitta sp.", 
-             "Sessilia Genus", "Siphonophorae Genus", "Siphonostomatoida Genus",
-             "Spionida Genus", "Teleostei Genus", "Thalassionema Genus", 
-             "Veneroida Genus", "uncultured eukaryote", "uncultured marine")) 
+  filter(is_species_label(Species)) 
 
 #Remove non-species from SSU
 SSU_species_NMDS <- SSU_species_NMDS %>%
-  filter(!Species %in% 
-           c("Acanthometra sp.", "Actiniaria Genus", "Alcyonacea Genus", 
-             "Anthoathecata Genus", "Aspergillus Genus", 
-             "Bacillariophyceae Family", "Caenogastropoda Genus", 
-             "Calanoida Genus", "Catiniidae sp.", "Chaetoceros Genus",
-             "Chaetoceros sp.", "Coscinodiscus sp.", "Cyclopoida Genus",
-             "Diatomea Phylum", "Echiuroinea Genus", "Eucarida Genus", 
-             "Facetotecta sp.", "Gymnodoris sp.", "Harpacticoida Genus",
-             "Heterobranchia Genus", "Holothuroidea Genus", 
-             "Lecanoromycetes Class", "Lissomyema sp.", "Maxillopoda Class", 
-             "Mediophyceae Family", "Mediophyceae Genus", "Monostilifera Genus",
-             "Nematozoa Phylum", "Nemertean sp.", "Neoloricata Genus", 
-             "Ophiuroidea Genus", "Orbiniidae Genus", "Palaeonemertea Genus",
-             "Paleanotus sp.", "Phoroniformea Genus", "Phyllodocida Genus",
-             "Poecilostomatoida Genus", "Ptychoderidae Genus", 
-             "Sabellida Genus", "Sagitta sp.", "Siphonophorae Genus", 
-             "Spionida Genus", "Syndiniales Family", "Syndinium Genus", 
-             "Teleostei Genus", "Thalassionema sp.", "Veneroida Genus", 
-             "d  Eukaryota Kingdom", "uncultured eukaryote", "uncultured marine",
-             "uncultured metazoan", "uncultured Skeletonema", 
-             "Haplosporidian parasite"))
+  filter(is_species_label(Species))
 
 #Remove non-species from Leray
 Leray_species_NMDS <- Leray_species_NMDS %>%
-  filter(!Species %in% 
-           c("Acartia Genus", "Annelida Phylum", "Aphragmophora Order", 
-             "Arachnida Class", "Arthropoda Phylum", "Bivalvia Class", 
-             "Bougainvillia Genus", "Calanoida Order", "Capitella Genus", 
-             "Clausia Genus", "Corambe Genus", "Corycaeidae Family", 
-             "Ctenostomatida Order", "Cyclopoida Order", "Decapoda Order",
-             "Dinophyceae Class", "Echinodermata Phylum", 
-             "Ectinosomatidae Family", "Edwardsia Genus", "Edwardsiidae Family",
-             "Enteropneusta Class", "Eumida Genus", "Gastropoda Class", 
-             "Hematodinium Genus", "Hemioniscus Genus", "Heptacarpus Genus",
-             "Hexanauplia Class", "Hydrozoa Class", "Isopoda Order", 
-             "Leotiomycetes Class", "Leptogorgia Genus", "Leptothecata Order",
-             "Leuconidae Family", "Lichenoporidae Family", "Loxosomella Genus",
-             "Malacostraca Class", "Membranipora Genus", "Metazoa Kingdom",
-             "Microsetella Genus", "Mollusca Phylum", "Monostilifera Order",
-             "Nemertea Phylum", "Nicolea Genus", "Nitzschia Genus", 
-             "Ophiuroidea Class", "Ostrea Genus", "Ostreidae Family",
-             "Paracalanus Genus", "Pentamera Genus", "Phoronida Phylum", 
-             "Phoronis Genus", "Phoronopsis Genus", "Phyllodocidae Family",
-             "Pinnotheridae Family", "Poecilostomatoida Order", 
-             "Polychaeta Class", "Polycladida Order", "Polynoidae Family",
-             "Pontellidae Family", "Pseudoceros Genus", "Pseudocerotidae Family",
-             "Rhabditida Order", "Sabellariidae Family", "Solidobalanus Genus", 
-             "Spiochaetopterus Genus", "Tubulanus Genus", "Unassigned Kingdom",
-             "Carcinonemertes Genus"))
+  filter(is_species_label(Species))
 
 
 
@@ -5486,91 +5319,28 @@ Leray_species <- Leray_rare_ASV %>%
 
 #Remove 'Unassigned Kingdom' and similar, since these can't be accurately compared across datasets
 species_all18S_filt <- all18S_species %>%
-  filter(!Species %in% 
-           c("uncultured eukaryote", "uncultured marine")) 
+  filter(is_species_label(Species)) 
 
 species_SSU_filt <- SSU_species %>%
-  filter(!Species %in% 
-           c("d  Eukaryota Kingdom", "uncultured eukaryote", "uncultured marine",
-             "uncultured metazoan"))
+  filter(is_species_label(Species))
 
 species_Leray_filt <- Leray_species %>%
-  filter(!Species %in% 
-           c("Unassigned Kingdom"))
+  filter(is_species_label(Species))
 
 
 
 #Remove non species level assignments from the dataset
 #Remove non-species from all18S
 species_all18S_filt <- species_all18S_filt %>%
-  filter(!Species %in% 
-           c("Actiniaria Genus", "Anthoathecata Genus", "Aphragmophora Genus",
-             "Bivalvia Class", "Caenogastropoda Genus", "Calanoida Genus",
-             "Capitella sp.", "Capitellida Genus", "Chaetoceros Genus", 
-             "Clausia sp.", "Cyclopoida Genus", "Cylindrostoma cf.", 
-             "Dinophyceae Class", "Doris sp.", "Echinoidea Genus", 
-             "Enterogona Genus", "Eucarida Genus", "Eunicida Genus", 
-             "Gymnolaemata Class", "Heterobranchia Genus", "Holothuroidea Genus",
-             "Hydrozoa Class", "Labyrinthulomycetes Order", "Leptothecata Genus",
-             "Loxosomatidae Genus", "Macrostomida Genus", "Maxillopoda Class", 
-             "Monostilifera Genus", "Nemertean sp.", "Ochetostoma sp.",
-             "Ophiuroidea Genus", "Ostreoida Genus", "Palaeonemertea Genus", 
-             "Paleanotus sp.", "Peracarida Genus", "Phascolosomatiformes Genus", 
-             "Phyllochaetopterus sp.", "Phyllodocida Genus", 
-             "Poecilostomatoida Genus", "Polychaeta Class", "Polycladida Genus",
-             "Sabellida Genus", "Sabelliphilidae sp.", "Sagitta sp.", 
-             "Sessilia Genus", "Siphonophorae Genus", "Siphonostomatoida Genus",
-             "Spionida Genus", "Teleostei Genus", "Thalassionema Genus", 
-             "Veneroida Genus")) 
+  filter(is_species_label(Species)) 
 
 #Remove non-species from SSU
 species_SSU_filt <- species_SSU_filt %>%
-  filter(!Species %in% 
-           c("Acanthometra sp.", "Actiniaria Genus", "Alcyonacea Genus", 
-             "Anthoathecata Genus", "Aspergillus Genus", 
-             "Bacillariophyceae Family", "Caenogastropoda Genus", 
-             "Calanoida Genus", "Catiniidae sp.", "Chaetoceros Genus",
-             "Chaetoceros sp.", "Coscinodiscus sp.", "Cyclopoida Genus",
-             "Diatomea Phylum", "Echiuroinea Genus", "Eucarida Genus", 
-             "Facetotecta sp.", "Gymnodoris sp.", "Harpacticoida Genus",
-             "Heterobranchia Genus", "Holothuroidea Genus", 
-             "Lecanoromycetes Class", "Lissomyema sp.", "Maxillopoda Class", 
-             "Mediophyceae Family", "Mediophyceae Genus", "Monostilifera Genus",
-             "Nematozoa Phylum", "Nemertean sp.", "Neoloricata Genus", 
-             "Ophiuroidea Genus", "Orbiniidae Genus", "Palaeonemertea Genus",
-             "Paleanotus sp.", "Phoroniformea Genus", "Phyllodocida Genus",
-             "Poecilostomatoida Genus", "Ptychoderidae Genus", 
-             "Sabellida Genus", "Sagitta sp.", "Siphonophorae Genus", 
-             "Spionida Genus", "Syndiniales Family", "Syndinium Genus", 
-             "Teleostei Genus", "Thalassionema sp.", "Veneroida Genus",
-             "uncultured Skeletonema", "Haplosporidian parasite"))
+  filter(is_species_label(Species))
 
 #Remove non-species from Leray
 species_Leray_filt <- species_Leray_filt %>%
-  filter(!Species %in% 
-           c("Acartia Genus", "Annelida Phylum", "Aphragmophora Order", 
-             "Arachnida Class", "Arthropoda Phylum", "Bivalvia Class", 
-             "Bougainvillia Genus", "Calanoida Order", "Capitella Genus", 
-             "Clausia Genus", "Corambe Genus", "Corycaeidae Family", 
-             "Ctenostomatida Order", "Cyclopoida Order", "Decapoda Order",
-             "Dinophyceae Class", "Echinodermata Phylum", 
-             "Ectinosomatidae Family", "Edwardsia Genus", "Edwardsiidae Family",
-             "Enteropneusta Class", "Eumida Genus", "Gastropoda Class", 
-             "Hematodinium Genus", "Hemioniscus Genus", "Heptacarpus Genus",
-             "Hexanauplia Class", "Hydrozoa Class", "Isopoda Order", 
-             "Leotiomycetes Class", "Leptogorgia Genus", "Leptothecata Order",
-             "Leuconidae Family", "Lichenoporidae Family", "Loxosomella Genus",
-             "Malacostraca Class", "Membranipora Genus", "Metazoa Kingdom",
-             "Microsetella Genus", "Mollusca Phylum", "Monostilifera Order",
-             "Nemertea Phylum", "Nicolea Genus", "Nitzschia Genus", 
-             "Ophiuroidea Class", "Ostrea Genus", "Ostreidae Family",
-             "Paracalanus Genus", "Pentamera Genus", "Phoronida Phylum", 
-             "Phoronis Genus", "Phoronopsis Genus", "Phyllodocidae Family",
-             "Pinnotheridae Family", "Poecilostomatoida Order", 
-             "Polychaeta Class", "Polycladida Order", "Polynoidae Family",
-             "Pontellidae Family", "Pseudoceros Genus", "Pseudocerotidae Family",
-             "Rhabditida Order", "Sabellariidae Family", "Solidobalanus Genus", 
-             "Spiochaetopterus Genus", "Tubulanus Genus", "Carcinonemertes Genus"))
+  filter(is_species_label(Species))
 
 ```
 

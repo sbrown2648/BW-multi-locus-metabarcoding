@@ -1,28 +1,30 @@
 multi-locus-analysis-R
 ================
 Sarah Brown
-2026-11-03
+2026-12-24
 
 - [1 Load packages](#1-load-packages)
 - [2 Import data](#2-import-data)
 - [3 Prepare the data](#3-prepare-the-data)
   - [3.1 Label and order variables](#31-label-and-order-variables)
   - [3.2 Examine sample data](#32-examine-sample-data)
-  - [3.3 Remove Insecta from all18S
-    data](#33-remove-insecta-from-all18s-data)
-  - [3.4 Clean COI taxonomy](#34-clean-coi-taxonomy)
-  - [3.5 Examine the number of reads and
-    ASV’s](#35-examine-the-number-of-reads-and-asvs)
-  - [3.6 Remove singletons](#36-remove-singletons)
-  - [3.7 Create a table displaying the number of reads per
-    sample](#37-create-a-table-displaying-the-number-of-reads-per-sample)
-  - [3.8 Filter samples](#38-filter-samples)
-  - [3.9 Plot rarefaction curves per
-    sample](#39-plot-rarefaction-curves-per-sample)
-  - [3.10 General taxonomy fix](#310-general-taxonomy-fix)
-  - [3.11 Convert ASVs to OTUs using
-    speedyseq](#311-convert-asvs-to-otus-using-speedyseq)
-  - [3.12 Agglomerate by species](#312-agglomerate-by-species)
+  - [3.3 Screen for common contaminant
+    groups](#33-screen-for-common-contaminant-groups)
+  - [3.4 Remove Insecta from all18S
+    data](#34-remove-insecta-from-all18s-data)
+  - [3.5 Clean COI taxonomy](#35-clean-coi-taxonomy)
+  - [3.6 Examine the number of reads and
+    ASV’s](#36-examine-the-number-of-reads-and-asvs)
+  - [3.7 Remove singletons](#37-remove-singletons)
+  - [3.8 Create a table displaying the number of reads per
+    sample](#38-create-a-table-displaying-the-number-of-reads-per-sample)
+  - [3.9 Filter samples](#39-filter-samples)
+  - [3.10 Plot rarefaction curves per
+    sample](#310-plot-rarefaction-curves-per-sample)
+  - [3.11 General taxonomy fix](#311-general-taxonomy-fix)
+  - [3.12 Convert ASVs to OTUs using
+    speedyseq](#312-convert-asvs-to-otus-using-speedyseq)
+  - [3.13 Agglomerate by species](#313-agglomerate-by-species)
 - [4 Alpha diversity - no
   rarefaction](#4-alpha-diversity---no-rarefaction)
   - [4.1 Calculate Shannon diversity and the number of species observed
@@ -641,19 +643,19 @@ all18S_physeq <- merge_phyloseq(all18S_physeq, all18S_reference_seqs)
 refseq(all18S_physeq)
 ```
 
-    ## DNAStringSet object of length 1384:
-    ##        width seq                                            names               
-    ##    [1]   222 GATTTGTCTGGTTAATTCCGTT...GTAGCGGATGGAAGTTTGAGG 843c18b7b27552d9f...
-    ##    [2]   214 GATTTGTCTGGTTAATTCCGTT...GTAGCGGATGGAAGTTTGAAG 7e314052650ef5478...
-    ##    [3]   214 GATTTGTCTGGTTAATTCCGTT...GTAGCGGATGGAAGTTTGAGG b1500db5fb480b4df...
-    ##    [4]   214 GATTTGTCTGGTTAATTCCGTT...GTAGCGGATGGAAGTTTGAGG d5d5526b6bd2f30c9...
-    ##    [5]   212 GATTTGTCTGGTTAATTCCGAT...GTCTAGCAGCATGAGATTGAG 513d599a2f40cc0b7...
-    ##    ...   ... ...
-    ## [1380]   298 CCACCGAGATCTACACCGTGAG...TGCTAATCTCGTATGCCGTCT e1ae5e94ba9145ace...
-    ## [1381]   298 CCACCGAGATCTACACTCATCG...TGCTAATCTCGTATGCCGTCT ca0e1b1de6e1af1b5...
-    ## [1382]   298 CCACCGAGATCTACACACTATC...TGCTAATCTCGTATGCCGTCT 72d310b67a27c4fe9...
-    ## [1383]   298 CCACCGAGATCTACACTCATCG...TGCTAATCTCGTATGCCGTCT 2be329966dcd42f1b...
-    ## [1384]   298 CCACCGAGATCTACACATCGTA...TGCTAATCTCGTATGCCGTCT fbd8d3d8c51ef2527...
+    ## DNAStringSet object of length 406:
+    ##       width seq                                             names               
+    ##   [1]   136 TCGTGGAGTGATTTGTCAGGTT...ACAATAAATGAGGCCTACAACA c06b27114ea10c014...
+    ##   [2]   136 TGGTGGAGTGATTTGTCTGGTT...ACAATAAATGAGGCCTACAACA 4478b78ac6d2473fe...
+    ##   [3]   151 TGGTGGAGCGATCTGTCTGGTT...CGCACGAAGGGGGGCGATAACA 047c0e2ba5c16a738...
+    ##   [4]   165 TGGTGGAGCGATCTGTCTGGTT...CGCACGAAGGGGGGCGATAACA 8ebda9c86744b61d5...
+    ##   [5]   114 TGGTGGAGCGATCTGTCTGGTT...CGCACGAAGGGGGGCGATAACA 25aa52695da091422...
+    ##   ...   ... ...
+    ## [402]   138 TGGTGGAGCGATTTGTCTGGTT...CACACGAGATTGAGCAATAACA 3dedb4cd9649ab518...
+    ## [403]   137 TGGTGGAGCGATTTGTCTGGTT...CACGCGAGATTGAGCAATAACA bde7c0c8f64e98728...
+    ## [404]   138 TGGTGGAGCGATTTGTCTGGTT...CACACGAGATTGAGCAATAACA e01706e2e16c49625...
+    ## [405]   133 TGTTGGAGCAACTTGTGTGGTT...CACACGAGATTGAACAATAACA 24a6f632fad923c6f...
+    ## [406]   137 TGGTGGAGCGATTTGTCTGGTT...CACACGAGATTGAGCAATAACA e15e47b4dda41a06c...
 
 SSU 18S
 
@@ -891,7 +893,556 @@ View(tax_table(SSU_physeq))
 View(tax_table(Leray_physeq))
 ```
 
-## 3.3 Remove Insecta from all18S data
+## 3.3 Screen for common contaminant groups
+
+Sequence data from negative controls are not available, so contamination
+cannot be assessed directly. As an indirect check, every ASV is screened
+here, before any filtering or rarefaction, for taxonomic assignments
+that would point to laboratory or handling contamination. No ASVs are
+removed by this step. The screen cannot detect transfer between samples
+or contamination from marine material, and it can only find groups that
+are represented in the reference database used for each marker.
+
+``` r
+contaminant_groups <- c(
+  "Mammals"     = "Mammalia|Primates|Hominidae|Homo[ _]sapiens",
+  "Birds"       = "(^|[ _;])Aves([ _;]|$)|Galliformes|Passeriformes",
+  "Land plants" = "Streptophyta|Embryophyt|Tracheophyt|Phragmoplastophyta|Magnoliophyta|Magnoliopsida|Liliopsida|Bryophyta|Pinopsida",
+  "Fungi"       = "Fungi|Ascomycota|Basidiomycota|Mucoromycota|Chytridiomycota",
+  "Vertebrates other than ray-finned fish" = "Vertebrata|Chordata.*(Mammalia|Aves|Amphibia|Lepidosauria)"
+)
+
+#Return one row per ASV that matches a contaminant group
+screen_contaminants <- function(ps, marker) {
+  lineage <- apply(as(tax_table(ps), "matrix"), 1, paste, collapse = ";")
+  totals <- taxa_sums(ps)[names(lineage)]
+
+  do.call(rbind, lapply(names(contaminant_groups), function(group) {
+    hit <- grepl(contaminant_groups[[group]], lineage, ignore.case = TRUE)
+    if (group == "Vertebrates other than ray-finned fish") {
+      hit <- hit & !grepl("Actinopteri|Actinopterygii", lineage)
+    }
+    data.frame(Marker = rep(marker, sum(hit)),
+               Group = rep(group, sum(hit)),
+               ASV = names(lineage)[hit],
+               Reads = unname(totals[hit]),
+               Lineage = unname(lineage[hit]))
+  }))
+}
+
+contaminant_hits <- rbind(screen_contaminants(all18S_physeq, "all18S"),
+                          screen_contaminants(SSU_physeq,    "SSU"),
+                          screen_contaminants(Leray_physeq,  "COI"))
+
+#Summarize by marker and group, keeping groups with no matches
+marker_reads <- c(all18S = sum(taxa_sums(all18S_physeq)),
+                  SSU    = sum(taxa_sums(SSU_physeq)),
+                  COI    = sum(taxa_sums(Leray_physeq)))
+
+contaminant_summary <- expand.grid(Group = names(contaminant_groups),
+                                   Marker = names(marker_reads),
+                                   stringsAsFactors = FALSE)[, c("Marker", "Group")]
+
+in_row <- function(i) {
+  contaminant_hits$Marker == contaminant_summary$Marker[i] &
+    contaminant_hits$Group == contaminant_summary$Group[i]
+}
+contaminant_summary$ASVs  <- sapply(seq_len(nrow(contaminant_summary)), function(i) sum(in_row(i)))
+contaminant_summary$Reads <- sapply(seq_len(nrow(contaminant_summary)), function(i) sum(contaminant_hits$Reads[in_row(i)]))
+contaminant_summary$Percent_reads <- round(100 * contaminant_summary$Reads / marker_reads[contaminant_summary$Marker], 4)
+
+knitr::kable(contaminant_summary, row.names = FALSE,
+             caption = "ASVs assigned to groups that would indicate contamination") %>%
+  kableExtra::kable_styling("striped")
+```
+
+<table class="table table-striped" style="margin-left: auto; margin-right: auto;">
+
+<caption>
+
+ASVs assigned to groups that would indicate contamination
+</caption>
+
+<thead>
+
+<tr>
+
+<th style="text-align:left;">
+
+Marker
+</th>
+
+<th style="text-align:left;">
+
+Group
+</th>
+
+<th style="text-align:right;">
+
+ASVs
+</th>
+
+<th style="text-align:right;">
+
+Reads
+</th>
+
+<th style="text-align:right;">
+
+Percent_reads
+</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:left;">
+
+Mammals
+</td>
+
+<td style="text-align:right;">
+
+0
+</td>
+
+<td style="text-align:right;">
+
+0
+</td>
+
+<td style="text-align:right;">
+
+0.0000
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:left;">
+
+Birds
+</td>
+
+<td style="text-align:right;">
+
+0
+</td>
+
+<td style="text-align:right;">
+
+0
+</td>
+
+<td style="text-align:right;">
+
+0.0000
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:left;">
+
+Land plants
+</td>
+
+<td style="text-align:right;">
+
+0
+</td>
+
+<td style="text-align:right;">
+
+0
+</td>
+
+<td style="text-align:right;">
+
+0.0000
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:left;">
+
+Fungi
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+<td style="text-align:right;">
+
+2
+</td>
+
+<td style="text-align:right;">
+
+0.0002
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:left;">
+
+Vertebrates other than ray-finned fish
+</td>
+
+<td style="text-align:right;">
+
+0
+</td>
+
+<td style="text-align:right;">
+
+0
+</td>
+
+<td style="text-align:right;">
+
+0.0000
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+SSU
+</td>
+
+<td style="text-align:left;">
+
+Mammals
+</td>
+
+<td style="text-align:right;">
+
+0
+</td>
+
+<td style="text-align:right;">
+
+0
+</td>
+
+<td style="text-align:right;">
+
+0.0000
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+SSU
+</td>
+
+<td style="text-align:left;">
+
+Birds
+</td>
+
+<td style="text-align:right;">
+
+0
+</td>
+
+<td style="text-align:right;">
+
+0
+</td>
+
+<td style="text-align:right;">
+
+0.0000
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+SSU
+</td>
+
+<td style="text-align:left;">
+
+Land plants
+</td>
+
+<td style="text-align:right;">
+
+0
+</td>
+
+<td style="text-align:right;">
+
+0
+</td>
+
+<td style="text-align:right;">
+
+0.0000
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+SSU
+</td>
+
+<td style="text-align:left;">
+
+Fungi
+</td>
+
+<td style="text-align:right;">
+
+3
+</td>
+
+<td style="text-align:right;">
+
+11
+</td>
+
+<td style="text-align:right;">
+
+0.0022
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+SSU
+</td>
+
+<td style="text-align:left;">
+
+Vertebrates other than ray-finned fish
+</td>
+
+<td style="text-align:right;">
+
+0
+</td>
+
+<td style="text-align:right;">
+
+0
+</td>
+
+<td style="text-align:right;">
+
+0.0000
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+COI
+</td>
+
+<td style="text-align:left;">
+
+Mammals
+</td>
+
+<td style="text-align:right;">
+
+0
+</td>
+
+<td style="text-align:right;">
+
+0
+</td>
+
+<td style="text-align:right;">
+
+0.0000
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+COI
+</td>
+
+<td style="text-align:left;">
+
+Birds
+</td>
+
+<td style="text-align:right;">
+
+0
+</td>
+
+<td style="text-align:right;">
+
+0
+</td>
+
+<td style="text-align:right;">
+
+0.0000
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+COI
+</td>
+
+<td style="text-align:left;">
+
+Land plants
+</td>
+
+<td style="text-align:right;">
+
+0
+</td>
+
+<td style="text-align:right;">
+
+0
+</td>
+
+<td style="text-align:right;">
+
+0.0000
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+COI
+</td>
+
+<td style="text-align:left;">
+
+Fungi
+</td>
+
+<td style="text-align:right;">
+
+2
+</td>
+
+<td style="text-align:right;">
+
+9
+</td>
+
+<td style="text-align:right;">
+
+0.0027
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+COI
+</td>
+
+<td style="text-align:left;">
+
+Vertebrates other than ray-finned fish
+</td>
+
+<td style="text-align:right;">
+
+0
+</td>
+
+<td style="text-align:right;">
+
+0
+</td>
+
+<td style="text-align:right;">
+
+0.0000
+</td>
+
+</tr>
+
+</tbody>
+
+</table>
+
+``` r
+write.csv(contaminant_summary, "R output/contaminant_screen_summary.csv", row.names = FALSE)
+write.csv(contaminant_hits, "R output/contaminant_screen_ASVs.csv", row.names = FALSE)
+```
+
+## 3.4 Remove Insecta from all18S data
 
 Already removed Insecta from COI data; removing them from all18S as
 well, since we’re not interested in Insecta. No Insecta in SSU, only
@@ -901,7 +1452,7 @@ need to clean all18S.
 all18S_physeq <- subset_taxa(all18S_physeq, Class != "Insecta")
 ```
 
-## 3.4 Clean COI taxonomy
+## 3.5 Clean COI taxonomy
 
 COI taxonomy includes numbers; removing these.
 
@@ -917,7 +1468,7 @@ knitr::kable(head(tax_table(Leray_physeq))) %>%
 
 <div style="border: 1px solid #ddd; padding: 5px; overflow-x: scroll; width:100%; ">
 
-<table class="table table-striped" style="color: black; margin-left: auto; margin-right: auto;">
+<table class="table table-striped" style="margin-left: auto; margin-right: auto;">
 
 <thead>
 
@@ -1245,7 +1796,7 @@ View(tax_table(Leray_physeq))
 tax_table(Leray_physeq)[, colnames(tax_table(Leray_physeq))] <- gsub(tax_table(Leray_physeq)[, colnames(tax_table(Leray_physeq))],     pattern = "_[-0-9]+", replacement = "")
 ```
 
-## 3.5 Examine the number of reads and ASV’s
+## 3.6 Examine the number of reads and ASV’s
 
 Show the total number of reads and ASV’s per sample in a bar plot.
 
@@ -1260,11 +1811,6 @@ title = "Total number of reads"
 p = ggplot(readsumsdf, aes(x = sorted, y = nreads)) + geom_bar(stat = "identity")
 p + ggtitle(title) + scale_y_log10() + facet_wrap(~type, 1, scales = "free")
 ```
-
-    ## Warning in scale_y_log10(): log-10 transformation introduced infinite values.
-
-    ## Warning: Removed 1 row containing missing values or values outside the scale range
-    ## (`geom_bar()`).
 
 ![](QIIME2-multi-locus-analysis-R_files/figure-gfm/all18S%20read%20barplot-1.png)<!-- -->
 
@@ -1290,7 +1836,7 @@ length(which(readsumsdf_ASVs$nreads <= 1))
 length(which(readsumsdf_ASVs$nreads == 2))
 ```
 
-    ## [1] 7
+    ## [1] 16
 
 SSU
 
@@ -1368,7 +1914,7 @@ length(which(readsumsdf_ASVs$nreads == 2))
 
     ## [1] 52
 
-## 3.6 Remove singletons
+## 3.7 Remove singletons
 
 Global singletons (ASVs with a total count of 1 across all samples) are
 removed here, along with any ASVs retaining a count of zero. Note that
@@ -1416,7 +1962,7 @@ knitr::kable(singleton_summary,
   kableExtra::kable_styling("striped")
 ```
 
-<table class="table table-striped" style="color: black; margin-left: auto; margin-right: auto;">
+<table class="table table-striped" style="margin-left: auto; margin-right: auto;">
 
 <caption>
 
@@ -1497,27 +2043,12 @@ all18S
 
 <td style="text-align:right;">
 
-1181
+346
 </td>
 
 <td style="text-align:right;">
 
-832814
-</td>
-
-<td style="text-align:right;">
-
-0
-</td>
-
-<td style="text-align:right;">
-
-0
-</td>
-
-<td style="text-align:right;">
-
-7
+1026090
 </td>
 
 <td style="text-align:right;">
@@ -1532,7 +2063,22 @@ all18S
 
 <td style="text-align:right;">
 
-1181
+16
+</td>
+
+<td style="text-align:right;">
+
+0
+</td>
+
+<td style="text-align:right;">
+
+0
+</td>
+
+<td style="text-align:right;">
+
+346
 </td>
 
 <td style="text-align:right;">
@@ -1673,7 +2219,7 @@ COI
 write.csv(singleton_summary, "R output/singleton_removal_summary.csv", row.names = FALSE)
 ```
 
-## 3.7 Create a table displaying the number of reads per sample
+## 3.8 Create a table displaying the number of reads per sample
 
 all18S
 
@@ -1689,7 +2235,7 @@ knitr::kable(all18S_samples_reads) %>%
 
 <div style="border: 1px solid #ddd; padding: 5px; overflow-x: scroll; width:100%; ">
 
-<table class="table table-striped" style="color: black; margin-left: auto; margin-right: auto;">
+<table class="table table-striped" style="margin-left: auto; margin-right: auto;">
 
 <thead>
 
@@ -1719,7 +2265,7 @@ VMT-58-09
 
 <td style="text-align:right;">
 
-0
+44
 </td>
 
 </tr>
@@ -1733,7 +2279,7 @@ VMT-57-02
 
 <td style="text-align:right;">
 
-30976
+37079
 </td>
 
 </tr>
@@ -1747,7 +2293,7 @@ VMT-58-08
 
 <td style="text-align:right;">
 
-33065
+38660
 </td>
 
 </tr>
@@ -1761,35 +2307,7 @@ VMT-57-10
 
 <td style="text-align:right;">
 
-34767
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-VMT-57-09
-</td>
-
-<td style="text-align:right;">
-
-36885
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-VMT-57-04
-</td>
-
-<td style="text-align:right;">
-
-38870
+47319
 </td>
 
 </tr>
@@ -1803,7 +2321,7 @@ VMT-58-07
 
 <td style="text-align:right;">
 
-39592
+49888
 </td>
 
 </tr>
@@ -1817,7 +2335,7 @@ VMT-58-03
 
 <td style="text-align:right;">
 
-41258
+50946
 </td>
 
 </tr>
@@ -1826,40 +2344,12 @@ VMT-58-03
 
 <td style="text-align:left;">
 
-VMT-57-05
+VMT-57-04
 </td>
 
 <td style="text-align:right;">
 
-43026
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-VMT-57-01
-</td>
-
-<td style="text-align:right;">
-
-44345
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-VMT-58-05
-</td>
-
-<td style="text-align:right;">
-
-44393
+51209
 </td>
 
 </tr>
@@ -1873,7 +2363,7 @@ VMT-58-10
 
 <td style="text-align:right;">
 
-44450
+52298
 </td>
 
 </tr>
@@ -1887,7 +2377,7 @@ VMT-58-04
 
 <td style="text-align:right;">
 
-44950
+52469
 </td>
 
 </tr>
@@ -1896,12 +2386,40 @@ VMT-58-04
 
 <td style="text-align:left;">
 
-VMT-57-08
+VMT-57-01
 </td>
 
 <td style="text-align:right;">
 
-46758
+52864
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+VMT-57-09
+</td>
+
+<td style="text-align:right;">
+
+53337
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+VMT-58-05
+</td>
+
+<td style="text-align:right;">
+
+54496
 </td>
 
 </tr>
@@ -1915,7 +2433,7 @@ VMT-58-06
 
 <td style="text-align:right;">
 
-47502
+56305
 </td>
 
 </tr>
@@ -1929,7 +2447,7 @@ VMT-57-07
 
 <td style="text-align:right;">
 
-48174
+58377
 </td>
 
 </tr>
@@ -1938,12 +2456,12 @@ VMT-57-07
 
 <td style="text-align:left;">
 
-VMT-58-02
+VMT-57-05
 </td>
 
 <td style="text-align:right;">
 
-51582
+58461
 </td>
 
 </tr>
@@ -1957,7 +2475,35 @@ VMT-58-01
 
 <td style="text-align:right;">
 
-51934
+59321
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+VMT-57-08
+</td>
+
+<td style="text-align:right;">
+
+59739
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+VMT-58-02
+</td>
+
+<td style="text-align:right;">
+
+60647
 </td>
 
 </tr>
@@ -1971,7 +2517,7 @@ VMT-57-06
 
 <td style="text-align:right;">
 
-53974
+65863
 </td>
 
 </tr>
@@ -1985,7 +2531,7 @@ VMT-57-03
 
 <td style="text-align:right;">
 
-56313
+66768
 </td>
 
 </tr>
@@ -2010,7 +2556,7 @@ knitr::kable(SSU_samples_reads) %>%
 
 <div style="border: 1px solid #ddd; padding: 5px; overflow-x: scroll; width:100%; ">
 
-<table class="table table-striped" style="color: black; margin-left: auto; margin-right: auto;">
+<table class="table table-striped" style="margin-left: auto; margin-right: auto;">
 
 <thead>
 
@@ -2331,7 +2877,7 @@ knitr::kable(Leray_samples_reads) %>%
 
 <div style="border: 1px solid #ddd; padding: 5px; overflow-x: scroll; width:100%; ">
 
-<table class="table table-striped" style="color: black; margin-left: auto; margin-right: auto;">
+<table class="table table-striped" style="margin-left: auto; margin-right: auto;">
 
 <thead>
 
@@ -2610,7 +3156,7 @@ VMT57-04-80
 
 </div>
 
-## 3.8 Filter samples
+## 3.9 Filter samples
 
 ``` r
 #Remove samples with low numbers of reads, including controls; using 10,000 reads as my cutoff
@@ -2622,7 +3168,7 @@ Leray_physeq_filt <- subset_samples(Leray_physeq_filt, ID != "VMT58-01-80")
 Leray_physeq_filt <- subset_samples(Leray_physeq_filt, ID != "VMT57-01-80") 
 ```
 
-## 3.9 Plot rarefaction curves per sample
+## 3.10 Plot rarefaction curves per sample
 
 all18S
 
@@ -2819,7 +3365,7 @@ print(Leray_rare2)
 ggsave(filename="R output/Leray_per_sample_rarecurve.png", plot=Leray_rare2, width=9, height=6, device=png)
 ```
 
-## 3.10 General taxonomy fix
+## 3.11 General taxonomy fix
 
 Some of the taxonomic levels in the phyloseq object have NA’s or short
 values such as “g\_” which are uninformative when graphing taxonomy at
@@ -2845,7 +3391,7 @@ knitr::kable(head(tax_table(all18S_physeq_fix))) %>%
 
 <div style="border: 1px solid #ddd; padding: 5px; overflow-x: scroll; width:100%; ">
 
-<table class="table table-striped" style="color: black; margin-left: auto; margin-right: auto;">
+<table class="table table-striped" style="margin-left: auto; margin-right: auto;">
 
 <thead>
 
@@ -2900,7 +3446,7 @@ Species
 
 <td style="text-align:left;">
 
-843c18b7b27552d9f2cf64ef005db328
+047c0e2ba5c16a7388ec8f6f13c57391
 </td>
 
 <td style="text-align:left;">
@@ -2910,32 +3456,32 @@ d\_\_Eukaryota
 
 <td style="text-align:left;">
 
-Cercozoa
+Chaetognatha
 </td>
 
 <td style="text-align:left;">
 
-Ascetosporea
+Sagittoidea
 </td>
 
 <td style="text-align:left;">
 
-Ascetosporea
+Aphragmophora
 </td>
 
 <td style="text-align:left;">
 
-Paradiniidae
+Aphragmophora
 </td>
 
 <td style="text-align:left;">
 
-Paradinium
+Aphragmophora
 </td>
 
 <td style="text-align:left;">
 
-uncultured_marine
+Aphragmophora Genus
 </td>
 
 </tr>
@@ -2944,7 +3490,7 @@ uncultured_marine
 
 <td style="text-align:left;">
 
-7e314052650ef5478a38522c6de6498b
+8ebda9c86744b61d558db1964b80160d
 </td>
 
 <td style="text-align:left;">
@@ -2954,32 +3500,32 @@ d\_\_Eukaryota
 
 <td style="text-align:left;">
 
-Cercozoa
+Chaetognatha
 </td>
 
 <td style="text-align:left;">
 
-Ascetosporea
+Sagittoidea
 </td>
 
 <td style="text-align:left;">
 
-Ascetosporea
+Aphragmophora
 </td>
 
 <td style="text-align:left;">
 
-Paradiniidae
+Aphragmophora
 </td>
 
 <td style="text-align:left;">
 
-Paradinium
+Aphragmophora
 </td>
 
 <td style="text-align:left;">
 
-uncultured_marine
+Aphragmophora Genus
 </td>
 
 </tr>
@@ -2988,7 +3534,7 @@ uncultured_marine
 
 <td style="text-align:left;">
 
-b1500db5fb480b4df64eb0db747b69e2
+25aa52695da091422c5e1ce2dc6917aa
 </td>
 
 <td style="text-align:left;">
@@ -2998,32 +3544,32 @@ d\_\_Eukaryota
 
 <td style="text-align:left;">
 
-Cercozoa
+Chaetognatha
 </td>
 
 <td style="text-align:left;">
 
-Ascetosporea
+Sagittoidea
 </td>
 
 <td style="text-align:left;">
 
-Ascetosporea
+Aphragmophora
 </td>
 
 <td style="text-align:left;">
 
-Paradiniidae
+Aphragmophora
 </td>
 
 <td style="text-align:left;">
 
-Paradinium
+Aphragmophora
 </td>
 
 <td style="text-align:left;">
 
-Paradinium_poucheti
+Aphragmophora Genus
 </td>
 
 </tr>
@@ -3032,7 +3578,7 @@ Paradinium_poucheti
 
 <td style="text-align:left;">
 
-d5d5526b6bd2f30c9ac59b01e63f8324
+43524454ea756d8abe188152fce2c523
 </td>
 
 <td style="text-align:left;">
@@ -3042,32 +3588,32 @@ d\_\_Eukaryota
 
 <td style="text-align:left;">
 
-Cercozoa
+Chaetognatha
 </td>
 
 <td style="text-align:left;">
 
-Ascetosporea
+Sagittoidea
 </td>
 
 <td style="text-align:left;">
 
-Ascetosporea
+Aphragmophora
 </td>
 
 <td style="text-align:left;">
 
-Paradiniidae
+Aphragmophora
 </td>
 
 <td style="text-align:left;">
 
-Paradinium
+Aphragmophora
 </td>
 
 <td style="text-align:left;">
 
-Paradinium_poucheti
+Aphragmophora Genus
 </td>
 
 </tr>
@@ -3076,7 +3622,7 @@ Paradinium_poucheti
 
 <td style="text-align:left;">
 
-513d599a2f40cc0b79703bffd3386dac
+d61a83571ecd106fabbef05a9e062460
 </td>
 
 <td style="text-align:left;">
@@ -3086,32 +3632,32 @@ d\_\_Eukaryota
 
 <td style="text-align:left;">
 
-Cercozoa
+Chaetognatha
 </td>
 
 <td style="text-align:left;">
 
-Ascetosporea
+Sagittoidea
 </td>
 
 <td style="text-align:left;">
 
-Ascetosporea
+Aphragmophora
 </td>
 
 <td style="text-align:left;">
 
-Paradiniidae
+Aphragmophora
 </td>
 
 <td style="text-align:left;">
 
-Paradinium
+Aphragmophora
 </td>
 
 <td style="text-align:left;">
 
-Paradinium_poucheti
+Sagitta_sp.
 </td>
 
 </tr>
@@ -3120,7 +3666,7 @@ Paradinium_poucheti
 
 <td style="text-align:left;">
 
-4868b26011ec2b9bf16749b986fadd95
+804d9212d878bac057da7e8725da3e15
 </td>
 
 <td style="text-align:left;">
@@ -3130,32 +3676,32 @@ d\_\_Eukaryota
 
 <td style="text-align:left;">
 
-Cercozoa
+Chaetognatha
 </td>
 
 <td style="text-align:left;">
 
-Ascetosporea
+Sagittoidea
 </td>
 
 <td style="text-align:left;">
 
-Ascetosporea
+Aphragmophora
 </td>
 
 <td style="text-align:left;">
 
-Paradiniidae
+Aphragmophora
 </td>
 
 <td style="text-align:left;">
 
-Paradinium
+Aphragmophora
 </td>
 
 <td style="text-align:left;">
 
-Paradinium_poucheti
+Sagitta_sp.
 </td>
 
 </tr>
@@ -3185,7 +3731,7 @@ knitr::kable(head(tax_table(SSU_physeq_fix))) %>%
 
 <div style="border: 1px solid #ddd; padding: 5px; overflow-x: scroll; width:100%; ">
 
-<table class="table table-striped" style="color: black; margin-left: auto; margin-right: auto;">
+<table class="table table-striped" style="margin-left: auto; margin-right: auto;">
 
 <thead>
 
@@ -3525,7 +4071,7 @@ knitr::kable(head(tax_table(Leray_physeq_fix))) %>%
 
 <div style="border: 1px solid #ddd; padding: 5px; overflow-x: scroll; width:100%; ">
 
-<table class="table table-striped" style="color: black; margin-left: auto; margin-right: auto;">
+<table class="table table-striped" style="margin-left: auto; margin-right: auto;">
 
 <thead>
 
@@ -3851,7 +4397,7 @@ Metazoa Kingdom
 View(tax_table(Leray_physeq_fix))
 ```
 
-## 3.11 Convert ASVs to OTUs using speedyseq
+## 3.12 Convert ASVs to OTUs using speedyseq
 
 ASVs are clustered at 97% similarity for the OTU-level rarefaction and
 extrapolation analysis reported in the Supplementary Information (Figure
@@ -3865,7 +4411,8 @@ document, so each clustered object is cached to `Cached objects/` on the
 first run and read back on later knits. Delete the .rds files to force a
 re-run - necessary if the upstream filtering changes, or if DECIPHER is
 updated (the submitted OTU estimates of 544 / 742 / 425 came from an
-older release; the current one gives 542 / 714 / 353).
+older release; the current one gives 319 / 714 / 353, with all18S
+reprocessed after primer and adapter trimming).
 
 ``` r
 dir.create("Cached objects", showWarnings = FALSE)
@@ -3923,7 +4470,7 @@ ps_Leray_OTU <- cluster_to_otus(Leray_physeq_filt, "ps_Leray_OTU.rds")
 
     ## reading cached OTUs from Cached objects/ps_Leray_OTU.rds
 
-## 3.12 Agglomerate by species
+## 3.13 Agglomerate by species
 
 This concatenates the data at the species level, rather than having
 multiple ASVs listed for each species.
@@ -4372,7 +4919,7 @@ all18S_rare_ASV <- rarefy_even_depth(all18S_physeq_fix, rngseed = 1643, sample.s
 
     ## ...
 
-    ## 16OTUs were removed because they are no longer 
+    ## 22OTUs were removed because they are no longer 
     ## present in any sample after random subsampling
 
     ## ...
@@ -4441,7 +4988,7 @@ all18S_rare_OTU <- rarefy_even_depth(ps_all18S_OTU, rngseed = 1643, sample.size 
 
     ## ...
 
-    ## 7OTUs were removed because they are no longer 
+    ## 17OTUs were removed because they are no longer 
     ## present in any sample after random subsampling
 
     ## ...
@@ -4490,7 +5037,7 @@ cat("OTUs retained after rarefying:\n")
 cat("  all18S:", ntaxa(all18S_rare_OTU), "\n")
 ```
 
-    ##   all18S: 495
+    ##   all18S: 240
 
 ``` r
 cat("  SSU   :", ntaxa(SSU_rare_OTU),    "\n")
@@ -4520,8 +5067,8 @@ to species; those are excluded here.
 #early. is_species_label() normalises internally instead.
 
 #TRUE for a binomial species name, FALSE for a rank placeholder or an
-#uninformative label. Checked against the hard-coded exclusion lists used for the
-#intersection analysis - see the verification chunk in that section.
+#uninformative label. Used for every species-level subset in this document, including the
+#intersection analysis.
 is_species_label <- function(x) {
   x <- trimws(gsub("_", " ", as.character(x)))
   grepl("[[:space:]]", x) &
@@ -4546,7 +5093,7 @@ cat("species-level taxa retained / total taxa in *_rare:\n")
 cat("  all18S:", ntaxa(all18S_rare_sp), "/", ntaxa(all18S_rare), "\n")
 ```
 
-    ##   all18S: 41 / 93
+    ##   all18S: 77 / 156
 
 ``` r
 cat("  SSU   :", ntaxa(SSU_rare_sp),    "/", ntaxa(SSU_rare),    "\n")
@@ -4746,14 +5293,14 @@ boxplot_shannon_marker_stats <- as.data.frame(layer_data(shannon_box_marker_rare
 boxplot_shannon_marker_stats
 ```
 
-    ##       ymin     lower    middle     upper     ymax     outliers notchupper
-    ## 1 0.405059 0.6840189 0.7370712 0.8881337 1.151115 1.265304....  0.8110581
-    ## 2 0.979001 1.7328267 2.1066902 2.3130641 2.568782 0.803987....  2.3116873
-    ## 3 1.303993 1.4917086 1.8891203 2.1923691 2.544361               2.1749578
+    ##       ymin    lower   middle    upper     ymax     outliers notchupper
+    ## 1 1.366592 1.855209 2.115816 2.395184 2.502848 0.973174....   2.311544
+    ## 2 0.979001 1.732827 2.106690 2.313064 2.568782 0.803987....   2.311687
+    ## 3 1.303993 1.491709 1.889120 2.192369 2.544361                2.174958
     ##   notchlower x flipped_aes    fill PANEL group ymin_final ymax_final  xmin
-    ## 1  0.6630843 1       FALSE #E69F00     1     1  0.4050590   1.265305 0.625
-    ## 2  1.9016930 2       FALSE #009E73     1     2  0.8039872   2.568782 1.625
-    ## 3  1.6032829 3       FALSE #56B4E9     1     3  1.3039927   2.544361 2.625
+    ## 1   1.920087 1       FALSE #E69F00     1     1  0.9731748   2.502848 0.625
+    ## 2   1.901693 2       FALSE #009E73     1     2  0.8039872   2.568782 1.625
+    ## 3   1.603283 3       FALSE #56B4E9     1     3  1.3039927   2.544361 2.625
     ##    xmax order xid newx new_width weight    colour size alpha shape linetype
     ## 1 1.375     1   1    1      0.75      1 #333333FF  1.5    NA    19        1
     ## 2 2.375     1   2    2      0.75      1 #333333FF  1.5    NA    19        1
@@ -4855,11 +5402,11 @@ boxplot_richness_marker_stats
 ```
 
     ##   ymin lower middle upper ymax outliers notchupper notchlower x flipped_aes
-    ## 1    3  6.00   10.0  14.0   17            12.89981   7.100185 1       FALSE
-    ## 2    6 14.75   17.5  21.5   29            19.88477  15.115234 2       FALSE
-    ## 3   16 22.50   26.0  31.5   40            29.67159  22.328412 3       FALSE
+    ## 1    9 21.50   27.0  30.0   35            30.08105   23.91895 1       FALSE
+    ## 2    6 14.75   17.5  21.5   29            19.88477   15.11523 2       FALSE
+    ## 3   16 22.50   26.0  31.5   40            29.67159   22.32841 3       FALSE
     ##      fill PANEL group ymin_final ymax_final  xmin  xmax order xid newx
-    ## 1 #E69F00     1     1          3         17 0.625 1.375     1   1    1
+    ## 1 #E69F00     1     1          9         35 0.625 1.375     1   1    1
     ## 2 #009E73     1     2          6         29 1.625 2.375     1   2    2
     ## 3 #56B4E9     1     3         16         40 2.625 3.375     1   3    3
     ##   new_width weight    colour size alpha shape linetype linewidth width
@@ -4900,9 +5447,9 @@ marker.shan.wil
     ## 
     ## data:  all_marker_alpha_rare$Shannon and all_marker_alpha_rare$marker 
     ## 
-    ##       all18S  SSU 
-    ## SSU   2.2e-08 -   
-    ## Leray 3.2e-09 0.68
+    ##       all18S SSU 
+    ## SSU   0.77   -   
+    ## Leray 0.77   0.77
     ## 
     ## P value adjustment method: fdr
 
@@ -4919,7 +5466,7 @@ knitr::kable(marker.shan.wil) %>%
 
 <div style="border: 1px solid #ddd; padding: 5px; overflow-x: scroll; width:100%; ">
 
-<table class="table table-striped" style="color: black; margin-left: auto; margin-right: auto;">
+<table class="table table-striped" style="margin-left: auto; margin-right: auto;">
 
 <thead>
 
@@ -4954,7 +5501,7 @@ SSU
 
 <td style="text-align:right;">
 
-0
+0.7705354
 </td>
 
 <td style="text-align:right;">
@@ -4973,12 +5520,12 @@ Leray
 
 <td style="text-align:right;">
 
-0
+0.7705354
 </td>
 
 <td style="text-align:right;">
 
-0.6807783
+0.7705354
 </td>
 
 </tr>
@@ -5021,9 +5568,9 @@ marker.rich.wil
     ## 
     ## data:  all_marker_alpha_rare$Observed and all_marker_alpha_rare$marker 
     ## 
-    ##       all18S  SSU    
-    ## SSU   0.00044 -      
-    ## Leray 4.1e-06 0.00144
+    ##       all18S SSU   
+    ## SSU   0.0127 -     
+    ## Leray 0.9306 0.0043
     ## 
     ## P value adjustment method: fdr
 
@@ -5040,7 +5587,7 @@ knitr::kable(marker.rich.wil) %>%
 
 <div style="border: 1px solid #ddd; padding: 5px; overflow-x: scroll; width:100%; ">
 
-<table class="table table-striped" style="color: black; margin-left: auto; margin-right: auto;">
+<table class="table table-striped" style="margin-left: auto; margin-right: auto;">
 
 <thead>
 
@@ -5075,7 +5622,7 @@ SSU
 
 <td style="text-align:right;">
 
-0.0004361
+0.0127154
 </td>
 
 <td style="text-align:right;">
@@ -5094,12 +5641,12 @@ Leray
 
 <td style="text-align:right;">
 
-0.0000041
+0.9305564
 </td>
 
 <td style="text-align:right;">
 
-0.0014425
+0.0043275
 </td>
 
 </tr>
@@ -5140,7 +5687,7 @@ wilcoxon_shannon_tank_all18S
     ##  Wilcoxon rank sum exact test
     ## 
     ## data:  Shannon by Tank
-    ## W = 59, p-value = 0.2775
+    ## W = 52, p-value = 0.6038
     ## alternative hypothesis: true location shift is not equal to 0
 
 ``` r
@@ -5197,7 +5744,7 @@ wilcoxon_observed_tank_all18S
     ##  Wilcoxon rank sum test with continuity correction
     ## 
     ## data:  Observed by Tank
-    ## W = 55.5, p-value = 0.4107
+    ## W = 60.5, p-value = 0.2162
     ## alternative hypothesis: true location shift is not equal to 0
 
 ``` r
@@ -5402,7 +5949,7 @@ knitr::kable(tableS6a_wide,
   kableExtra::kable_styling("striped")
 ```
 
-<table class="table table-striped" style="color: black; margin-left: auto; margin-right: auto;">
+<table class="table table-striped" style="margin-left: auto; margin-right: auto;">
 
 <caption>
 
@@ -5453,22 +6000,22 @@ all18S
 
 <td style="text-align:left;">
 
-7
+1
 </td>
 
 <td style="text-align:left;">
 
-20
+6
 </td>
 
 <td style="text-align:left;">
 
-25
+16
 </td>
 
 <td style="text-align:left;">
 
-35
+49\*
 </td>
 
 </tr>
@@ -5555,7 +6102,7 @@ knitr::kable(tableS6b_wide,
   kableExtra::kable_styling("striped")
 ```
 
-<table class="table table-striped" style="color: black; margin-left: auto; margin-right: auto;">
+<table class="table table-striped" style="margin-left: auto; margin-right: auto;">
 
 <caption>
 
@@ -5611,27 +6158,27 @@ all18S
 
 <td style="text-align:right;">
 
-10
+68
 </td>
 
 <td style="text-align:right;">
 
-19
+79
 </td>
 
 <td style="text-align:right;">
 
-26
+84
 </td>
 
 <td style="text-align:right;">
 
-32
+87
 </td>
 
 <td style="text-align:right;">
 
-38
+89
 </td>
 
 </tr>
@@ -5723,7 +6270,7 @@ knitr::kable(otu_richness,
   kableExtra::kable_styling("striped")
 ```
 
-<table class="table table-striped" style="color: black; margin-left: auto; margin-right: auto;">
+<table class="table table-striped" style="margin-left: auto; margin-right: auto;">
 
 <caption>
 
@@ -5774,22 +6321,22 @@ all18S
 
 <td style="text-align:right;">
 
-495
+240
 </td>
 
 <td style="text-align:right;">
 
-542
+319
 </td>
 
 <td style="text-align:right;">
 
-505
+274
 </td>
 
 <td style="text-align:right;">
 
-579
+363
 </td>
 
 </tr>
@@ -5813,12 +6360,12 @@ COI
 
 <td style="text-align:right;">
 
-628
+622
 </td>
 
 <td style="text-align:right;">
 
-801
+807
 </td>
 
 </tr>
@@ -5842,12 +6389,12 @@ SSU
 
 <td style="text-align:right;">
 
-285
+283
 </td>
 
 <td style="text-align:right;">
 
-422
+424
 </td>
 
 </tr>
@@ -5873,7 +6420,7 @@ knitr::kable(coverage_at_n_otu,
   kableExtra::kable_styling("striped")
 ```
 
-<table class="table table-striped" style="color: black; margin-left: auto; margin-right: auto;">
+<table class="table table-striped" style="margin-left: auto; margin-right: auto;">
 
 <caption>
 
@@ -5919,7 +6466,7 @@ all18S
 
 <td style="text-align:right;">
 
-87
+96
 </td>
 
 </tr>
@@ -6479,64 +7026,68 @@ all18S.nmds.ord <- ordinate(
 )
 ```
 
-    ## Run 0 stress 0.05847994 
-    ## Run 1 stress 0.1250967 
-    ## Run 2 stress 0.05847993 
+    ## Run 0 stress 0.08060261 
+    ## Run 1 stress 0.08060261 
     ## ... New best solution
-    ## ... Procrustes: rmse 2.357137e-06  max resid 8.616595e-06 
+    ## ... Procrustes: rmse 2.923085e-06  max resid 1.011779e-05 
     ## ... Similar to previous best
-    ## Run 3 stress 0.05847994 
-    ## ... Procrustes: rmse 3.879561e-06  max resid 8.859011e-06 
+    ## Run 2 stress 0.08060261 
+    ## ... Procrustes: rmse 3.077938e-05  max resid 9.982205e-05 
     ## ... Similar to previous best
-    ## Run 4 stress 0.05847993 
-    ## ... Procrustes: rmse 7.538124e-06  max resid 2.687371e-05 
+    ## Run 3 stress 0.08060261 
+    ## ... Procrustes: rmse 7.125198e-06  max resid 2.473125e-05 
     ## ... Similar to previous best
-    ## Run 5 stress 0.05847993 
-    ## ... Procrustes: rmse 7.089406e-06  max resid 2.461754e-05 
+    ## Run 4 stress 0.08060261 
+    ## ... Procrustes: rmse 1.50125e-05  max resid 4.94458e-05 
     ## ... Similar to previous best
-    ## Run 6 stress 0.05847994 
-    ## ... Procrustes: rmse 1.637379e-05  max resid 5.97628e-05 
+    ## Run 5 stress 0.08060261 
+    ## ... Procrustes: rmse 1.832769e-05  max resid 6.402864e-05 
     ## ... Similar to previous best
-    ## Run 7 stress 0.05847993 
+    ## Run 6 stress 0.08060261 
+    ## ... Procrustes: rmse 1.320707e-05  max resid 4.410144e-05 
+    ## ... Similar to previous best
+    ## Run 7 stress 0.08060261 
+    ## ... Procrustes: rmse 7.8101e-06  max resid 2.683464e-05 
+    ## ... Similar to previous best
+    ## Run 8 stress 0.08060261 
+    ## ... Procrustes: rmse 1.341706e-06  max resid 4.586166e-06 
+    ## ... Similar to previous best
+    ## Run 9 stress 0.08060261 
+    ## ... Procrustes: rmse 4.159997e-06  max resid 1.173552e-05 
+    ## ... Similar to previous best
+    ## Run 10 stress 0.08060261 
     ## ... New best solution
-    ## ... Procrustes: rmse 3.061031e-06  max resid 9.830706e-06 
+    ## ... Procrustes: rmse 1.015007e-06  max resid 2.949662e-06 
     ## ... Similar to previous best
-    ## Run 8 stress 0.05847994 
-    ## ... Procrustes: rmse 5.54832e-06  max resid 1.930273e-05 
+    ## Run 11 stress 0.08060261 
+    ## ... Procrustes: rmse 8.257285e-06  max resid 2.862296e-05 
     ## ... Similar to previous best
-    ## Run 9 stress 0.05847994 
-    ## ... Procrustes: rmse 4.843049e-06  max resid 1.723958e-05 
+    ## Run 12 stress 0.08060261 
+    ## ... Procrustes: rmse 6.301871e-06  max resid 2.137638e-05 
     ## ... Similar to previous best
-    ## Run 10 stress 0.05847993 
-    ## ... Procrustes: rmse 4.75563e-06  max resid 1.659188e-05 
+    ## Run 13 stress 0.08060261 
+    ## ... Procrustes: rmse 1.584947e-05  max resid 5.391227e-05 
     ## ... Similar to previous best
-    ## Run 11 stress 0.05847994 
-    ## ... Procrustes: rmse 5.090491e-06  max resid 1.528975e-05 
+    ## Run 14 stress 0.08060261 
+    ## ... Procrustes: rmse 8.188137e-06  max resid 2.723824e-05 
     ## ... Similar to previous best
-    ## Run 12 stress 0.05847993 
-    ## ... Procrustes: rmse 1.496186e-06  max resid 3.072217e-06 
+    ## Run 15 stress 0.08060261 
+    ## ... Procrustes: rmse 8.257354e-06  max resid 2.86538e-05 
     ## ... Similar to previous best
-    ## Run 13 stress 0.05847993 
-    ## ... Procrustes: rmse 3.170694e-06  max resid 1.076989e-05 
+    ## Run 16 stress 0.08060261 
+    ## ... Procrustes: rmse 2.135482e-05  max resid 7.452017e-05 
     ## ... Similar to previous best
-    ## Run 14 stress 0.05847994 
-    ## ... Procrustes: rmse 7.212042e-06  max resid 2.207051e-05 
+    ## Run 17 stress 0.08060261 
+    ## ... Procrustes: rmse 1.758297e-05  max resid 6.131586e-05 
     ## ... Similar to previous best
-    ## Run 15 stress 0.2043892 
-    ## Run 16 stress 0.05847993 
-    ## ... Procrustes: rmse 1.700331e-06  max resid 4.822867e-06 
+    ## Run 18 stress 0.1705121 
+    ## Run 19 stress 0.08060261 
+    ## ... Procrustes: rmse 1.534891e-05  max resid 4.91523e-05 
     ## ... Similar to previous best
-    ## Run 17 stress 0.05847994 
-    ## ... Procrustes: rmse 5.969704e-06  max resid 2.093576e-05 
+    ## Run 20 stress 0.08060262 
+    ## ... Procrustes: rmse 2.933843e-05  max resid 0.0001025032 
     ## ... Similar to previous best
-    ## Run 18 stress 0.05847994 
-    ## ... Procrustes: rmse 2.366451e-05  max resid 8.489153e-05 
-    ## ... Similar to previous best
-    ## Run 19 stress 0.1250978 
-    ## Run 20 stress 0.05847994 
-    ## ... Procrustes: rmse 5.04059e-06  max resid 1.475446e-05 
-    ## ... Similar to previous best
-    ## *** Best solution repeated 12 times
+    ## *** Best solution repeated 10 times
 
 ``` r
 #Plot, color coding by Tank
@@ -6590,12 +7141,10 @@ all18S_output
     ## Number of permutations: 999
     ## 
     ## adonis2(formula = all18S_bray ~ Tank, data = all18S_bray_df)
-    ##          Df SumOfSqs      R2      F Pr(>F)  
-    ## Model     1  0.02537 0.11505 2.2102  0.089 .
-    ## Residual 17  0.19514 0.88495                
-    ## Total    18  0.22051 1.00000                
-    ## ---
-    ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+    ##          Df SumOfSqs     R2      F Pr(>F)
+    ## Model     1  0.11004 0.0742 1.3624  0.225
+    ## Residual 17  1.37299 0.9258              
+    ## Total    18  1.48303 1.0000
 
 #### 5.6.1.2 SSU
 
@@ -6992,6 +7541,20 @@ tax_table(all18S_rare) <- tax_table(all18S_rare) %>%
                           "Heterokontophyta", as.character(Phylum)))
 
 
+#Extend the corrections above to classes that only appear in the primer- and
+#adapter-trimmed all18S data: these database labels are not WoRMS phyla
+worms_phylum <- c(Nematozoa = "Nematoda", Diatomea = "Heterokontophyta",
+                  Dinoflagellata = "Myzozoa", Protalveolata = "Myzozoa",
+                  Lophophorata = "Phoronida", Peronosporomycetes = "Oomycota")
+for (nm in c("all18S_rare", "SSU_rare", "Leray_rare")) {
+  ps <- get(nm)
+  tt <- as(tax_table(ps), "matrix")
+  hit <- tt[, "Phylum"] %in% names(worms_phylum)
+  tt[hit, "Phylum"] <- unname(worms_phylum[tt[hit, "Phylum"]])
+  tax_table(ps) <- tax_table(tt)
+  assign(nm, ps)
+}
+
 #Double check the taxonomy tables
 View(tax_table(all18S_rare))
 View(tax_table(SSU_rare))
@@ -7035,7 +7598,7 @@ scale_fill_phylum <- function(...){
                         
                          "snow4", "#888888",
                         
-                        "grey27"), 
+                        "grey27", "#8C564B"), 
                       
                       c("Amoebozoa", "Annelida", "Arthropoda", "Ascomycota",
                         
@@ -7060,7 +7623,7 @@ scale_fill_phylum <- function(...){
                         "Retaria", "Rhodophyta", "Tunicata", 
                         
                         
-                        "Un. Animalia Phylum", "Un. Eukaryota Phylum", "Unassigned Kingdom")),
+                        "Un. Animalia Phylum", "Un. Eukaryota Phylum", "Unassigned Kingdom", "Oomycota")),
     ...
   )
 }
@@ -7758,202 +8321,214 @@ boxplot_all_phyla_stats
 
     ##            ymin        lower       middle        upper         ymax
     ## 1  1.412828e-04 1.412828e-04 1.412828e-04 1.412828e-04 1.412828e-04
-    ## 2  7.064142e-05 4.556372e-03 9.677875e-03 1.674202e-02 3.249506e-02
+    ## 2  1.200904e-03 7.558632e-03 1.151455e-02 2.373552e-02 3.468494e-02
     ## 3  2.966940e-03 6.887539e-03 8.971461e-03 1.112602e-02 1.638881e-02
     ## 4  2.825657e-04 6.499011e-03 1.631817e-02 2.205778e-02 4.210229e-02
-    ## 5  5.084770e-01 6.859635e-01 7.947160e-01 8.851017e-01 9.785250e-01
+    ## 5  4.436281e-01 6.237638e-01 7.667420e-01 8.669116e-01 9.743572e-01
     ## 6  1.887539e-01 2.657530e-01 3.095507e-01 4.271687e-01 6.691156e-01
     ## 7  3.146369e-01 5.844165e-01 7.369667e-01 8.535603e-01 9.947019e-01
     ## 8  1.412828e-04 1.412828e-04 1.412828e-04 1.412828e-04 1.412828e-04
     ## 9  7.064142e-05 8.830178e-05 1.059621e-04 1.236225e-04 1.412828e-04
     ## 10 3.532071e-04 3.532071e-04 3.532071e-04 3.532071e-04 3.532071e-04
-    ## 11 7.064142e-05 7.064142e-05 7.064142e-05 7.064142e-05 7.064142e-05
-    ## 12 7.064142e-05 1.236225e-04 1.766036e-04 2.295846e-04 2.825657e-04
+    ## 11 7.064142e-05 7.064142e-05 7.064142e-05 1.059621e-04 1.412828e-04
+    ## 12 7.064142e-05 7.064142e-05 1.059621e-04 1.766036e-04 2.825657e-04
     ## 13 7.064142e-05 9.889799e-04 1.412828e-03 2.119243e-03 2.755016e-03
     ## 14 1.412828e-04 1.412828e-04 1.766036e-04 2.295846e-04 2.825657e-04
-    ## 15 7.064142e-05 7.064142e-05 1.059621e-04 1.942639e-04 2.825657e-04
+    ## 15 7.064142e-05 7.064142e-05 1.412828e-04 2.825657e-04 3.532071e-04
     ## 16 2.825657e-04 7.417350e-04 1.200904e-03 2.048601e-03 2.896298e-03
-    ## 17 3.108223e-03 4.711783e-02 1.155694e-01 1.583074e-01 2.446313e-01
+    ## 17 3.037581e-03 5.665442e-02 1.283555e-01 1.721885e-01 2.442780e-01
     ## 18 2.386267e-01 4.733682e-01 5.958604e-01 6.417420e-01 7.233682e-01
     ## 19 3.673354e-03 8.544080e-02 1.749082e-01 2.506888e-01 3.048177e-01
-    ## 20 2.119243e-04 6.710935e-04 1.130263e-03 8.159084e-03 1.518791e-02
+    ## 20 7.064142e-05 1.412828e-04 4.944900e-04 1.624753e-03 1.624753e-03
     ## 21 7.064142e-05 2.138669e-02 4.270274e-02 6.401879e-02 8.533484e-02
     ## 22 8.406329e-03 8.406329e-03 8.406329e-03 8.406329e-03 8.406329e-03
-    ## 23 2.472450e-03 4.114863e-03 6.145804e-03 8.900819e-03 1.250353e-02
-    ## 24 2.331167e-03 3.708675e-03 4.591693e-03 7.487991e-03 1.250353e-02
-    ## 25 3.532071e-04 6.181125e-04 1.801356e-03 3.002261e-03 4.167844e-03
-    ## 26 1.412828e-04 1.412828e-04 1.412828e-04 1.412828e-04 1.412828e-04
-    ## 27 4.238485e-04 7.770557e-04 9.889799e-04 1.483470e-03 2.260526e-03
+    ## 23 7.064142e-05 7.064142e-05 7.064142e-05 7.064142e-05 7.064142e-05
+    ## 24 4.238485e-04 4.326787e-03 7.134784e-03 9.607234e-03 1.441085e-02
+    ## 25 2.331167e-03 3.708675e-03 4.591693e-03 7.487991e-03 1.250353e-02
+    ## 26 3.532071e-04 6.181125e-04 1.801356e-03 3.002261e-03 4.167844e-03
+    ## 27 1.412828e-04 9.889799e-04 1.200904e-03 2.543091e-03 4.662334e-03
     ## 28 1.483470e-03 4.238485e-03 7.134784e-03 1.285674e-02 2.317039e-02
     ## 29 7.064142e-05 5.827917e-04 1.306866e-03 2.207545e-03 3.390788e-03
-    ## 30 7.064142e-05 1.412828e-04 2.119243e-04 2.119243e-04 2.119243e-04
+    ## 30 7.064142e-05 1.236225e-04 2.472450e-04 3.178864e-04 4.944900e-04
     ## 31 1.412828e-04 1.589432e-04 2.825657e-04 3.532071e-04 3.532071e-04
-    ## 32 1.412828e-04 3.532071e-04 5.651314e-04 6.534332e-04 9.889799e-04
+    ## 32 7.064142e-05 1.412828e-04 2.825657e-04 4.238485e-04 5.651314e-04
     ## 33 2.825657e-04 8.123764e-04 9.889799e-04 1.518791e-03 2.119243e-03
     ## 34 7.064142e-05 1.412828e-04 2.119243e-04 2.825657e-04 3.532071e-04
     ## 35 2.119243e-04 2.119243e-04 2.119243e-04 2.119243e-04 2.119243e-04
     ## 36 2.119243e-04 2.119243e-04 2.119243e-04 2.119243e-04 2.119243e-04
-    ## 37 9.889799e-04 2.119243e-03 5.510031e-03 1.504662e-02 2.790336e-02
-    ## 38 7.064142e-05 1.236225e-04 1.766036e-04 4.415089e-04 9.183385e-04
-    ## 39 2.825657e-04 2.060964e-02 4.602289e-02 1.428370e-01 2.914665e-01
-    ## 40 7.064142e-05 7.064142e-05 7.064142e-05 7.064142e-05 7.064142e-05
+    ## 37 2.119243e-04 2.119243e-04 2.119243e-04 2.119243e-04 2.119243e-04
+    ## 38 3.532071e-04 6.604973e-03 2.154563e-02 4.468070e-02 7.170105e-02
+    ## 39 7.064142e-05 1.236225e-04 1.766036e-04 4.415089e-04 9.183385e-04
+    ## 40 2.825657e-04 2.060964e-02 4.602289e-02 1.428370e-01 2.914665e-01
     ## 41 7.064142e-05 7.064142e-05 7.064142e-05 7.064142e-05 7.064142e-05
-    ## 42 3.814637e-03 7.629274e-03 1.200904e-02 2.076858e-02 3.426109e-02
-    ## 43 5.510031e-03 1.257417e-02 1.497598e-02 1.988556e-02 3.044645e-02
-    ## 44 2.119243e-04 6.534332e-03 1.116135e-02 1.373976e-02 2.288782e-02
-    ## 45 7.064142e-05 3.532071e-04 4.944900e-04 7.240746e-04 1.059621e-03
-    ## 46 7.064142e-05 2.825657e-04 5.651314e-04 6.357728e-04 1.059621e-03
-    ## 47 7.064142e-05 1.412828e-04 2.825657e-04 3.532071e-04 4.238485e-04
-    ## 48 7.064142e-05 7.064142e-05 7.064142e-05 7.064142e-05 7.064142e-05
-    ## 49 1.412828e-04 1.412828e-04 1.412828e-04 1.412828e-04 1.412828e-04
+    ## 42 7.064142e-05 7.064142e-05 7.064142e-05 8.830178e-05 8.830178e-05
+    ## 43 2.119243e-04 7.382029e-03 1.123199e-02 1.896722e-02 3.298955e-02
+    ## 44 5.510031e-03 1.257417e-02 1.497598e-02 1.988556e-02 3.044645e-02
+    ## 45 2.119243e-04 6.534332e-03 1.116135e-02 1.373976e-02 2.288782e-02
+    ## 46 7.064142e-05 2.119243e-04 6.357728e-04 9.183385e-04 1.342187e-03
+    ## 47 7.064142e-05 2.825657e-04 5.651314e-04 6.357728e-04 1.059621e-03
+    ## 48 7.064142e-05 1.412828e-04 2.825657e-04 3.532071e-04 4.238485e-04
+    ## 49 7.064142e-05 7.064142e-05 1.412828e-04 1.412828e-04 1.412828e-04
     ## 50 1.412828e-04 1.412828e-04 1.412828e-04 1.412828e-04 1.412828e-04
-    ## 51 1.412828e-04 3.178864e-04 4.944900e-04 8.476971e-04 1.412828e-03
-    ## 52 1.412828e-04 2.825657e-04 7.417350e-04 1.236225e-03 2.189884e-03
-    ## 53 6.357728e-04 1.024301e-03 1.554111e-03 3.143543e-03 3.743995e-03
-    ## 54 2.825657e-04 2.825657e-04 2.825657e-04 2.825657e-04 2.825657e-04
-    ## 55 7.064142e-05 7.064142e-05 7.064142e-05 7.064142e-05 7.064142e-05
-    ## 56 1.412828e-04 4.944900e-04 1.236225e-03 2.101582e-03 3.532071e-03
-    ## 57 7.064142e-05 6.004521e-04 1.977960e-03 3.037581e-03 4.309127e-03
-    ## 58 1.829613e-02 3.712207e-02 5.552416e-02 9.836818e-02 1.460865e-01
-    ## 59 7.064142e-03 2.447725e-02 2.684374e-02 3.853490e-02 5.022605e-02
-    ## 60 5.651314e-04 5.651314e-04 5.651314e-04 5.651314e-04 5.651314e-04
-    ## 61 2.119243e-04 2.119243e-04 2.119243e-04 2.119243e-04 2.119243e-04
-    ## 62 1.412828e-04 2.649053e-04 3.885278e-04 5.121503e-04 6.357728e-04
-    ## 63 2.119243e-03 3.108223e-03 4.521051e-03 5.757276e-03 9.465951e-03
-    ## 64 2.825657e-04 7.064142e-04 2.119243e-03 4.026561e-03 6.569652e-03
-    ## 65 1.412828e-04 8.830178e-04 1.448149e-03 2.172224e-03 3.390788e-03
+    ## 51 1.412828e-04 1.412828e-04 1.412828e-04 1.412828e-04 1.412828e-04
+    ## 52 7.064142e-05 2.472450e-04 3.532071e-04 6.710935e-04 9.183385e-04
+    ## 53 1.412828e-04 2.825657e-04 7.417350e-04 1.236225e-03 2.189884e-03
+    ## 54 6.357728e-04 1.024301e-03 1.554111e-03 3.143543e-03 3.743995e-03
+    ## 55 2.825657e-04 2.825657e-04 2.825657e-04 2.825657e-04 2.825657e-04
+    ## 56 7.064142e-05 7.064142e-05 7.064142e-05 7.064142e-05 7.064142e-05
+    ## 57 7.064142e-05 7.064142e-05 7.064142e-05 7.064142e-05 7.064142e-05
+    ## 58 2.119243e-04 6.887539e-04 1.165583e-03 1.642413e-03 2.119243e-03
+    ## 59 1.412828e-04 4.944900e-04 1.236225e-03 2.101582e-03 3.532071e-03
+    ## 60 7.064142e-05 6.004521e-04 1.977960e-03 3.037581e-03 4.309127e-03
+    ## 61 1.539983e-02 3.613309e-02 5.432326e-02 9.391777e-02 1.301215e-01
+    ## 62 7.064142e-03 2.447725e-02 2.684374e-02 3.853490e-02 5.022605e-02
+    ## 63 5.651314e-04 5.651314e-04 5.651314e-04 5.651314e-04 5.651314e-04
+    ## 64 7.064142e-05 7.064142e-05 1.412828e-04 2.119243e-04 2.119243e-04
+    ## 65 2.119243e-04 2.119243e-04 2.119243e-04 2.119243e-04 2.119243e-04
+    ## 66 1.412828e-04 2.649053e-04 3.885278e-04 5.121503e-04 6.357728e-04
+    ## 67 2.119243e-03 3.108223e-03 4.521051e-03 5.757276e-03 9.465951e-03
+    ## 68 2.825657e-04 7.064142e-04 2.119243e-03 4.026561e-03 6.569652e-03
+    ## 69 1.412828e-04 8.830178e-04 1.448149e-03 2.172224e-03 3.390788e-03
     ##        outliers   notchupper    notchlower x flipped_aes    fill            y
     ## 1               1.412828e-04  1.412828e-04 1       FALSE #009E73 1.412828e-04
-    ## 2               1.409489e-02  5.260861e-03 1       FALSE #E69F00           NA
+    ## 2               1.737830e-02  5.650805e-03 1       FALSE #E69F00           NA
     ## 3  0.026702.... 1.070057e-02  7.242353e-03 2       FALSE #56B4E9           NA
     ## 4               2.181506e-02  1.082127e-02 3       FALSE #009E73           NA
-    ## 5               8.668990e-01  7.225330e-01 1       FALSE #E69F00           NA
+    ## 5               8.548775e-01  6.786066e-01 1       FALSE #E69F00           NA
     ## 6               3.754009e-01  2.437005e-01 2       FALSE #56B4E9           NA
     ## 7               8.320548e-01  6.418785e-01 3       FALSE #009E73           NA
     ## 8               1.412828e-04  1.412828e-04 1       FALSE #56B4E9           NA
     ## 9               1.454234e-04  6.650082e-05 2       FALSE #009E73           NA
     ## 10              3.532071e-04  3.532071e-04 1       FALSE #56B4E9 3.532071e-04
-    ## 11              7.064142e-05  7.064142e-05 1       FALSE #E69F00 7.064142e-05
-    ## 12              2.949875e-04  5.821962e-05 1       FALSE #E69F00           NA
+    ## 11              1.028615e-04  3.842140e-05 1       FALSE #E69F00           NA
+    ## 12 0.000494.... 1.651541e-04  4.677017e-05 1       FALSE #E69F00           NA
     ## 13              1.951272e-03  8.743849e-04 2       FALSE #56B4E9           NA
     ## 14              2.463620e-04  1.068452e-04 3       FALSE #009E73           NA
-    ## 15              1.857026e-04  2.622164e-05 1       FALSE #E69F00           NA
+    ## 15              2.528963e-04  2.966940e-05 1       FALSE #E69F00           NA
     ## 16              2.393045e-03  8.763184e-06 2       FALSE #009E73           NA
-    ## 17              1.558730e-01  7.526571e-02 1       FALSE #E69F00           NA
+    ## 17              1.702339e-01  8.647705e-02 1       FALSE #E69F00           NA
     ## 18              6.645492e-01  5.271716e-01 2       FALSE #56B4E9           NA
     ## 19              2.332901e-01  1.165263e-01 3       FALSE #009E73           NA
-    ## 20              7.960909e-03 -5.700383e-03 1       FALSE #E69F00           NA
+    ## 20 0.013492.... 1.542706e-03 -5.537261e-04 1       FALSE #E69F00           NA
     ## 21              9.033255e-02 -4.927065e-03 2       FALSE #56B4E9           NA
     ## 22              8.406329e-03  8.406329e-03 3       FALSE #009E73           NA
-    ## 23              8.036257e-03  4.255351e-03 1       FALSE #E69F00           NA
-    ## 24 0.017165.... 6.133481e-03  3.049904e-03 2       FALSE #56B4E9           NA
-    ## 25 0.007629.... 2.743095e-03  8.596178e-04 3       FALSE #009E73           NA
-    ## 26              1.412828e-04  1.412828e-04 1       FALSE #009E73 1.412828e-04
-    ## 27 0.003885.... 1.298540e-03  6.794199e-04 1       FALSE #E69F00           NA
+    ## 23              7.064142e-05  7.064142e-05 1       FALSE #E69F00 7.064142e-05
+    ## 24 0.019214.... 9.101273e-03  5.168295e-03 1       FALSE #E69F00           NA
+    ## 25 0.017165.... 6.133481e-03  3.049904e-03 2       FALSE #56B4E9           NA
+    ## 26 0.007629.... 2.743095e-03  8.596178e-04 3       FALSE #009E73           NA
+    ## 27              1.796449e-03  6.053590e-04 1       FALSE #E69F00           NA
     ## 28 0.039064.... 1.065064e-02  3.618931e-03 2       FALSE #56B4E9           NA
     ## 29 0.004662.... 1.911940e-03  7.017929e-04 3       FALSE #009E73           NA
-    ## 30              2.763643e-04  1.474842e-04 1       FALSE #E69F00           NA
+    ## 30              3.557636e-04  1.387264e-04 1       FALSE #E69F00           NA
     ## 31 0.000847.... 4.078722e-04  1.572592e-04 2       FALSE #56B4E9           NA
-    ## 32              7.328420e-04  3.974208e-04 1       FALSE #E69F00           NA
+    ## 32 0.000988.... 4.063897e-04  1.587417e-04 1       FALSE #E69F00           NA
     ## 33              1.277165e-03  7.007952e-04 2       FALSE #56B4E9           NA
     ## 34              3.408044e-04  8.304416e-05 3       FALSE #009E73           NA
-    ## 35              2.119243e-04  2.119243e-04 1       FALSE #56B4E9 2.119243e-04
-    ## 36              2.119243e-04  2.119243e-04 2       FALSE #009E73 2.119243e-04
-    ## 37              1.046388e-02  5.561775e-04 1       FALSE #E69F00           NA
-    ## 38 0.001130.... 3.541795e-04 -9.723514e-07 2       FALSE #56B4E9           NA
-    ## 39              8.920565e-02  2.840128e-03 3       FALSE #009E73           NA
-    ## 40              7.064142e-05  7.064142e-05 1       FALSE #009E73 7.064142e-05
-    ## 41              7.064142e-05  7.064142e-05 1       FALSE #E69F00 7.064142e-05
-    ## 42              1.704411e-02  6.973978e-03 1       FALSE #E69F00           NA
-    ## 43              1.795869e-02  1.199327e-02 2       FALSE #56B4E9           NA
-    ## 44 0.026702.... 1.370701e-02  8.615677e-03 3       FALSE #009E73           NA
-    ## 45              6.636451e-04  3.253348e-04 1       FALSE #E69F00           NA
-    ## 46 0.002896.... 7.199114e-04  4.103514e-04 2       FALSE #56B4E9           NA
-    ## 47 0.001342.... 3.941791e-04  1.709522e-04 3       FALSE #009E73           NA
-    ## 48              7.064142e-05  7.064142e-05 1       FALSE #E69F00 7.064142e-05
-    ## 49              1.412828e-04  1.412828e-04 2       FALSE #56B4E9 1.412828e-04
-    ## 50              1.412828e-04  1.412828e-04 3       FALSE #009E73 1.412828e-04
-    ## 51              8.108844e-04  1.780956e-04 1       FALSE #E69F00           NA
-    ## 52              1.274463e-03  2.090072e-04 2       FALSE #56B4E9           NA
-    ## 53              2.819689e-03  2.885338e-04 3       FALSE #009E73           NA
-    ## 54              2.825657e-04  2.825657e-04 1       FALSE #56B4E9 2.825657e-04
-    ## 55              7.064142e-05  7.064142e-05 2       FALSE #009E73 7.064142e-05
-    ## 56 0.004521.... 1.914856e-03  5.575936e-04 1       FALSE #56B4E9           NA
-    ## 57 0.011443.... 3.138979e-03  8.169410e-04 2       FALSE #009E73           NA
-    ## 58              7.772446e-02  3.332386e-02 1       FALSE #E69F00           NA
-    ## 59              3.257862e-02  2.110887e-02 2       FALSE #56B4E9           NA
-    ## 60              5.651314e-04  5.651314e-04 3       FALSE #009E73           NA
-    ## 61              2.119243e-04  2.119243e-04 1       FALSE #009E73 2.119243e-04
-    ## 62              6.647570e-04  1.122986e-04 1       FALSE #56B4E9           NA
-    ## 63 0.023241.... 5.601744e-03  3.440359e-03 1       FALSE #56B4E9           NA
-    ## 64 0.012362.... 3.391544e-03  8.469415e-04 1       FALSE #009E73           NA
-    ## 65              2.466622e-03  4.296765e-04 1       FALSE #56B4E9           NA
+    ## 35              2.119243e-04  2.119243e-04 1       FALSE #E69F00 2.119243e-04
+    ## 36              2.119243e-04  2.119243e-04 2       FALSE #56B4E9 2.119243e-04
+    ## 37              2.119243e-04  2.119243e-04 3       FALSE #009E73 2.119243e-04
+    ## 38 0.105679.... 3.534720e-02  7.744064e-03 1       FALSE #E69F00           NA
+    ## 39 0.001130.... 3.541795e-04 -9.723514e-07 2       FALSE #56B4E9           NA
+    ## 40              8.920565e-02  2.840128e-03 3       FALSE #009E73           NA
+    ## 41              7.064142e-05  7.064142e-05 1       FALSE #009E73 7.064142e-05
+    ## 42 0.000141.... 8.459311e-05  5.668974e-05 1       FALSE #E69F00           NA
+    ## 43              1.543135e-02  7.032622e-03 1       FALSE #E69F00           NA
+    ## 44              1.795869e-02  1.199327e-02 2       FALSE #56B4E9           NA
+    ## 45 0.026702.... 1.370701e-02  8.615677e-03 3       FALSE #009E73           NA
+    ## 46              9.064752e-04  3.650704e-04 1       FALSE #E69F00           NA
+    ## 47 0.002896.... 7.199114e-04  4.103514e-04 2       FALSE #56B4E9           NA
+    ## 48 0.001342.... 3.941791e-04  1.709522e-04 3       FALSE #009E73           NA
+    ## 49 0.000282.... 1.911979e-04  9.136780e-05 1       FALSE #E69F00           NA
+    ## 50              1.412828e-04  1.412828e-04 2       FALSE #56B4E9           NA
+    ## 51              1.412828e-04  1.412828e-04 3       FALSE #009E73           NA
+    ## 52 0.001766.... 5.551234e-04  1.512908e-04 1       FALSE #E69F00           NA
+    ## 53              1.274463e-03  2.090072e-04 2       FALSE #56B4E9           NA
+    ## 54              2.819689e-03  2.885338e-04 3       FALSE #009E73           NA
+    ## 55              2.825657e-04  2.825657e-04 1       FALSE #56B4E9 2.825657e-04
+    ## 56              7.064142e-05  7.064142e-05 2       FALSE #009E73 7.064142e-05
+    ## 57              7.064142e-05  7.064142e-05 1       FALSE #E69F00 7.064142e-05
+    ## 58              2.231039e-03  1.001280e-04 1       FALSE #E69F00           NA
+    ## 59 0.004521.... 1.914856e-03  5.575936e-04 2       FALSE #56B4E9           NA
+    ## 60 0.011443.... 3.138979e-03  8.169410e-04 3       FALSE #009E73           NA
+    ## 61              7.526887e-02  3.337764e-02 1       FALSE #E69F00           NA
+    ## 62              3.257862e-02  2.110887e-02 2       FALSE #56B4E9           NA
+    ## 63              5.651314e-04  5.651314e-04 3       FALSE #009E73           NA
+    ## 64              2.528963e-04  2.966940e-05 1       FALSE #E69F00           NA
+    ## 65              2.119243e-04  2.119243e-04 2       FALSE #009E73           NA
+    ## 66              6.647570e-04  1.122986e-04 1       FALSE #56B4E9           NA
+    ## 67 0.023241.... 5.601744e-03  3.440359e-03 1       FALSE #56B4E9           NA
+    ## 68 0.012362.... 3.391544e-03  8.469415e-04 1       FALSE #009E73           NA
+    ## 69              2.466622e-03  4.296765e-04 1       FALSE #56B4E9           NA
     ##    PANEL group   ymin_final   ymax_final  xmin  xmax order xid newx new_width
     ## 1      1     3 1.412828e-04 1.412828e-04 0.625 1.375     1   1    1      0.75
-    ## 2      2     1 7.064142e-05 3.249506e-02 0.625 1.375     1   1    1      0.75
+    ## 2      2     1 1.200904e-03 3.468494e-02 0.625 1.375     1   1    1      0.75
     ## 3      2     2 2.966940e-03 6.166996e-02 1.625 2.375     1   2    2      0.75
     ## 4      2     3 2.825657e-04 4.210229e-02 2.625 3.375     1   3    3      0.75
-    ## 5      3     1 5.084770e-01 9.785250e-01 0.625 1.375     1   1    1      0.75
+    ## 5      3     1 4.436281e-01 9.743572e-01 0.625 1.375     1   1    1      0.75
     ## 6      3     2 1.887539e-01 6.691156e-01 1.625 2.375     1   2    2      0.75
     ## 7      3     3 3.146369e-01 9.947019e-01 2.625 3.375     1   3    3      0.75
     ## 8      4     2 1.412828e-04 1.412828e-04 0.625 1.375     1   1    1      0.75
     ## 9      4     3 7.064142e-05 1.412828e-04 1.625 2.375     1   2    2      0.75
     ## 10     5     2 3.532071e-04 3.532071e-04 0.625 1.375     1   1    1      0.75
-    ## 11     6     1 7.064142e-05 7.064142e-05 0.625 1.375     1   1    1      0.75
-    ## 12     7     1 7.064142e-05 2.825657e-04 0.625 1.375     1   1    1      0.75
+    ## 11     6     1 7.064142e-05 1.412828e-04 0.625 1.375     1   1    1      0.75
+    ## 12     7     1 7.064142e-05 4.944900e-04 0.625 1.375     1   1    1      0.75
     ## 13     7     2 7.064142e-05 2.755016e-03 1.625 2.375     1   2    2      0.75
     ## 14     7     3 1.412828e-04 2.825657e-04 2.625 3.375     1   3    3      0.75
-    ## 15     8     1 7.064142e-05 2.825657e-04 0.625 1.375     1   1    1      0.75
+    ## 15     8     1 7.064142e-05 3.532071e-04 0.625 1.375     1   1    1      0.75
     ## 16     8     3 2.825657e-04 2.896298e-03 1.625 2.375     1   2    2      0.75
-    ## 17     9     1 3.108223e-03 2.446313e-01 0.625 1.375     1   1    1      0.75
+    ## 17     9     1 3.037581e-03 2.442780e-01 0.625 1.375     1   1    1      0.75
     ## 18     9     2 2.386267e-01 7.233682e-01 1.625 2.375     1   2    2      0.75
     ## 19     9     3 3.673354e-03 3.048177e-01 2.625 3.375     1   3    3      0.75
-    ## 20    10     1 2.119243e-04 1.518791e-02 0.625 1.375     1   1    1      0.75
+    ## 20    10     1 7.064142e-05 1.349251e-02 0.625 1.375     1   1    1      0.75
     ## 21    10     2 7.064142e-05 8.533484e-02 1.625 2.375     1   2    2      0.75
     ## 22    10     3 8.406329e-03 8.406329e-03 2.625 3.375     1   3    3      0.75
-    ## 23    11     1 2.472450e-03 1.250353e-02 0.625 1.375     1   1    1      0.75
-    ## 24    11     2 2.331167e-03 1.716587e-02 1.625 2.375     1   2    2      0.75
-    ## 25    11     3 3.532071e-04 1.483470e-02 2.625 3.375     1   3    3      0.75
-    ## 26    12     3 1.412828e-04 1.412828e-04 0.625 1.375     1   1    1      0.75
-    ## 27    13     1 4.238485e-04 3.885278e-03 0.625 1.375     1   1    1      0.75
+    ## 23    11     1 7.064142e-05 7.064142e-05 0.625 1.375     1   1    1      0.75
+    ## 24    12     1 4.238485e-04 1.921447e-02 0.625 1.375     1   1    1      0.75
+    ## 25    12     2 2.331167e-03 1.716587e-02 1.625 2.375     1   2    2      0.75
+    ## 26    12     3 3.532071e-04 1.483470e-02 2.625 3.375     1   3    3      0.75
+    ## 27    13     1 1.412828e-04 4.662334e-03 0.625 1.375     1   1    1      0.75
     ## 28    13     2 1.483470e-03 3.906471e-02 1.625 2.375     1   2    2      0.75
     ## 29    13     3 7.064142e-05 4.662334e-03 2.625 3.375     1   3    3      0.75
-    ## 30    14     1 7.064142e-05 2.119243e-04 0.625 1.375     1   1    1      0.75
+    ## 30    14     1 7.064142e-05 4.944900e-04 0.625 1.375     1   1    1      0.75
     ## 31    14     2 1.412828e-04 8.476971e-04 1.625 2.375     1   2    2      0.75
-    ## 32    15     1 1.412828e-04 9.889799e-04 0.625 1.375     1   1    1      0.75
+    ## 32    15     1 7.064142e-05 9.889799e-04 0.625 1.375     1   1    1      0.75
     ## 33    15     2 2.825657e-04 2.119243e-03 1.625 2.375     1   2    2      0.75
     ## 34    15     3 7.064142e-05 3.532071e-04 2.625 3.375     1   3    3      0.75
-    ## 35    16     2 2.119243e-04 2.119243e-04 0.625 1.375     1   1    1      0.75
-    ## 36    16     3 2.119243e-04 2.119243e-04 1.625 2.375     1   2    2      0.75
-    ## 37    17     1 9.889799e-04 2.790336e-02 0.625 1.375     1   1    1      0.75
-    ## 38    17     2 7.064142e-05 1.130263e-03 1.625 2.375     1   2    2      0.75
-    ## 39    17     3 2.825657e-04 2.914665e-01 2.625 3.375     1   3    3      0.75
-    ## 40    18     3 7.064142e-05 7.064142e-05 0.625 1.375     1   1    1      0.75
-    ## 41    19     1 7.064142e-05 7.064142e-05 0.625 1.375     1   1    1      0.75
-    ## 42    20     1 3.814637e-03 3.426109e-02 0.625 1.375     1   1    1      0.75
-    ## 43    20     2 5.510031e-03 3.044645e-02 1.625 2.375     1   2    2      0.75
-    ## 44    20     3 2.119243e-04 2.670246e-02 2.625 3.375     1   3    3      0.75
-    ## 45    21     1 7.064142e-05 1.059621e-03 0.625 1.375     1   1    1      0.75
-    ## 46    21     2 7.064142e-05 2.896298e-03 1.625 2.375     1   2    2      0.75
-    ## 47    21     3 7.064142e-05 1.342187e-03 2.625 3.375     1   3    3      0.75
-    ## 48    22     1 7.064142e-05 7.064142e-05 0.625 1.375     1   1    1      0.75
-    ## 49    22     2 1.412828e-04 1.412828e-04 1.625 2.375     1   2    2      0.75
-    ## 50    22     3 1.412828e-04 1.412828e-04 2.625 3.375     1   3    3      0.75
-    ## 51    23     1 1.412828e-04 1.412828e-03 0.625 1.375     1   1    1      0.75
-    ## 52    23     2 1.412828e-04 2.189884e-03 1.625 2.375     1   2    2      0.75
-    ## 53    23     3 6.357728e-04 3.743995e-03 2.625 3.375     1   3    3      0.75
-    ## 54    24     2 2.825657e-04 2.825657e-04 0.625 1.375     1   1    1      0.75
-    ## 55    24     3 7.064142e-05 7.064142e-05 1.625 2.375     1   2    2      0.75
-    ## 56    25     2 1.412828e-04 4.591693e-03 0.625 1.375     1   1    1      0.75
-    ## 57    25     3 7.064142e-05 1.144391e-02 1.625 2.375     1   2    2      0.75
-    ## 58    26     1 1.829613e-02 1.460865e-01 0.625 1.375     1   1    1      0.75
-    ## 59    26     2 7.064142e-03 5.022605e-02 1.625 2.375     1   2    2      0.75
-    ## 60    26     3 5.651314e-04 5.651314e-04 2.625 3.375     1   3    3      0.75
-    ## 61    27     3 2.119243e-04 2.119243e-04 0.625 1.375     1   1    1      0.75
-    ## 62    28     2 1.412828e-04 6.357728e-04 0.625 1.375     1   1    1      0.75
-    ## 63    29     2 2.119243e-03 2.324103e-02 0.625 1.375     1   1    1      0.75
-    ## 64    30     3 2.825657e-04 1.236225e-02 0.625 1.375     1   1    1      0.75
-    ## 65    31     2 1.412828e-04 3.390788e-03 0.625 1.375     1   1    1      0.75
+    ## 35    16     1 2.119243e-04 2.119243e-04 0.625 1.375     1   1    1      0.75
+    ## 36    16     2 2.119243e-04 2.119243e-04 1.625 2.375     1   2    2      0.75
+    ## 37    16     3 2.119243e-04 2.119243e-04 2.625 3.375     1   3    3      0.75
+    ## 38    17     1 3.532071e-04 1.056796e-01 0.625 1.375     1   1    1      0.75
+    ## 39    17     2 7.064142e-05 1.130263e-03 1.625 2.375     1   2    2      0.75
+    ## 40    17     3 2.825657e-04 2.914665e-01 2.625 3.375     1   3    3      0.75
+    ## 41    18     3 7.064142e-05 7.064142e-05 0.625 1.375     1   1    1      0.75
+    ## 42    19     1 7.064142e-05 1.412828e-04 0.625 1.375     1   1    1      0.75
+    ## 43    20     1 2.119243e-04 3.298955e-02 0.625 1.375     1   1    1      0.75
+    ## 44    20     2 5.510031e-03 3.044645e-02 1.625 2.375     1   2    2      0.75
+    ## 45    20     3 2.119243e-04 2.670246e-02 2.625 3.375     1   3    3      0.75
+    ## 46    21     1 7.064142e-05 1.342187e-03 0.625 1.375     1   1    1      0.75
+    ## 47    21     2 7.064142e-05 2.896298e-03 1.625 2.375     1   2    2      0.75
+    ## 48    21     3 7.064142e-05 1.342187e-03 2.625 3.375     1   3    3      0.75
+    ## 49    22     1 7.064142e-05 2.825657e-04 0.625 1.375     1   1    1      0.75
+    ## 50    22     2 1.412828e-04 1.412828e-04 1.625 2.375     1   2    2      0.75
+    ## 51    22     3 1.412828e-04 1.412828e-04 2.625 3.375     1   3    3      0.75
+    ## 52    23     1 7.064142e-05 1.766036e-03 0.625 1.375     1   1    1      0.75
+    ## 53    23     2 1.412828e-04 2.189884e-03 1.625 2.375     1   2    2      0.75
+    ## 54    23     3 6.357728e-04 3.743995e-03 2.625 3.375     1   3    3      0.75
+    ## 55    24     2 2.825657e-04 2.825657e-04 0.625 1.375     1   1    1      0.75
+    ## 56    24     3 7.064142e-05 7.064142e-05 1.625 2.375     1   2    2      0.75
+    ## 57    25     1 7.064142e-05 7.064142e-05 0.625 1.375     1   1    1      0.75
+    ## 58    26     1 2.119243e-04 2.119243e-03 0.625 1.375     1   1    1      0.75
+    ## 59    26     2 1.412828e-04 4.591693e-03 1.625 2.375     1   2    2      0.75
+    ## 60    26     3 7.064142e-05 1.144391e-02 2.625 3.375     1   3    3      0.75
+    ## 61    27     1 1.539983e-02 1.301215e-01 0.625 1.375     1   1    1      0.75
+    ## 62    27     2 7.064142e-03 5.022605e-02 1.625 2.375     1   2    2      0.75
+    ## 63    27     3 5.651314e-04 5.651314e-04 2.625 3.375     1   3    3      0.75
+    ## 64    28     1 7.064142e-05 2.119243e-04 0.625 1.375     1   1    1      0.75
+    ## 65    28     3 2.119243e-04 2.119243e-04 1.625 2.375     1   2    2      0.75
+    ## 66    29     2 1.412828e-04 6.357728e-04 0.625 1.375     1   1    1      0.75
+    ## 67    30     2 2.119243e-03 2.324103e-02 0.625 1.375     1   1    1      0.75
+    ## 68    31     3 2.825657e-04 1.236225e-02 0.625 1.375     1   1    1      0.75
+    ## 69    32     2 1.412828e-04 3.390788e-03 0.625 1.375     1   1    1      0.75
     ##    weight    colour size alpha shape linetype linewidth width
     ## 1       1 #333333FF  1.5    NA    19        1       0.5   0.9
     ## 2       1 #333333FF  1.5    NA    19        1       0.5   0.9
@@ -8020,6 +8595,10 @@ boxplot_all_phyla_stats
     ## 63      1 #333333FF  1.5    NA    19        1       0.5   0.9
     ## 64      1 #333333FF  1.5    NA    19        1       0.5   0.9
     ## 65      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 66      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 67      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 68      1 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 69      1 #333333FF  1.5    NA    19        1       0.5   0.9
 
 ##### 6.1.5.2.4 Only plot top 10
 
@@ -8091,95 +8670,98 @@ boxplot_top_phyla_stats
 ```
 
     ##            ymin        lower       middle        upper         ymax
-    ## 1  7.064142e-05 0.0045563719 0.0096778751 0.0167420175 0.0324950551
+    ## 1  1.200904e-03 0.0075586324 0.0115145521 0.0237355185 0.0346849392
     ## 2  2.825657e-04 0.0064990110 0.0163181690 0.0220577847 0.0421022888
     ## 3  2.966940e-03 0.0068875389 0.0089714609 0.0111260243 0.0163888104
-    ## 4  5.084770e-01 0.6859635490 0.7947160215 0.8851017237 0.9785250071
+    ## 4  4.436281e-01 0.6237637751 0.7667420175 0.8669115569 0.9743571630
     ## 5  3.146369e-01 0.5844165018 0.7369666572 0.8535603278 0.9947018932
     ## 6  1.887539e-01 0.2657530376 0.3095507205 0.4271686917 0.6691155694
-    ## 7  3.108223e-03 0.0471178299 0.1155693699 0.1583074315 0.2446312518
+    ## 7  3.037581e-03 0.0566544222 0.1283554676 0.1721884713 0.2442780446
     ## 8  3.673354e-03 0.0854408025 0.1749081661 0.2506887539 0.3048177451
     ## 9  2.386267e-01 0.4733681831 0.5958604125 0.6417420175 0.7233681831
-    ## 10 2.119243e-04 0.0006710935 0.0011302628 0.0081590845 0.0151879062
+    ## 10 7.064142e-05 0.0001412828 0.0004944900 0.0016247528 0.0016247528
     ## 11 8.406329e-03 0.0084063295 0.0084063295 0.0084063295 0.0084063295
     ## 12 7.064142e-05 0.0213866912 0.0427027409 0.0640187906 0.0853348404
-    ## 13 2.472450e-03 0.0041148630 0.0061458039 0.0089008194 0.0125035321
+    ## 13 4.238485e-04 0.0043267872 0.0071347838 0.0096072337 0.0144108505
     ## 14 3.532071e-04 0.0006181125 0.0018013563 0.0030022605 0.0041678440
     ## 15 2.331167e-03 0.0037086748 0.0045916926 0.0074879910 0.0125035321
-    ## 16 4.238485e-04 0.0007770557 0.0009889799 0.0014834699 0.0022605256
+    ## 16 1.412828e-04 0.0009889799 0.0012009042 0.0025430913 0.0046623340
     ## 17 7.064142e-05 0.0005827917 0.0013068663 0.0022075445 0.0033907884
     ## 18 1.483470e-03 0.0042384854 0.0071347838 0.0128567392 0.0231703871
-    ## 19 9.889799e-04 0.0021192427 0.0055100311 0.0150466233 0.0279033625
+    ## 19 3.532071e-04 0.0066049732 0.0215456344 0.0446807008 0.0717010455
     ## 20 2.825657e-04 0.0206096355 0.0460228878 0.1428369596 0.2914665160
     ## 21 7.064142e-05 0.0001236225 0.0001766036 0.0004415089 0.0009183385
-    ## 22 3.814637e-03 0.0076292738 0.0120090421 0.0207685787 0.0342610907
+    ## 22 2.119243e-04 0.0073820288 0.0112319864 0.0189672224 0.0329895451
     ## 23 2.119243e-04 0.0065343317 0.0111613450 0.0137397570 0.0228878214
     ## 24 5.510031e-03 0.0125741735 0.0149759819 0.0198855609 0.0304464538
-    ## 25 7.064142e-05 0.0006004521 0.0019779599 0.0030375812 0.0043091269
-    ## 26 1.412828e-04 0.0004944900 0.0012362249 0.0021015824 0.0035320712
-    ## 27 1.829613e-02 0.0371220684 0.0555241594 0.0983681831 0.1460864651
-    ## 28 5.651314e-04 0.0005651314 0.0005651314 0.0005651314 0.0005651314
-    ## 29 7.064142e-03 0.0244772535 0.0268437412 0.0385348969 0.0502260526
+    ## 25 2.119243e-04 0.0006887539 0.0011655835 0.0016424131 0.0021192427
+    ## 26 7.064142e-05 0.0006004521 0.0019779599 0.0030375812 0.0043091269
+    ## 27 1.412828e-04 0.0004944900 0.0012362249 0.0021015824 0.0035320712
+    ## 28 1.539983e-02 0.0361330884 0.0543232552 0.0939177734 0.1301215032
+    ## 29 5.651314e-04 0.0005651314 0.0005651314 0.0005651314 0.0005651314
+    ## 30 7.064142e-03 0.0244772535 0.0268437412 0.0385348969 0.0502260526
     ##        outliers   notchupper    notchlower x flipped_aes    fill PANEL group
-    ## 1               0.0140948897  5.260861e-03 1       FALSE #E69F00     1     1
+    ## 1               0.0173782990  5.650805e-03 1       FALSE #E69F00     1     1
     ## 2               0.0218150641  1.082127e-02 2       FALSE #009E73     1     2
     ## 3  0.026702.... 0.0107005690  7.242353e-03 3       FALSE #56B4E9     1     3
-    ## 4               0.8668990016  7.225330e-01 1       FALSE #E69F00     2     1
+    ## 4               0.8548774619  6.786066e-01 1       FALSE #E69F00     2     1
     ## 5               0.8320548320  6.418785e-01 2       FALSE #009E73     2     2
     ## 6               0.3754009220  2.437005e-01 3       FALSE #56B4E9     2     3
-    ## 7               0.1558730275  7.526571e-02 1       FALSE #E69F00     3     1
+    ## 7               0.1702338870  8.647705e-02 1       FALSE #E69F00     3     1
     ## 8               0.2332900592  1.165263e-01 2       FALSE #009E73     3     2
     ## 9               0.6645492332  5.271716e-01 3       FALSE #56B4E9     3     3
-    ## 10              0.0079609087 -5.700383e-03 1       FALSE #E69F00     4     1
+    ## 10 0.013492.... 0.0015427061 -5.537261e-04 1       FALSE #E69F00     4     1
     ## 11              0.0084063295  8.406329e-03 2       FALSE #009E73     4     2
     ## 12              0.0903325466 -4.927065e-03 3       FALSE #56B4E9     4     3
-    ## 13              0.0080362567  4.255351e-03 1       FALSE #E69F00     5     1
+    ## 13 0.019214.... 0.0091012726  5.168295e-03 1       FALSE #E69F00     5     1
     ## 14 0.007629.... 0.0027430948  8.596178e-04 2       FALSE #009E73     5     2
     ## 15 0.017165.... 0.0061334807  3.049904e-03 3       FALSE #56B4E9     5     3
-    ## 16 0.003885.... 0.0012985400  6.794199e-04 1       FALSE #E69F00     6     1
+    ## 16              0.0017964494  6.053590e-04 1       FALSE #E69F00     6     1
     ## 17 0.004662.... 0.0019119398  7.017929e-04 2       FALSE #009E73     6     2
     ## 18 0.039064.... 0.0106506370  3.618931e-03 3       FALSE #56B4E9     6     3
-    ## 19              0.0104638846  5.561775e-04 1       FALSE #E69F00     7     1
+    ## 19 0.105679.... 0.0353472045  7.744064e-03 1       FALSE #E69F00     7     1
     ## 20              0.0892056475  2.840128e-03 2       FALSE #009E73     7     2
     ## 21 0.001130.... 0.0003541795 -9.723514e-07 3       FALSE #56B4E9     7     3
-    ## 22              0.0170441063  6.973978e-03 1       FALSE #E69F00     8     1
+    ## 22              0.0154313510  7.032622e-03 1       FALSE #E69F00     8     1
     ## 23 0.026702.... 0.0137070127  8.615677e-03 2       FALSE #009E73     8     2
     ## 24              0.0179586934  1.199327e-02 3       FALSE #56B4E9     8     3
-    ## 25 0.011443.... 0.0031389788  8.169410e-04 1       FALSE #009E73     9     2
-    ## 26 0.004521.... 0.0019148563  5.575936e-04 2       FALSE #56B4E9     9     3
-    ## 27              0.0777244587  3.332386e-02 1       FALSE #E69F00    10     1
-    ## 28              0.0005651314  5.651314e-04 2       FALSE #009E73    10     2
-    ## 29              0.0325786165  2.110887e-02 3       FALSE #56B4E9    10     3
+    ## 25              0.0022310390  1.001280e-04 1       FALSE #E69F00     9     1
+    ## 26 0.011443.... 0.0031389788  8.169410e-04 2       FALSE #009E73     9     2
+    ## 27 0.004521.... 0.0019148563  5.575936e-04 3       FALSE #56B4E9     9     3
+    ## 28              0.0752688663  3.337764e-02 1       FALSE #E69F00    10     1
+    ## 29              0.0005651314  5.651314e-04 2       FALSE #009E73    10     2
+    ## 30              0.0325786165  2.110887e-02 3       FALSE #56B4E9    10     3
     ##      ymin_final   ymax_final  xmin  xmax order xid newx new_width weight
-    ## 1  7.064142e-05 0.0324950551 0.625 1.375     1   1    1      0.75      1
+    ## 1  1.200904e-03 0.0346849392 0.625 1.375     1   1    1      0.75      1
     ## 2  2.825657e-04 0.0421022888 1.625 2.375     1   2    2      0.75      1
     ## 3  2.966940e-03 0.0616699633 2.625 3.375     1   3    3      0.75      1
-    ## 4  5.084770e-01 0.9785250071 0.625 1.375     1   1    1      0.75      1
+    ## 4  4.436281e-01 0.9743571630 0.625 1.375     1   1    1      0.75      1
     ## 5  3.146369e-01 0.9947018932 1.625 2.375     1   2    2      0.75      1
     ## 6  1.887539e-01 0.6691155694 2.625 3.375     1   3    3      0.75      1
-    ## 7  3.108223e-03 0.2446312518 0.625 1.375     1   1    1      0.75      1
+    ## 7  3.037581e-03 0.2442780446 0.625 1.375     1   1    1      0.75      1
     ## 8  3.673354e-03 0.3048177451 1.625 2.375     1   2    2      0.75      1
     ## 9  2.386267e-01 0.7233681831 2.625 3.375     1   3    3      0.75      1
-    ## 10 2.119243e-04 0.0151879062 0.625 1.375     1   1    1      0.75      1
+    ## 10 7.064142e-05 0.0134925120 0.625 1.375     1   1    1      0.75      1
     ## 11 8.406329e-03 0.0084063295 1.625 2.375     1   2    2      0.75      1
     ## 12 7.064142e-05 0.0853348404 2.625 3.375     1   3    3      0.75      1
-    ## 13 2.472450e-03 0.0125035321 0.625 1.375     1   1    1      0.75      1
+    ## 13 4.238485e-04 0.0192144674 0.625 1.375     1   1    1      0.75      1
     ## 14 3.532071e-04 0.0148346991 1.625 2.375     1   2    2      0.75      1
     ## 15 2.331167e-03 0.0171658661 2.625 3.375     1   3    3      0.75      1
-    ## 16 4.238485e-04 0.0038852783 0.625 1.375     1   1    1      0.75      1
+    ## 16 1.412828e-04 0.0046623340 0.625 1.375     1   1    1      0.75      1
     ## 17 7.064142e-05 0.0046623340 1.625 2.375     1   2    2      0.75      1
     ## 18 1.483470e-03 0.0390647075 2.625 3.375     1   3    3      0.75      1
-    ## 19 9.889799e-04 0.0279033625 0.625 1.375     1   1    1      0.75      1
+    ## 19 3.532071e-04 0.1056795705 0.625 1.375     1   1    1      0.75      1
     ## 20 2.825657e-04 0.2914665160 1.625 2.375     1   2    2      0.75      1
     ## 21 7.064142e-05 0.0011302628 2.625 3.375     1   3    3      0.75      1
-    ## 22 3.814637e-03 0.0342610907 0.625 1.375     1   1    1      0.75      1
+    ## 22 2.119243e-04 0.0329895451 0.625 1.375     1   1    1      0.75      1
     ## 23 2.119243e-04 0.0267024583 1.625 2.375     1   2    2      0.75      1
     ## 24 5.510031e-03 0.0304464538 2.625 3.375     1   3    3      0.75      1
-    ## 25 7.064142e-05 0.0114439107 0.625 1.375     1   1    1      0.75      1
-    ## 26 1.412828e-04 0.0045916926 1.625 2.375     1   2    2      0.75      1
-    ## 27 1.829613e-02 0.1460864651 0.625 1.375     1   1    1      0.75      1
-    ## 28 5.651314e-04 0.0005651314 1.625 2.375     1   2    2      0.75      1
-    ## 29 7.064142e-03 0.0502260526 2.625 3.375     1   3    3      0.75      1
+    ## 25 2.119243e-04 0.0021192427 0.625 1.375     1   1    1      0.75      1
+    ## 26 7.064142e-05 0.0114439107 1.625 2.375     1   2    2      0.75      1
+    ## 27 1.412828e-04 0.0045916926 2.625 3.375     1   3    3      0.75      1
+    ## 28 1.539983e-02 0.1301215032 0.625 1.375     1   1    1      0.75      1
+    ## 29 5.651314e-04 0.0005651314 1.625 2.375     1   2    2      0.75      1
+    ## 30 7.064142e-03 0.0502260526 2.625 3.375     1   3    3      0.75      1
     ##       colour size alpha shape linetype linewidth width
     ## 1  #333333FF  1.5    NA    19        1       0.5   0.9
     ## 2  #333333FF  1.5    NA    19        1       0.5   0.9
@@ -8210,6 +8792,7 @@ boxplot_top_phyla_stats
     ## 27 #333333FF  1.5    NA    19        1       0.5   0.9
     ## 28 #333333FF  1.5    NA    19        1       0.5   0.9
     ## 29 #333333FF  1.5    NA    19        1       0.5   0.9
+    ## 30 #333333FF  1.5    NA    19        1       0.5   0.9
 
 ##### 6.1.5.2.6 Print list of Phyla per marker
 
@@ -8491,100 +9074,37 @@ taxa_Leray <- data.frame(Leray_species) %>%
 
 #Remove 'Unassigned Kingdom' and similar, since these can't be accurately compared across datasets
 taxa_all18S <- taxa_all18S %>%
-  filter(!Species %in% 
-           c("uncultured eukaryote", "uncultured marine")) 
+  filter(is_species_label(Species)) 
 
 taxa_SSU <- taxa_SSU %>%
-  filter(!Species %in% 
-           c("d  Eukaryota Kingdom", "uncultured eukaryote", "uncultured marine",
-             "uncultured metazoan"))
+  filter(is_species_label(Species))
 
 taxa_Leray <- taxa_Leray %>%
-  filter(!Species %in% 
-           c("Unassigned Kingdom"))
+  filter(is_species_label(Species))
 
 
 
 #Remove non species level assignments from the dataset
 #Remove non-species from all18S
 taxa_all18S_sp_only <- taxa_all18S %>%
-  filter(!Species %in% 
-           c("Actiniaria Genus", "Anthoathecata Genus", "Aphragmophora Genus",
-             "Bivalvia Class", "Caenogastropoda Genus", "Calanoida Genus",
-             "Capitella sp.", "Capitellida Genus", "Chaetoceros Genus", 
-             "Clausia sp.", "Cyclopoida Genus", "Cylindrostoma cf.", 
-             "Dinophyceae Class", "Doris sp.", "Echinoidea Genus", 
-             "Enterogona Genus", "Eucarida Genus", "Eunicida Genus", 
-             "Gymnolaemata Class", "Heterobranchia Genus", "Holothuroidea Genus",
-             "Hydrozoa Class", "Labyrinthulomycetes Order", "Leptothecata Genus",
-             "Loxosomatidae Genus", "Macrostomida Genus", "Maxillopoda Class", 
-             "Monostilifera Genus", "Nemertean sp.", "Ochetostoma sp.",
-             "Ophiuroidea Genus", "Ostreoida Genus", "Palaeonemertea Genus", 
-             "Paleanotus sp.", "Peracarida Genus", "Phascolosomatiformes Genus", 
-             "Phyllochaetopterus sp.", "Phyllodocida Genus", 
-             "Poecilostomatoida Genus", "Polychaeta Class", "Polycladida Genus",
-             "Sabellida Genus", "Sabelliphilidae sp.", "Sagitta sp.", 
-             "Sessilia Genus", "Siphonophorae Genus", "Siphonostomatoida Genus",
-             "Spionida Genus", "Teleostei Genus", "Thalassionema Genus", 
-             "Veneroida Genus")) 
+  filter(is_species_label(Species)) 
 
 #Remove non-species from SSU
 taxa_SSU_sp_only <- taxa_SSU %>%
-  filter(!Species %in% 
-           c("Acanthometra sp.", "Actiniaria Genus", "Alcyonacea Genus", 
-             "Anthoathecata Genus", "Aspergillus Genus", 
-             "Bacillariophyceae Family", "Caenogastropoda Genus", 
-             "Calanoida Genus", "Catiniidae sp.", "Chaetoceros Genus",
-             "Chaetoceros sp.", "Coscinodiscus sp.", "Cyclopoida Genus",
-             "Diatomea Phylum", "Echiuroinea Genus", "Eucarida Genus", 
-             "Facetotecta sp.", "Gymnodoris sp.", "Harpacticoida Genus",
-             "Heterobranchia Genus", "Holothuroidea Genus", 
-             "Lecanoromycetes Class", "Lissomyema sp.", "Maxillopoda Class", 
-             "Mediophyceae Family", "Mediophyceae Genus", "Monostilifera Genus",
-             "Nematozoa Phylum", "Nemertean sp.", "Neoloricata Genus", 
-             "Ophiuroidea Genus", "Orbiniidae Genus", "Palaeonemertea Genus",
-             "Paleanotus sp.", "Phoroniformea Genus", "Phyllodocida Genus",
-             "Poecilostomatoida Genus", "Ptychoderidae Genus", 
-             "Sabellida Genus", "Sagitta sp.", "Siphonophorae Genus", 
-             "Spionida Genus", "Syndiniales Family", "Syndinium Genus", 
-             "Teleostei Genus", "Thalassionema sp.", "Veneroida Genus", 
-             "uncultured Skeletonema", "Haplosporidian parasite"))
+  filter(is_species_label(Species))
 
 #Remove non-species from Leray
 taxa_Leray_sp_only <- taxa_Leray %>%
-  filter(!Species %in% 
-           c("Acartia Genus", "Annelida Phylum", "Aphragmophora Order", 
-             "Arachnida Class", "Arthropoda Phylum", "Bivalvia Class", 
-             "Bougainvillia Genus", "Calanoida Order", "Capitella Genus", 
-             "Clausia Genus", "Corambe Genus", "Corycaeidae Family", 
-             "Ctenostomatida Order", "Cyclopoida Order", "Decapoda Order",
-             "Dinophyceae Class", "Echinodermata Phylum", 
-             "Ectinosomatidae Family", "Edwardsia Genus", "Edwardsiidae Family",
-             "Enteropneusta Class", "Eumida Genus", "Gastropoda Class", 
-             "Hematodinium Genus", "Hemioniscus Genus", "Heptacarpus Genus",
-             "Hexanauplia Class", "Hydrozoa Class", "Isopoda Order", 
-             "Leotiomycetes Class", "Leptogorgia Genus", "Leptothecata Order",
-             "Leuconidae Family", "Lichenoporidae Family", "Loxosomella Genus",
-             "Malacostraca Class", "Membranipora Genus", "Metazoa Kingdom",
-             "Microsetella Genus", "Mollusca Phylum", "Monostilifera Order",
-             "Nemertea Phylum", "Nicolea Genus", "Nitzschia Genus", 
-             "Ophiuroidea Class", "Ostrea Genus", "Ostreidae Family",
-             "Paracalanus Genus", "Pentamera Genus", "Phoronida Phylum", 
-             "Phoronis Genus", "Phoronopsis Genus", "Phyllodocidae Family",
-             "Pinnotheridae Family", "Poecilostomatoida Order", 
-             "Polychaeta Class", "Polycladida Order", "Polynoidae Family",
-             "Pontellidae Family", "Pseudoceros Genus", "Pseudocerotidae Family",
-             "Rhabditida Order", "Sabellariidae Family", "Solidobalanus Genus", 
-             "Spiochaetopterus Genus", "Tubulanus Genus", "Carcinonemertes Genus"))
+  filter(is_species_label(Species))
 ```
 
 ### 7.1.3 Verify the species-level filter
 
-The rule-based filter used earlier (`is_species_label`, in the
-“Species-level subsets” section) should select exactly the same species
-names as the hard-coded exclusion lists above. This chunk checks that;
-if it reports a mismatch, update whichever of the two is out of date
-before interpreting Figures S1-S3 or Tables S1-S2.
+The species lists above and the rarefied species-level subsets are built
+with the same rule (`is_species_label`, in the “Species-level subsets”
+section). This chunk confirms that they contain the same species names;
+if it reports a mismatch, resolve it before interpreting Figures S1-S3
+or Tables S1-S2.
 
 ``` r
 check_species_filter <- function(ps, sp_only, marker) {
@@ -8601,7 +9121,7 @@ check_species_filter <- function(ps, sp_only, marker) {
 check_species_filter(all18S_rare_sp, taxa_all18S_sp_only$Species, "all18S")
 ```
 
-    ## all18S - rule: 41  lists: 41  identical: TRUE
+    ## all18S - rule: 77  lists: 77  identical: TRUE
 
 ``` r
 check_species_filter(SSU_rare_sp,    taxa_SSU_sp_only$Species,    "SSU")
@@ -8855,60 +9375,7 @@ marker_combined_rare_final <- merge(marker_combined_rare,
 
 #Remove non-species level taxonomic assignments
 marker_combined_rare_final_clean <- marker_combined_rare_final %>%
-  filter(!Species %in% 
-           c("Acanthometra sp.", "Acartia Genus", "Actiniaria Genus", 
-             "Alcyonacea Genus", "Annelida Phylum", "Anthoathecata Genus",
-             "Aphragmophora Genus", "Aphragmophora Order", "Arachnida Class",
-             "Arthropoda Phylum", "Aspergillus Genus", "Bacillariophyceae Family",
-             "Bivalvia Class", "Bougainvillia Genus", "Caenogastropoda Genus",
-             "Calanoida Genus", "Calanoida Order", "Capitella Genus", 
-             "Capitella sp.", "Capitellida Genus", "Catiniidae sp.", 
-             "Chaetoceros Genus", "Chaetoceros sp.", "Clausia Genus", 
-             "Clausia sp.", "Corambe Genus", "Corycaeidae Family", 
-             "Coscinodiscus sp.", "Ctenostomatida Order", 
-             "Cyclopoida Genus", "Cyclopoida Order", "Cylindrostoma cf.",
-             "Decapoda Order", "Diatomea Phylum", "Dinophyceae Class",
-             "Doris sp.", "Echinodermata Phylum", "Echinoidea Genus",
-             "Echiuroinea Genus", "Ectinosomatidae Family", 
-             "Edwardsia Genus", "Edwardsiidae Family", 
-             "Enterogona Genus", "Enteropneusta Class", 
-             "Eucarida Genus", "Eumida Genus", "Eunicida Genus", 
-             "Facetotecta sp.", "Gastropoda Class", "Gymnodoris sp.", 
-             "Gymnolaemata Class", "Harpacticoida Genus", "Hematodinium Genus",
-             "Hemioniscus Genus", "Heptacarpus Genus", "Heterobranchia Genus",
-             "Hexanauplia Class", "Holothuroidea Genus", "Hydrozoa Class", 
-             "Isopoda Order", "Labyrinthulomycetes Order", 
-             "Lecanoromycetes Class", "Leotiomycetes Class", "Leptogorgia Genus",
-             "Leptothecata Genus", "Leptothecata Order", "Leuconidae Family",
-             "Lichenoporidae Family", "Lissomyema sp.", 
-             "Loxosomatidae Genus", "Loxosomella Genus", "Macrostomida Genus",
-             "Malacostraca Class", "Maxillopoda Class", 
-             "Mediophyceae Family", "Mediophyceae Genus", "Membranipora Genus",
-             "Metazoa Kingdom", "Microsetella Genus", "Mollusca Phylum",
-             "Monostilifera Genus", "Monostilifera Order", "Nematozoa Phylum",
-             "Nemertea Phylum", "Nemertean sp.", "Neoloricata Genus", 
-             "Nicolea Genus", "Nitzschia Genus", "Ochetostoma sp.", 
-             "Ophiuroidea Class", "Ophiuroidea Genus", "Orbiniidae Genus", 
-             "Ostrea Genus", "Ostreidae Family", "Ostreoida Genus", 
-             "Palaeonemertea Genus", "Paleanotus sp.", "Paracalanus Genus",
-             "Pentamera Genus", "Peracarida Genus", 
-             "Phascolosomatiformes Genus", "Phoronida Phylum", 
-             "Phoroniformea Genus", "Phoronis Genus", "Phoronopsis Genus",
-             "Phyllochaetopterus sp.", "Phyllodocida Genus", 
-             "Phyllodocidae Family", "Pinnotheridae Family", 
-             "Poecilostomatoida Genus", "Poecilostomatoida Order", 
-             "Polychaeta Class", "Polycladida Genus", "Polycladida Order", 
-             "Polynoidae Family", "Pontellidae Family", "Pseudoceros Genus",
-             "Pseudocerotidae Family", "Ptychoderidae Genus", "Rhabditida Order",
-             "Sabellariidae Family", "Sabellida Genus", "Sabelliphilidae sp.",
-             "Sagitta sp.", "Sessilia Genus", "Siphonophorae Genus", 
-             "Siphonostomatoida Genus", "Solidobalanus Genus", 
-             "Spiochaetopterus Genus", "Spionida Genus", "Syndiniales Family",
-             "Syndinium Genus", "Teleostei Genus", "Thalassionema Genus",
-             "Thalassionema sp.", "Tubulanus Genus", "Unassigned Kingdom",
-             "Veneroida Genus", "d  Eukaryota Kingdom", "uncultured eukaryote",
-             "uncultured marine", "uncultured metazoan", "uncultured Skeletonema",
-             "Carcinonemertes Genus", "Haplosporidian parasite"))
+  filter(is_species_label(Species))
 
 
 #Calculate the frequency of species occurance across samples
@@ -9124,7 +9591,7 @@ cat("samples in the combined OTU analysis:", n_samples_combined_otu, "\n")
 cat("distinct marker-OTU combinations:", n_distinct(otu_combined$OTU), "\n")
 ```
 
-    ## distinct marker-OTU combinations: 1046
+    ## distinct marker-OTU combinations: 811
 
 ``` r
 otu_combined_freq <- otu_combined %>%
@@ -9202,7 +9669,7 @@ knitr::kable(otu_richness_combined,
   kableExtra::kable_styling("striped")
 ```
 
-<table class="table table-striped" style="color: black; margin-left: auto; margin-right: auto;">
+<table class="table table-striped" style="margin-left: auto; margin-right: auto;">
 
 <caption>
 
@@ -9263,22 +9730,22 @@ Combined markers
 
 <td style="text-align:right;">
 
-1046
+811
 </td>
 
 <td style="text-align:right;">
 
-1349
+1274
 </td>
 
 <td style="text-align:right;">
 
-1269
+1175
 </td>
 
 <td style="text-align:right;">
 
-1429
+1373
 </td>
 
 </tr>
@@ -9302,7 +9769,7 @@ knitr::kable(otu_combined_coverage,
   kableExtra::kable_styling("striped")
 ```
 
-<table class="table table-striped" style="color: black; margin-left: auto; margin-right: auto;">
+<table class="table table-striped" style="margin-left: auto; margin-right: auto;">
 
 <caption>
 
@@ -9343,12 +9810,12 @@ Richness
 
 <td style="text-align:right;">
 
-44
+62
 </td>
 
 <td style="text-align:right;">
 
-220.5
+253.9
 </td>
 
 </tr>
@@ -9362,12 +9829,12 @@ Richness
 
 <td style="text-align:right;">
 
-54
+73
 </td>
 
 <td style="text-align:right;">
 
-343.8
+350.5
 </td>
 
 </tr>
@@ -9381,12 +9848,12 @@ Richness
 
 <td style="text-align:right;">
 
-61
+78
 </td>
 
 <td style="text-align:right;">
 
-444.4
+420.1
 </td>
 
 </tr>
@@ -9400,12 +9867,12 @@ Richness
 
 <td style="text-align:right;">
 
-65
+81
 </td>
 
 <td style="text-align:right;">
 
-531.3
+476.6
 </td>
 
 </tr>
@@ -9419,12 +9886,12 @@ Richness
 
 <td style="text-align:right;">
 
-69
+83
 </td>
 
 <td style="text-align:right;">
 
-608.3
+525.0
 </td>
 
 </tr>
@@ -9438,12 +9905,12 @@ Richness
 
 <td style="text-align:right;">
 
-87
+91
 </td>
 
 <td style="text-align:right;">
 
-1046.0
+811.0
 </td>
 
 </tr>
@@ -9465,75 +9932,75 @@ species_cov_rarecurve_values
 ```
 
     ##     datatype plottype       Assemblage        Method Order.q  x         y
-    ## 1  incidence        2 Combined markers   Rarefaction       0  1 0.5663680
-    ## 2  incidence        2 Combined markers   Rarefaction       0  2 0.6975595
-    ## 3  incidence        2 Combined markers   Rarefaction       0  3 0.7638760
-    ## 4  incidence        2 Combined markers   Rarefaction       0  4 0.8047856
-    ## 5  incidence        2 Combined markers   Rarefaction       0  5 0.8321585
-    ## 6  incidence        2 Combined markers   Rarefaction       0  6 0.8516420
-    ## 7  incidence        2 Combined markers   Rarefaction       0  7 0.8662287
-    ## 8  incidence        2 Combined markers   Rarefaction       0  8 0.8775927
-    ## 9  incidence        2 Combined markers   Rarefaction       0  9 0.8867170
-    ## 10 incidence        2 Combined markers   Rarefaction       0 10 0.8942109
-    ## 11 incidence        2 Combined markers   Rarefaction       0 11 0.9004737
-    ## 12 incidence        2 Combined markers   Rarefaction       0 12 0.9057770
-    ## 13 incidence        2 Combined markers   Rarefaction       0 13 0.9103079
-    ## 14 incidence        2 Combined markers   Rarefaction       0 14 0.9146210
-    ## 15 incidence        2 Combined markers Extrapolation       0 15 0.9187266
-    ## 16 incidence        2 Combined markers Extrapolation       0 16 0.9226348
-    ## 17 incidence        2 Combined markers Extrapolation       0 18 0.9298965
-    ## 18 incidence        2 Combined markers Extrapolation       0 20 0.9364766
-    ## 19 incidence        2 Combined markers Extrapolation       0 22 0.9424391
-    ## 20 incidence        2 Combined markers Extrapolation       0 24 0.9478419
-    ## 21 incidence        2 Combined markers Extrapolation       0 26 0.9527376
-    ## 22 incidence        2 Combined markers Extrapolation       0 27 0.9550103
-    ## 23 incidence        2 Combined markers Extrapolation       0 29 0.9592331
-    ## 24 incidence        2 Combined markers Extrapolation       0 31 0.9630596
-    ## 25 incidence        2 Combined markers Extrapolation       0 33 0.9665269
-    ## 26 incidence        2 Combined markers Extrapolation       0 35 0.9696688
-    ## 27 incidence        2 Combined markers Extrapolation       0 37 0.9725158
-    ## 28 incidence        2 Combined markers Extrapolation       0 38 0.9738374
-    ## 29 incidence        2 Combined markers Extrapolation       0 40 0.9762931
-    ## 30 incidence        2 Combined markers Extrapolation       0 42 0.9785183
-    ## 31 incidence        2 Combined markers Extrapolation       0 44 0.9805346
-    ## 32 incidence        2 Combined markers Extrapolation       0 46 0.9823617
-    ## 33 incidence        2 Combined markers Extrapolation       0 48 0.9840173
-    ## 34 incidence        2 Combined markers Extrapolation       0 50 0.9855174
+    ## 1  incidence        2 Combined markers   Rarefaction       0  1 0.5995400
+    ## 2  incidence        2 Combined markers   Rarefaction       0  2 0.7202487
+    ## 3  incidence        2 Combined markers   Rarefaction       0  3 0.7782218
+    ## 4  incidence        2 Combined markers   Rarefaction       0  4 0.8141858
+    ## 5  incidence        2 Combined markers   Rarefaction       0  5 0.8389672
+    ## 6  incidence        2 Combined markers   Rarefaction       0  6 0.8573410
+    ## 7  incidence        2 Combined markers   Rarefaction       0  7 0.8717207
+    ## 8  incidence        2 Combined markers   Rarefaction       0  8 0.8833879
+    ## 9  incidence        2 Combined markers   Rarefaction       0  9 0.8930682
+    ## 10 incidence        2 Combined markers   Rarefaction       0 10 0.9012112
+    ## 11 incidence        2 Combined markers   Rarefaction       0 11 0.9081268
+    ## 12 incidence        2 Combined markers   Rarefaction       0 12 0.9140472
+    ## 13 incidence        2 Combined markers   Rarefaction       0 13 0.9191584
+    ## 14 incidence        2 Combined markers   Rarefaction       0 14 0.9239656
+    ## 15 incidence        2 Combined markers Extrapolation       0 15 0.9284870
+    ## 16 incidence        2 Combined markers Extrapolation       0 16 0.9327395
+    ## 17 incidence        2 Combined markers Extrapolation       0 18 0.9405009
+    ## 18 incidence        2 Combined markers Extrapolation       0 20 0.9473667
+    ## 19 incidence        2 Combined markers Extrapolation       0 22 0.9534403
+    ## 20 incidence        2 Combined markers Extrapolation       0 24 0.9588130
+    ## 21 incidence        2 Combined markers Extrapolation       0 26 0.9635657
+    ## 22 incidence        2 Combined markers Extrapolation       0 27 0.9657322
+    ## 23 incidence        2 Combined markers Extrapolation       0 29 0.9696865
+    ## 24 incidence        2 Combined markers Extrapolation       0 31 0.9731845
+    ## 25 incidence        2 Combined markers Extrapolation       0 33 0.9762788
+    ## 26 incidence        2 Combined markers Extrapolation       0 35 0.9790161
+    ## 27 incidence        2 Combined markers Extrapolation       0 37 0.9814375
+    ## 28 incidence        2 Combined markers Extrapolation       0 38 0.9825413
+    ## 29 incidence        2 Combined markers Extrapolation       0 40 0.9845559
+    ## 30 incidence        2 Combined markers Extrapolation       0 42 0.9863381
+    ## 31 incidence        2 Combined markers Extrapolation       0 44 0.9879146
+    ## 32 incidence        2 Combined markers Extrapolation       0 46 0.9893092
+    ## 33 incidence        2 Combined markers Extrapolation       0 48 0.9905428
+    ## 34 incidence        2 Combined markers Extrapolation       0 50 0.9916341
     ##        y.lwr     y.upr            shape              col           lty
-    ## 1  0.5396832 0.5930529 Combined markers Combined markers   Rarefaction
-    ## 2  0.6723838 0.7227351 Combined markers Combined markers   Rarefaction
-    ## 3  0.7398648 0.7878872 Combined markers Combined markers   Rarefaction
-    ## 4  0.7821932 0.8273779 Combined markers Combined markers   Rarefaction
-    ## 5  0.8111171 0.8531999 Combined markers Combined markers   Rarefaction
-    ## 6  0.8320822 0.8712018 Combined markers Combined markers   Rarefaction
-    ## 7  0.8479316 0.8845259 Combined markers Combined markers   Rarefaction
-    ## 8  0.8602541 0.8949314 Combined markers Combined markers   Rarefaction
-    ## 9  0.8699899 0.9034442 Combined markers Combined markers   Rarefaction
-    ## 10 0.8777353 0.9106864 Combined markers Combined markers   Rarefaction
-    ## 11 0.8839043 0.9170431 Combined markers Combined markers   Rarefaction
-    ## 12 0.8888110 0.9227430 Combined markers Combined markers   Rarefaction
-    ## 13 0.8927100 0.9279058 Combined markers Combined markers   Rarefaction
-    ## 14 0.8963670 0.9328749 Combined markers Combined markers   Rarefaction
-    ## 15 0.8998541 0.9375992 Combined markers Combined markers Extrapolation
-    ## 16 0.9032147 0.9420550 Combined markers Combined markers Extrapolation
-    ## 17 0.9096479 0.9501452 Combined markers Combined markers Extrapolation
-    ## 18 0.9157631 0.9571901 Combined markers Combined markers Extrapolation
-    ## 19 0.9215851 0.9632931 Combined markers Combined markers Extrapolation
-    ## 20 0.9271149 0.9685689 Combined markers Combined markers Extrapolation
-    ## 21 0.9323488 0.9731263 Combined markers Combined markers Extrapolation
-    ## 22 0.9348540 0.9751667 Combined markers Combined markers Extrapolation
-    ## 23 0.9396405 0.9788258 Combined markers Combined markers Extrapolation
-    ## 24 0.9441316 0.9819876 Combined markers Combined markers Extrapolation
-    ## 25 0.9483333 0.9847206 Combined markers Combined markers Extrapolation
-    ## 26 0.9522543 0.9870833 Combined markers Combined markers Extrapolation
-    ## 27 0.9559056 0.9891259 Combined markers Combined markers Extrapolation
-    ## 28 0.9576339 0.9900409 Combined markers Combined markers Extrapolation
-    ## 29 0.9609038 0.9916824 Combined markers Combined markers Extrapolation
-    ## 30 0.9639360 0.9931005 Combined markers Combined markers Extrapolation
-    ## 31 0.9667443 0.9943249 Combined markers Combined markers Extrapolation
-    ## 32 0.9693423 0.9953810 Combined markers Combined markers Extrapolation
-    ## 33 0.9717435 0.9962910 Combined markers Combined markers Extrapolation
-    ## 34 0.9739611 0.9970738 Combined markers Combined markers Extrapolation
+    ## 1  0.5765458 0.6225342 Combined markers Combined markers   Rarefaction
+    ## 2  0.6997769 0.7407206 Combined markers Combined markers   Rarefaction
+    ## 3  0.7592593 0.7971842 Combined markers Combined markers   Rarefaction
+    ## 4  0.7967864 0.8315852 Combined markers Combined markers   Rarefaction
+    ## 5  0.8230258 0.8549087 Combined markers Combined markers   Rarefaction
+    ## 6  0.8425965 0.8720855 Combined markers Combined markers   Rarefaction
+    ## 7  0.8578443 0.8855970 Combined markers Combined markers   Rarefaction
+    ## 8  0.8700370 0.8967389 Combined markers Combined markers   Rarefaction
+    ## 9  0.8799199 0.9062165 Combined markers Combined markers   Rarefaction
+    ## 10 0.8879881 0.9144343 Combined markers Combined markers   Rarefaction
+    ## 11 0.8946068 0.9216467 Combined markers Combined markers   Rarefaction
+    ## 12 0.9000564 0.9280380 Combined markers Combined markers   Rarefaction
+    ## 13 0.9045481 0.9337686 Combined markers Combined markers   Rarefaction
+    ## 14 0.9087588 0.9391724 Combined markers Combined markers   Rarefaction
+    ## 15 0.9127563 0.9442176 Combined markers Combined markers Extrapolation
+    ## 16 0.9165807 0.9488983 Combined markers Combined markers Extrapolation
+    ## 17 0.9237949 0.9572069 Combined markers Combined markers Extrapolation
+    ## 18 0.9304973 0.9642361 Combined markers Combined markers Extrapolation
+    ## 19 0.9367244 0.9701561 Combined markers Combined markers Extrapolation
+    ## 20 0.9424948 0.9751311 Combined markers Combined markers Extrapolation
+    ## 21 0.9478239 0.9793074 Combined markers Combined markers Extrapolation
+    ## 22 0.9503282 0.9811363 Combined markers Combined markers Extrapolation
+    ## 23 0.9550276 0.9843454 Combined markers Combined markers Extrapolation
+    ## 24 0.9593322 0.9870368 Combined markers Combined markers Extrapolation
+    ## 25 0.9632642 0.9892934 Combined markers Combined markers Extrapolation
+    ## 26 0.9668472 0.9911850 Combined markers Combined markers Extrapolation
+    ## 27 0.9701052 0.9927698 Combined markers Combined markers Extrapolation
+    ## 28 0.9716199 0.9934628 Combined markers Combined markers Extrapolation
+    ## 29 0.9744351 0.9946768 Combined markers Combined markers Extrapolation
+    ## 30 0.9769843 0.9956919 Combined markers Combined markers Extrapolation
+    ## 31 0.9792893 0.9965398 Combined markers Combined markers Extrapolation
+    ## 32 0.9813714 0.9972469 Combined markers Combined markers Extrapolation
+    ## 33 0.9832501 0.9978356 Combined markers Combined markers Extrapolation
+    ## 34 0.9849439 0.9983244 Combined markers Combined markers Extrapolation
 
 ### 8.1.3 Point estimation function
 
@@ -9544,38 +10011,38 @@ set.seed(163984)  #reproducible bootstrap CIs
 estimateD(list_iNEXT_primers_combined, datatype = "incidence_freq", base = "coverage", level = 0.50, conf = 0.95)
 ```
 
-    ##         Assemblage t      Method Order.q       SC       qD  qD.LCL   qD.UCL
-    ## 1 Combined markers 1 Rarefaction       0 0.566368 53.35714 50.9139 55.80039
-    ## 2 Combined markers 1 Rarefaction       1 0.566368 53.35714 50.9139 55.80039
-    ## 3 Combined markers 1 Rarefaction       2 0.566368 53.35714 50.9139 55.80039
+    ##         Assemblage t      Method Order.q      SC   qD   qD.LCL   qD.UCL
+    ## 1 Combined markers 1 Rarefaction       0 0.59954 64.5 61.68773 67.31227
+    ## 2 Combined markers 1 Rarefaction       1 0.59954 64.5 61.68773 67.31227
+    ## 3 Combined markers 1 Rarefaction       2 0.59954 64.5 61.68773 67.31227
 
 ``` r
 #estimate number of samples needed to achieve 90% coverage
 estimateD(list_iNEXT_primers_combined, datatype = "incidence_freq", base = "coverage", level = 0.90, conf = 0.95)
 ```
 
-    ##         Assemblage        t      Method Order.q        SC        qD    qD.LCL
-    ## 1 Combined markers 10.92435 Rarefaction       0 0.8999999 157.44935 138.80749
-    ## 2 Combined markers 10.92435 Rarefaction       1 0.8999999 110.39839 102.93859
-    ## 3 Combined markers 10.92435 Rarefaction       2 0.8999999  88.03566  83.69454
-    ##      qD.UCL
-    ## 1 176.09121
-    ## 2 117.85820
-    ## 3  92.37678
+    ##         Assemblage        t      Method Order.q        SC       qD    qD.LCL
+    ## 1 Combined markers 9.851251 Rarefaction       0 0.8999999 175.9181 162.20708
+    ## 2 Combined markers 9.851251 Rarefaction       1 0.8999999 124.8898 118.85827
+    ## 3 Combined markers 9.851251 Rarefaction       2 0.8999999 100.7428  96.65281
+    ##     qD.UCL
+    ## 1 189.6292
+    ## 2 130.9213
+    ## 3 104.8329
 
 ``` r
 #estimate number of samples needed to achieve 95% coverage
 estimateD(list_iNEXT_primers_combined, datatype = "incidence_freq", base = "coverage", level = 0.95, conf = 0.95)
 ```
 
-    ##         Assemblage        t        Method Order.q   SC        qD    qD.LCL
-    ## 1 Combined markers 24.85745 Extrapolation       0 0.95 212.25609 181.60497
-    ## 2 Combined markers 24.85745 Extrapolation       1 0.95 123.41237 113.65918
-    ## 3 Combined markers 24.85745 Extrapolation       2 0.95  91.39427  86.12616
-    ##      qD.UCL
-    ## 1 242.90720
-    ## 2 133.16556
-    ## 3  96.66238
+    ##         Assemblage       t        Method Order.q   SC       qD    qD.LCL
+    ## 1 Combined markers 20.8372 Extrapolation       0 0.95 228.2389 198.73617
+    ## 2 Combined markers 20.8372 Extrapolation       1 0.95 137.7225 128.82845
+    ## 3 Combined markers 20.8372 Extrapolation       2 0.95 104.2410  98.97196
+    ##     qD.UCL
+    ## 1 257.7416
+    ## 2 146.6166
+    ## 3 109.5100
 
 ``` r
 #estimate number of samples needed to achieve 99% coverage
@@ -9586,14 +10053,14 @@ estimateD(list_iNEXT_primers_combined, datatype = "incidence_freq", base = "cove
     ## double reference sample size, the results for q = 0 may be subject to large
     ## prediction bias.
 
-    ##         Assemblage        t        Method Order.q   SC        qD   qD.LCL
-    ## 1 Combined markers 57.51511 Extrapolation       0 0.99 256.63953 206.5034
-    ## 2 Combined markers 57.51511 Extrapolation       1 0.99 132.27082 123.3477
-    ## 3 Combined markers 57.51511 Extrapolation       2 0.99  92.97168  89.2900
-    ##      qD.UCL
-    ## 1 306.77569
-    ## 2 141.19395
-    ## 3  96.65336
+    ##         Assemblage        t        Method Order.q   SC       qD   qD.LCL
+    ## 1 Combined markers 47.08964 Extrapolation       0 0.99 271.6259 235.6765
+    ## 2 Combined markers 47.08964 Extrapolation       1 0.99 147.8257 139.2263
+    ## 3 Combined markers 47.08964 Extrapolation       2 0.99 106.0778 101.2600
+    ##     qD.UCL
+    ## 1 307.5752
+    ## 2 156.4251
+    ## 3 110.8956
 
 ``` r
 #estimate number of samples needed to achieve 99% coverage
@@ -9604,20 +10071,20 @@ estimateD(list_iNEXT_primers_combined, datatype = "incidence_freq", base = "cove
     ## double reference sample size, the results for q = 0 may be subject to large
     ## prediction bias.
 
-    ##         Assemblage   t        Method Order.q SC        qD    qD.LCL   qD.UCL
-    ## 1 Combined markers Inf Extrapolation       0  1 267.73539 227.20505 308.2657
-    ## 2 Combined markers Inf Extrapolation       1  1 133.88777 123.20974 144.5658
-    ## 3 Combined markers Inf Extrapolation       2  1  94.20931  87.50886 100.9098
+    ##         Assemblage   t        Method Order.q SC       qD   qD.LCL   qD.UCL
+    ## 1 Combined markers Inf Extrapolation       0  1 282.4726 242.9548 321.9904
+    ## 2 Combined markers Inf Extrapolation       1  1 150.3160 140.9007 159.7313
+    ## 3 Combined markers Inf Extrapolation       2  1 107.5825 101.6604 113.5046
 
 ``` r
 #estimate coverage associated with sample size
 estimateD(list_iNEXT_primers_combined, datatype = "incidence_freq", base = "size", level = 1, conf = 0.95)
 ```
 
-    ##         Assemblage t      Method Order.q       SC       qD   qD.LCL   qD.UCL
-    ## 1 Combined markers 1 Rarefaction       0 0.566368 53.35714 51.03747 55.67682
-    ## 2 Combined markers 1 Rarefaction       1 0.566368 53.35714 51.03747 55.67682
-    ## 3 Combined markers 1 Rarefaction       2 0.566368 53.35714 51.03747 55.67682
+    ##         Assemblage t      Method Order.q      SC   qD   qD.LCL   qD.UCL
+    ## 1 Combined markers 1 Rarefaction       0 0.59954 64.5 61.93684 67.06316
+    ## 2 Combined markers 1 Rarefaction       1 0.59954 64.5 61.93684 67.06316
+    ## 3 Combined markers 1 Rarefaction       2 0.59954 64.5 61.93684 67.06316
 
 ``` r
 #estimate coverage associated with sample size
@@ -9625,43 +10092,47 @@ estimateD(list_iNEXT_primers_combined, datatype = "incidence_freq", base = "size
 ```
 
     ##         Assemblage t      Method Order.q        SC       qD   qD.LCL   qD.UCL
-    ## 1 Combined markers 2 Rarefaction       0 0.6975595 76.49451 72.58557 80.40344
-    ## 2 Combined markers 2 Rarefaction       1 0.6975595 72.06573 68.39584 75.73562
-    ## 3 Combined markers 2 Rarefaction       2 0.6975595 68.12849 64.71316 71.54381
+    ## 1 Combined markers 2 Rarefaction       0 0.7202487 90.32967 86.56376 94.09558
+    ## 2 Combined markers 2 Rarefaction       1 0.7202487 85.13540 81.60040 88.67040
+    ## 3 Combined markers 2 Rarefaction       2 0.7202487 80.64819 77.32879 83.96759
 
 ``` r
 #estimate coverage associated with sample size
 estimateD(list_iNEXT_primers_combined, datatype = "incidence_freq", base = "size", level = 3, conf = 0.95)
 ```
 
-    ##         Assemblage t      Method Order.q       SC       qD   qD.LCL   qD.UCL
-    ## 1 Combined markers 3 Rarefaction       0 0.763876 92.63187 88.11969 97.14404
-    ## 2 Combined markers 3 Rarefaction       1 0.763876 82.73642 78.80930 86.66353
-    ## 3 Combined markers 3 Rarefaction       2 0.763876 75.05449 71.61879 78.49020
+    ##         Assemblage t      Method Order.q        SC        qD    qD.LCL
+    ## 1 Combined markers 3 Rarefaction       0 0.7782218 108.37363 102.90041
+    ## 2 Combined markers 3 Rarefaction       1 0.7782218  96.72673  91.89433
+    ## 3 Combined markers 3 Rarefaction       2 0.7782218  87.99134  83.71887
+    ##      qD.UCL
+    ## 1 113.84684
+    ## 2 101.55913
+    ## 3  92.26381
 
 ``` r
 #estimate coverage associated with sample size
 estimateD(list_iNEXT_primers_combined, datatype = "incidence_freq", base = "size", level = 4, conf = 0.95)
 ```
 
-    ##         Assemblage t      Method Order.q        SC        qD   qD.LCL    qD.UCL
-    ## 1 Combined markers 4 Rarefaction       0 0.8047856 105.23077 99.58298 110.87856
-    ## 2 Combined markers 4 Rarefaction       1 0.8047856  89.85854 85.18091  94.53616
-    ## 3 Combined markers 4 Rarefaction       2 0.8047856  79.07386 75.15116  82.99656
+    ##         Assemblage t      Method Order.q        SC        qD    qD.LCL
+    ## 1 Combined markers 4 Rarefaction       0 0.8141858 122.67832 116.41964
+    ## 2 Combined markers 4 Rarefaction       1 0.8141858 104.46065  99.28461
+    ## 3 Combined markers 4 Rarefaction       2 0.8141858  92.18829  87.89736
+    ##      qD.UCL
+    ## 1 128.93700
+    ## 2 109.63669
+    ## 3  96.47922
 
 ``` r
 #estimate coverage associated with sample size
 estimateD(list_iNEXT_primers_combined, datatype = "incidence_freq", base = "size", level = 5, conf = 0.95)
 ```
 
-    ##         Assemblage t      Method Order.q        SC        qD    qD.LCL
-    ## 1 Combined markers 5 Rarefaction       0 0.8321585 115.64685 109.53742
-    ## 2 Combined markers 5 Rarefaction       1 0.8321585  95.03382  90.22311
-    ## 3 Combined markers 5 Rarefaction       2 0.8321585  81.69897  77.66149
-    ##      qD.UCL
-    ## 1 121.75628
-    ## 2  99.84453
-    ## 3  85.73645
+    ##         Assemblage t      Method Order.q        SC       qD    qD.LCL    qD.UCL
+    ## 1 Combined markers 5 Rarefaction       0 0.8389672 134.6633 129.15604 140.17063
+    ## 2 Combined markers 5 Rarefaction       1 0.8389672 110.0950 105.78821 114.40184
+    ## 3 Combined markers 5 Rarefaction       2 0.8389672  94.9043  91.36669  98.44191
 
 ## 8.2 Individual markers
 
@@ -9710,91 +10181,28 @@ Leray_rare_sample_occurrance_clean_species <-
 
 #Remove 'Unassigned Kingdom' and similar, since these can't be accurately compared across datasets
 species_all18S_filt <- all18S_rare_sample_occurrance_clean_species %>%
-  filter(!Species %in% 
-           c("uncultured eukaryote", "uncultured marine")) 
+  filter(is_species_label(Species)) 
 
 species_SSU_filt <- SSU_rare_sample_occurrance_clean_species %>%
-  filter(!Species %in% 
-           c("d  Eukaryota Kingdom", "uncultured eukaryote", "uncultured marine",
-             "uncultured metazoan"))
+  filter(is_species_label(Species))
 
 species_Leray_filt <- Leray_rare_sample_occurrance_clean_species %>%
-  filter(!Species %in% 
-           c("Unassigned Kingdom"))
+  filter(is_species_label(Species))
 
 
 
 #Remove non species level assignments from the dataset
 #Remove non-species from all18S
 species_all18S_filt <- species_all18S_filt %>%
-  filter(!Species %in% 
-           c("Actiniaria Genus", "Anthoathecata Genus", "Aphragmophora Genus",
-             "Bivalvia Class", "Caenogastropoda Genus", "Calanoida Genus",
-             "Capitella sp.", "Capitellida Genus", "Chaetoceros Genus", 
-             "Clausia sp.", "Cyclopoida Genus", "Cylindrostoma cf.", 
-             "Dinophyceae Class", "Doris sp.", "Echinoidea Genus", 
-             "Enterogona Genus", "Eucarida Genus", "Eunicida Genus", 
-             "Gymnolaemata Class", "Heterobranchia Genus", "Holothuroidea Genus",
-             "Hydrozoa Class", "Labyrinthulomycetes Order", "Leptothecata Genus",
-             "Loxosomatidae Genus", "Macrostomida Genus", "Maxillopoda Class", 
-             "Monostilifera Genus", "Nemertean sp.", "Ochetostoma sp.",
-             "Ophiuroidea Genus", "Ostreoida Genus", "Palaeonemertea Genus", 
-             "Paleanotus sp.", "Peracarida Genus", "Phascolosomatiformes Genus", 
-             "Phyllochaetopterus sp.", "Phyllodocida Genus", 
-             "Poecilostomatoida Genus", "Polychaeta Class", "Polycladida Genus",
-             "Sabellida Genus", "Sabelliphilidae sp.", "Sagitta sp.", 
-             "Sessilia Genus", "Siphonophorae Genus", "Siphonostomatoida Genus",
-             "Spionida Genus", "Teleostei Genus", "Thalassionema Genus", 
-             "Veneroida Genus")) 
+  filter(is_species_label(Species)) 
 
 #Remove non-species from SSU
 species_SSU_filt <- species_SSU_filt %>%
-  filter(!Species %in% 
-           c("Acanthometra sp.", "Actiniaria Genus", "Alcyonacea Genus", 
-             "Anthoathecata Genus", "Aspergillus Genus", 
-             "Bacillariophyceae Family", "Caenogastropoda Genus", 
-             "Calanoida Genus", "Catiniidae sp.", "Chaetoceros Genus",
-             "Chaetoceros sp.", "Coscinodiscus sp.", "Cyclopoida Genus",
-             "Diatomea Phylum", "Echiuroinea Genus", "Eucarida Genus", 
-             "Facetotecta sp.", "Gymnodoris sp.", "Harpacticoida Genus",
-             "Heterobranchia Genus", "Holothuroidea Genus", 
-             "Lecanoromycetes Class", "Lissomyema sp.", "Maxillopoda Class", 
-             "Mediophyceae Family", "Mediophyceae Genus", "Monostilifera Genus",
-             "Nematozoa Phylum", "Nemertean sp.", "Neoloricata Genus", 
-             "Ophiuroidea Genus", "Orbiniidae Genus", "Palaeonemertea Genus",
-             "Paleanotus sp.", "Phoroniformea Genus", "Phyllodocida Genus",
-             "Poecilostomatoida Genus", "Ptychoderidae Genus", 
-             "Sabellida Genus", "Sagitta sp.", "Siphonophorae Genus", 
-             "Spionida Genus", "Syndiniales Family", "Syndinium Genus", 
-             "Teleostei Genus", "Thalassionema sp.", "Veneroida Genus",
-             "uncultured Skeletonema", "Haplosporidian parasite"))
+  filter(is_species_label(Species))
 
 #Remove non-species from Leray
 species_Leray_filt <- species_Leray_filt %>%
-  filter(!Species %in% 
-           c("Acartia Genus", "Annelida Phylum", "Aphragmophora Order", 
-             "Arachnida Class", "Arthropoda Phylum", "Bivalvia Class", 
-             "Bougainvillia Genus", "Calanoida Order", "Capitella Genus", 
-             "Clausia Genus", "Corambe Genus", "Corycaeidae Family", 
-             "Ctenostomatida Order", "Cyclopoida Order", "Decapoda Order",
-             "Dinophyceae Class", "Echinodermata Phylum", 
-             "Ectinosomatidae Family", "Edwardsia Genus", "Edwardsiidae Family",
-             "Enteropneusta Class", "Eumida Genus", "Gastropoda Class", 
-             "Hematodinium Genus", "Hemioniscus Genus", "Heptacarpus Genus",
-             "Hexanauplia Class", "Hydrozoa Class", "Isopoda Order", 
-             "Leotiomycetes Class", "Leptogorgia Genus", "Leptothecata Order",
-             "Leuconidae Family", "Lichenoporidae Family", "Loxosomella Genus",
-             "Malacostraca Class", "Membranipora Genus", "Metazoa Kingdom",
-             "Microsetella Genus", "Mollusca Phylum", "Monostilifera Order",
-             "Nemertea Phylum", "Nicolea Genus", "Nitzschia Genus", 
-             "Ophiuroidea Class", "Ostrea Genus", "Ostreidae Family",
-             "Paracalanus Genus", "Pentamera Genus", "Phoronida Phylum", 
-             "Phoronis Genus", "Phoronopsis Genus", "Phyllodocidae Family",
-             "Pinnotheridae Family", "Poecilostomatoida Order", 
-             "Polychaeta Class", "Polycladida Order", "Polynoidae Family",
-             "Pontellidae Family", "Pseudoceros Genus", "Pseudocerotidae Family",
-             "Rhabditida Order", "Sabellariidae Family", "Solidobalanus Genus", 
-             "Spiochaetopterus Genus", "Tubulanus Genus", "Carcinonemertes Genus"))
+  filter(is_species_label(Species))
 
 #Calculate the frequency of species occurance across samples
 all18S_rare_occ_species <- species_all18S_filt %>%
@@ -10014,15 +10422,15 @@ estimateD(iNEXT_all_species, datatype = "incidence_freq", base = "coverage", lev
     ## prediction bias.
 
     ##   Assemblage   t        Method Order.q SC        qD    qD.LCL    qD.UCL
-    ## 1     all18S Inf Extrapolation       0  1  83.75000  22.28990 145.21010
-    ## 2     all18S Inf Extrapolation       1  1  28.83353  22.84276  34.82431
-    ## 3     all18S Inf Extrapolation       2  1  18.60649  16.27123  20.94175
-    ## 4        SSU Inf Extrapolation       0  1  80.05278  61.81844  98.28712
-    ## 5        SSU Inf Extrapolation       1  1  42.37775  38.00321  46.75228
-    ## 6        SSU Inf Extrapolation       2  1  31.38931  28.49594  34.28267
-    ## 7      Leray Inf Extrapolation       0  1 204.22222 140.26498 268.17946
-    ## 8      Leray Inf Extrapolation       1  1  84.64501  75.39724  93.89277
-    ## 9      Leray Inf Extrapolation       2  1  53.45321  49.26924  57.63719
+    ## 1     all18S Inf Extrapolation       0  1  97.98785  73.82030 122.15540
+    ## 2     all18S Inf Extrapolation       1  1  52.85046  49.05708  56.64383
+    ## 3     all18S Inf Extrapolation       2  1  39.84480  37.32325  42.36636
+    ## 4        SSU Inf Extrapolation       0  1  80.05278  29.98697 130.11859
+    ## 5        SSU Inf Extrapolation       1  1  42.37775  38.05479  46.70070
+    ## 6        SSU Inf Extrapolation       2  1  31.38931  28.36661  34.41201
+    ## 7      Leray Inf Extrapolation       0  1 204.22222 135.19242 273.25203
+    ## 8      Leray Inf Extrapolation       1  1  84.64501  74.29307  94.99694
+    ## 9      Leray Inf Extrapolation       2  1  53.45321  48.95426  57.95216
 
 ``` r
 #coverage at each marker's actual number of samples
@@ -10030,45 +10438,45 @@ estimateD(iNEXT_all_species, datatype = "incidence_freq", base = "size", level =
 ```
 
     ##   Assemblage  t        Method Order.q        SC        qD    qD.LCL    qD.UCL
-    ## 1     all18S 19      Observed       0 0.9057578  41.00000  34.09042  47.90958
-    ## 2     all18S 19      Observed       1 0.9057578  24.00839  20.67556  27.34121
-    ## 3     all18S 19      Observed       2 0.9057578  17.85964  15.71938  19.99990
-    ## 4        SSU 19   Rarefaction       0 0.9476584  60.05000  54.31864  65.78136
-    ## 5        SSU 19   Rarefaction       1 0.9476584  38.29489  35.21154  41.37824
-    ## 6        SSU 19   Rarefaction       2 0.9476584  30.22878  28.07883  32.37872
-    ## 7      Leray 19 Extrapolation       0 0.8956933 119.26439 103.53813 134.99065
-    ## 8      Leray 19 Extrapolation       1 0.8956933  70.49991  63.13736  77.86246
-    ## 9      Leray 19 Extrapolation       2 0.8956933  50.83202  46.43153  55.23252
+    ## 1     all18S 19      Observed       0 0.9522414  77.00000  71.31617  82.68383
+    ## 2     all18S 19      Observed       1 0.9522414  48.37601  45.45615  51.29588
+    ## 3     all18S 19      Observed       2 0.9522414  38.63067  36.53884  40.72250
+    ## 4        SSU 19   Rarefaction       0 0.9476584  60.05000  54.22413  65.87587
+    ## 5        SSU 19   Rarefaction       1 0.9476584  38.29489  35.01136  41.57842
+    ## 6        SSU 19   Rarefaction       2 0.9476584  30.22878  27.72896  32.72860
+    ## 7      Leray 19 Extrapolation       0 0.8956933 119.26439 104.42460 134.10418
+    ## 8      Leray 19 Extrapolation       1 0.8956933  70.49991  63.37886  77.62097
+    ## 9      Leray 19 Extrapolation       2 0.8956933  50.83202  46.59862  55.06542
 
 ``` r
 estimateD(iNEXT_all_species, datatype = "incidence_freq", base = "size", level = 20, conf = 0.95)  #SSU
 ```
 
     ##   Assemblage  t        Method Order.q        SC        qD    qD.LCL    qD.UCL
-    ## 1     all18S 20 Extrapolation       0 0.9079119  41.97714  35.16645  48.78783
-    ## 2     all18S 20 Extrapolation       1 0.9079119  24.17566  21.26802  27.08329
-    ## 3     all18S 20 Extrapolation       2 0.9079119  17.89556  16.23259  19.55852
-    ## 4        SSU 20      Observed       0 0.9501443  61.00000  54.72962  67.27038
-    ## 5        SSU 20      Observed       1 0.9501443  38.47711  35.69847  41.25574
-    ## 6        SSU 20      Observed       2 0.9501443  30.28476  28.40680  32.16272
-    ## 7      Leray 20 Extrapolation       0 0.8991509 122.08067 107.16315 136.99819
-    ## 8      Leray 20 Extrapolation       1 0.8991509  71.13666  64.32539  77.94792
-    ## 9      Leray 20 Extrapolation       2 0.8991509  50.95696  47.13041  54.78352
+    ## 1     all18S 20 Extrapolation       0 0.9549526  78.19145  72.74401  83.63889
+    ## 2     all18S 20 Extrapolation       1 0.9549526  48.59298  45.22365  51.96230
+    ## 3     all18S 20 Extrapolation       2 0.9549526  38.68962  36.16598  41.21326
+    ## 4        SSU 20      Observed       0 0.9501443  61.00000  54.61207  67.38793
+    ## 5        SSU 20      Observed       1 0.9501443  38.47711  35.49617  41.45805
+    ## 6        SSU 20      Observed       2 0.9501443  30.28476  28.21813  32.35139
+    ## 7      Leray 20 Extrapolation       0 0.8991509 122.08067 107.10101 137.06033
+    ## 8      Leray 20 Extrapolation       1 0.8991509  71.13666  63.95531  78.31800
+    ## 9      Leray 20 Extrapolation       2 0.8991509  50.95696  46.46533  55.44860
 
 ``` r
 estimateD(iNEXT_all_species, datatype = "incidence_freq", base = "size", level = 15, conf = 0.95)  #COI
 ```
 
     ##   Assemblage  t      Method Order.q        SC        qD   qD.LCL    qD.UCL
-    ## 1     all18S 15 Rarefaction       0 0.8958893  36.84727 29.51427  44.18026
-    ## 2     all18S 15 Rarefaction       1 0.8958893  23.22988 19.61900  26.84076
-    ## 3     all18S 15 Rarefaction       2 0.8958893  17.67050 15.57936  19.76164
-    ## 4        SSU 15 Rarefaction       0 0.9353811  55.72149 49.56290  61.88008
-    ## 5        SSU 15 Rarefaction       1 0.9353811  37.38093 33.95302  40.80885
-    ## 6        SSU 15 Rarefaction       2 0.9353811  29.93366 27.51141  32.35590
-    ## 7      Leray 15    Observed       0 0.8806357 107.00000 97.43737 116.56263
-    ## 8      Leray 15    Observed       1 0.8806357  67.63831 62.42957  72.84704
-    ## 9      Leray 15    Observed       2 0.8806357  50.17589 46.60000  53.75178
+    ## 1     all18S 15 Rarefaction       0 0.9396666  71.47317 64.76370  78.18264
+    ## 2     all18S 15 Rarefaction       1 0.9396666  47.32261 43.50234  51.14288
+    ## 3     all18S 15 Rarefaction       2 0.9396666  38.31930 35.72458  40.91403
+    ## 4        SSU 15 Rarefaction       0 0.9353811  55.72149 49.97879  61.46419
+    ## 5        SSU 15 Rarefaction       1 0.9353811  37.38093 34.36453  40.39734
+    ## 6        SSU 15 Rarefaction       2 0.9353811  29.93366 27.75890  32.10841
+    ## 7      Leray 15    Observed       0 0.8806357 107.00000 97.22950 116.77050
+    ## 8      Leray 15    Observed       1 0.8806357  67.63831 61.78115  73.49546
+    ## 9      Leray 15    Observed       2 0.8806357  50.17589 46.16030  54.19149
 
 ### 8.2.2 Tables 2 and 3 - species level
 
@@ -10111,9 +10519,6 @@ table2_species <- purrr::map_dfr(c(0.50, 0.90, 0.95, 0.99), function(lvl) {
     ## Warning in FUN(X[[i]], ...): The maximum size of the extrapolation exceeds
     ## double reference sample size, the results for q = 0 may be subject to large
     ## prediction bias.
-    ## Warning in FUN(X[[i]], ...): The maximum size of the extrapolation exceeds
-    ## double reference sample size, the results for q = 0 may be subject to large
-    ## prediction bias.
 
 ``` r
 table2_species_wide <- table2_species %>%
@@ -10126,7 +10531,7 @@ knitr::kable(table2_species_wide,
   kableExtra::kable_styling("striped")
 ```
 
-<table class="table table-striped" style="color: black; margin-left: auto; margin-right: auto;">
+<table class="table table-striped" style="margin-left: auto; margin-right: auto;">
 
 <caption>
 
@@ -10182,17 +10587,17 @@ all18S
 
 <td style="text-align:left;">
 
-16
+8
+</td>
+
+<td style="text-align:left;">
+
+18
 </td>
 
 <td style="text-align:left;">
 
 46\*
-</td>
-
-<td style="text-align:left;">
-
-116\*
 </td>
 
 </tr>
@@ -10281,7 +10686,7 @@ knitr::kable(table3_species_wide,
   kableExtra::kable_styling("striped")
 ```
 
-<table class="table table-striped" style="color: black; margin-left: auto; margin-right: auto;">
+<table class="table table-striped" style="margin-left: auto; margin-right: auto;">
 
 <caption>
 
@@ -10337,27 +10742,27 @@ all18S
 
 <td style="text-align:right;">
 
-56
+63
 </td>
 
 <td style="text-align:right;">
 
-68
-</td>
-
-<td style="text-align:right;">
-
-75
-</td>
-
-<td style="text-align:right;">
-
-79
+76
 </td>
 
 <td style="text-align:right;">
 
 82
+</td>
+
+<td style="text-align:right;">
+
+85
+</td>
+
+<td style="text-align:right;">
+
+87
 </td>
 
 </tr>
@@ -10466,7 +10871,7 @@ stopifnot(all(taxa_names(all18S_rare_ASV) %in% conf_all18S$Feature.ID),
           all(taxa_names(Leray_rare_ASV)  %in% conf_Leray$Feature.ID))
 
 #Species-level names accepted in the main (0.7) analysis; used to drop
-#genus/family/etc. placeholders exactly as the exclusion lists above do
+#genus/family/etc. placeholders exactly as above
 species_level_names <- unique(c(taxa_all18S_sp_only$Species,
                                 taxa_SSU_sp_only$Species,
                                 taxa_Leray_sp_only$Species))
@@ -10540,10 +10945,9 @@ species_at_confidence <- function(threshold) {
     mutate(Threshold = threshold, .before = 1)
 }
 
-#0.7 is the published analysis. It currently gives Table 4 observed counts of
-#41 / 61 / 107, a COI-only estimate of 204, and a combined estimate of 268
-#(95% CI 218-317) over 14 samples - the values reported in the revision.
-#The initial submission reported 272 (223-321) from a 15-sample combined set.
+#0.7 is the main analysis. With primer- and adapter-trimmed all18S data it gives
+#Table 4 observed counts of 77 / 61 / 107, a COI-only estimate of 204, and a
+#combined estimate of 282 (95% CI 237-328) over 14 samples.
 confidence_sensitivity <- map_dfr(c(0.7, 0.8, 0.9, 0.95), species_at_confidence) %>%
   mutate(across(c(Estimated, LCL, UCL), ~ round(.x, 0)))
 
@@ -10551,7 +10955,7 @@ knitr::kable(confidence_sensitivity) %>%
   kableExtra::kable_styling("striped")
 ```
 
-<table class="table table-striped" style="color: black; margin-left: auto; margin-right: auto;">
+<table class="table table-striped" style="margin-left: auto; margin-right: auto;">
 
 <thead>
 
@@ -10617,22 +11021,22 @@ all18S
 
 <td style="text-align:right;">
 
-41
+77
 </td>
 
 <td style="text-align:right;">
 
-84
+98
 </td>
 
 <td style="text-align:right;">
 
-41
+77
 </td>
 
 <td style="text-align:right;">
 
-151
+125
 </td>
 
 </tr>
@@ -10671,7 +11075,7 @@ SSU
 
 <td style="text-align:right;">
 
-107
+105
 </td>
 
 </tr>
@@ -10705,12 +11109,12 @@ COI
 
 <td style="text-align:right;">
 
-142
+145
 </td>
 
 <td style="text-align:right;">
 
-267
+264
 </td>
 
 </tr>
@@ -10734,22 +11138,22 @@ Combined markers
 
 <td style="text-align:right;">
 
-173
+200
 </td>
 
 <td style="text-align:right;">
 
-268
+282
 </td>
 
 <td style="text-align:right;">
 
-218
+237
 </td>
 
 <td style="text-align:right;">
 
-317
+328
 </td>
 
 </tr>
@@ -10773,22 +11177,22 @@ all18S
 
 <td style="text-align:right;">
 
-35
+66
 </td>
 
 <td style="text-align:right;">
 
-62
+89
 </td>
 
 <td style="text-align:right;">
 
-35
+66
 </td>
 
 <td style="text-align:right;">
 
-105
+132
 </td>
 
 </tr>
@@ -10827,7 +11231,7 @@ SSU
 
 <td style="text-align:right;">
 
-139
+127
 </td>
 
 </tr>
@@ -10861,12 +11265,12 @@ COI
 
 <td style="text-align:right;">
 
-142
+144
 </td>
 
 <td style="text-align:right;">
 
-280
+278
 </td>
 
 </tr>
@@ -10890,22 +11294,22 @@ Combined markers
 
 <td style="text-align:right;">
 
-162
+184
 </td>
 
 <td style="text-align:right;">
 
-253
+286
 </td>
 
 <td style="text-align:right;">
 
-203
+241
 </td>
 
 <td style="text-align:right;">
 
-302
+330
 </td>
 
 </tr>
@@ -10929,22 +11333,22 @@ all18S
 
 <td style="text-align:right;">
 
-25
+53
 </td>
 
 <td style="text-align:right;">
 
-48
+79
 </td>
 
 <td style="text-align:right;">
 
-25
+53
 </td>
 
 <td style="text-align:right;">
 
-88
+130
 </td>
 
 </tr>
@@ -10983,7 +11387,7 @@ SSU
 
 <td style="text-align:right;">
 
-107
+105
 </td>
 
 </tr>
@@ -11017,12 +11421,12 @@ COI
 
 <td style="text-align:right;">
 
-129
+142
 </td>
 
 <td style="text-align:right;">
 
-246
+234
 </td>
 
 </tr>
@@ -11046,22 +11450,22 @@ Combined markers
 
 <td style="text-align:right;">
 
-151
+172
 </td>
 
 <td style="text-align:right;">
 
-242
+264
 </td>
 
 <td style="text-align:right;">
 
-196
+216
 </td>
 
 <td style="text-align:right;">
 
-288
+313
 </td>
 
 </tr>
@@ -11085,22 +11489,22 @@ all18S
 
 <td style="text-align:right;">
 
-22
+45
 </td>
 
 <td style="text-align:right;">
 
-41
+60
 </td>
 
 <td style="text-align:right;">
 
-22
+45
 </td>
 
 <td style="text-align:right;">
 
-101
+86
 </td>
 
 </tr>
@@ -11139,7 +11543,7 @@ SSU
 
 <td style="text-align:right;">
 
-98
+95
 </td>
 
 </tr>
@@ -11202,7 +11606,7 @@ Combined markers
 
 <td style="text-align:right;">
 
-138
+157
 </td>
 
 <td style="text-align:right;">
@@ -11212,12 +11616,12 @@ Combined markers
 
 <td style="text-align:right;">
 
-174
+182
 </td>
 
 <td style="text-align:right;">
 
-273
+266
 </td>
 
 </tr>
@@ -11370,36 +11774,46 @@ nmds = metaMDS(m_com, distance = "bray")
 
     ## Square root transformation
     ## Wisconsin double standardization
-    ## Run 0 stress 0.1646169 
-    ## Run 1 stress 0.1846493 
-    ## Run 2 stress 0.1755014 
-    ## Run 3 stress 0.1606576 
+    ## Run 0 stress 0.1636452 
+    ## Run 1 stress 0.2048107 
+    ## Run 2 stress 0.1804765 
+    ## Run 3 stress 0.1636452 
     ## ... New best solution
-    ## ... Procrustes: rmse 0.05862005  max resid 0.3994623 
-    ## Run 4 stress 0.1605868 
+    ## ... Procrustes: rmse 8.511225e-06  max resid 4.132151e-05 
+    ## ... Similar to previous best
+    ## Run 4 stress 0.1655844 
+    ## Run 5 stress 0.4045345 
+    ## Run 6 stress 0.1654495 
+    ## Run 7 stress 0.1636452 
+    ## ... Procrustes: rmse 2.450576e-05  max resid 0.0001298767 
+    ## ... Similar to previous best
+    ## Run 8 stress 0.1636452 
     ## ... New best solution
-    ## ... Procrustes: rmse 0.009563333  max resid 0.06605948 
-    ## Run 5 stress 0.1605869 
-    ## ... Procrustes: rmse 4.459923e-05  max resid 0.0002593299 
+    ## ... Procrustes: rmse 2.829117e-05  max resid 0.0001768479 
     ## ... Similar to previous best
-    ## Run 6 stress 0.1763102 
-    ## Run 7 stress 0.1729384 
-    ## Run 8 stress 0.1683758 
-    ## Run 9 stress 0.2192283 
-    ## Run 10 stress 0.2371177 
-    ## Run 11 stress 0.1646169 
-    ## Run 12 stress 0.1738129 
-    ## Run 13 stress 0.2268757 
-    ## Run 14 stress 0.1605868 
-    ## ... Procrustes: rmse 3.183967e-06  max resid 1.528455e-05 
+    ## Run 9 stress 0.1636452 
+    ## ... Procrustes: rmse 9.649656e-06  max resid 6.312984e-05 
     ## ... Similar to previous best
-    ## Run 15 stress 0.16481 
-    ## Run 16 stress 0.1671235 
-    ## Run 17 stress 0.1680935 
-    ## Run 18 stress 0.1680935 
-    ## Run 19 stress 0.1683758 
-    ## Run 20 stress 0.1646169 
-    ## *** Best solution repeated 2 times
+    ## Run 10 stress 0.1655805 
+    ## Run 11 stress 0.2005962 
+    ## Run 12 stress 0.1636453 
+    ## ... Procrustes: rmse 6.733446e-05  max resid 0.0004013644 
+    ## ... Similar to previous best
+    ## Run 13 stress 0.1781974 
+    ## Run 14 stress 0.1654495 
+    ## Run 15 stress 0.1636452 
+    ## ... Procrustes: rmse 1.359381e-05  max resid 6.799286e-05 
+    ## ... Similar to previous best
+    ## Run 16 stress 0.1803855 
+    ## Run 17 stress 0.1655843 
+    ## Run 18 stress 0.1636452 
+    ## ... Procrustes: rmse 3.280305e-05  max resid 0.0001769249 
+    ## ... Similar to previous best
+    ## Run 19 stress 0.1654494 
+    ## Run 20 stress 0.1636452 
+    ## ... Procrustes: rmse 6.905539e-06  max resid 3.379923e-05 
+    ## ... Similar to previous best
+    ## *** Best solution repeated 6 times
 
 ``` r
 nmds
@@ -11415,10 +11829,10 @@ nmds
     ## Distance: bray 
     ## 
     ## Dimensions: 2 
-    ## Stress:     0.1605868 
+    ## Stress:     0.1636452 
     ## Stress type 1, weak ties
-    ## Best solution was repeated 2 times in 20 tries
-    ## The best solution was from try 4 (random start)
+    ## Best solution was repeated 6 times in 20 tries
+    ## The best solution was from try 8 (random start)
     ## Scaling: centring, PC rotation, halfchange scaling 
     ## Species: expanded scores based on 'wisconsin(sqrt(m_com))'
 
@@ -11446,13 +11860,13 @@ data.scores$Sample_number = marker_all_combined_phylum_wide$Sample_number
 head(data.scores)
 ```
 
-    ##        NMDS1       NMDS2 marker    Tank Sample_number
-    ## 1 -1.0193042  0.54348641 all18S Tank 57             1
-    ## 2 -1.0998512  0.01973825    SSU Tank 57             1
-    ## 3 -0.7253891 -0.11100390    SSU Tank 57             2
-    ## 4 -0.8062984  0.27811149 all18S Tank 57             2
-    ## 5  0.5275044  0.28415541  Leray Tank 57             2
-    ## 6  0.2725961  0.10512271  Leray Tank 57             3
+    ##        NMDS1        NMDS2 marker    Tank Sample_number
+    ## 1 -1.0869329 -0.320018277    SSU Tank 57             1
+    ## 2 -0.7092979 -0.471774205 all18S Tank 57             1
+    ## 3 -0.7753855 -0.002874642    SSU Tank 57             2
+    ## 4 -0.2383073 -0.184538251 all18S Tank 57             2
+    ## 5  0.4705644 -0.066191350  Leray Tank 57             2
+    ## 6  0.2421184  0.073910173  Leray Tank 57             3
 
 ``` r
 #Now plot the NMDS in ggplot2
@@ -11502,9 +11916,9 @@ adonis_result_phylum_all
     ## 
     ## adonis2(formula = m_com ~ marker, data = marker_all_combined_phylum_wide, method = "bray")
     ##          Df SumOfSqs      R2      F Pr(>F)    
-    ## Model     2   2.3173 0.62791 43.031  0.001 ***
-    ## Residual 51   1.3732 0.37209                  
-    ## Total    53   3.6906 1.00000                  
+    ## Model     2   2.1741 0.59737 37.833  0.001 ***
+    ## Residual 51   1.4653 0.40263                  
+    ## Total    53   3.6394 1.00000                  
     ## ---
     ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
@@ -11589,77 +12003,15 @@ Leray_species_NMDS$marker <- "Leray"
 #Remove non species level assignments from the dataset
 #Remove non-species from all18S
 all18S_species_NMDS <- all18S_species_NMDS %>%
-  filter(!Species %in% 
-           c("Actiniaria Genus", "Anthoathecata Genus", "Aphragmophora Genus",
-             "Bivalvia Class", "Caenogastropoda Genus", "Calanoida Genus",
-             "Capitella sp.", "Capitellida Genus", "Chaetoceros Genus", 
-             "Clausia sp.", "Cyclopoida Genus", "Cylindrostoma cf.", 
-             "Dinophyceae Class", "Doris sp.", "Echinoidea Genus", 
-             "Enterogona Genus", "Eucarida Genus", "Eunicida Genus", 
-             "Gymnolaemata Class", "Heterobranchia Genus", "Holothuroidea Genus",
-             "Hydrozoa Class", "Labyrinthulomycetes Order", "Leptothecata Genus",
-             "Loxosomatidae Genus", "Macrostomida Genus", "Maxillopoda Class", 
-             "Monostilifera Genus", "Nemertean sp.", "Ochetostoma sp.",
-             "Ophiuroidea Genus", "Ostreoida Genus", "Palaeonemertea Genus", 
-             "Paleanotus sp.", "Peracarida Genus", "Phascolosomatiformes Genus", 
-             "Phyllochaetopterus sp.", "Phyllodocida Genus", 
-             "Poecilostomatoida Genus", "Polychaeta Class", "Polycladida Genus",
-             "Sabellida Genus", "Sabelliphilidae sp.", "Sagitta sp.", 
-             "Sessilia Genus", "Siphonophorae Genus", "Siphonostomatoida Genus",
-             "Spionida Genus", "Teleostei Genus", "Thalassionema Genus", 
-             "Veneroida Genus", "uncultured eukaryote", "uncultured marine")) 
+  filter(is_species_label(Species)) 
 
 #Remove non-species from SSU
 SSU_species_NMDS <- SSU_species_NMDS %>%
-  filter(!Species %in% 
-           c("Acanthometra sp.", "Actiniaria Genus", "Alcyonacea Genus", 
-             "Anthoathecata Genus", "Aspergillus Genus", 
-             "Bacillariophyceae Family", "Caenogastropoda Genus", 
-             "Calanoida Genus", "Catiniidae sp.", "Chaetoceros Genus",
-             "Chaetoceros sp.", "Coscinodiscus sp.", "Cyclopoida Genus",
-             "Diatomea Phylum", "Echiuroinea Genus", "Eucarida Genus", 
-             "Facetotecta sp.", "Gymnodoris sp.", "Harpacticoida Genus",
-             "Heterobranchia Genus", "Holothuroidea Genus", 
-             "Lecanoromycetes Class", "Lissomyema sp.", "Maxillopoda Class", 
-             "Mediophyceae Family", "Mediophyceae Genus", "Monostilifera Genus",
-             "Nematozoa Phylum", "Nemertean sp.", "Neoloricata Genus", 
-             "Ophiuroidea Genus", "Orbiniidae Genus", "Palaeonemertea Genus",
-             "Paleanotus sp.", "Phoroniformea Genus", "Phyllodocida Genus",
-             "Poecilostomatoida Genus", "Ptychoderidae Genus", 
-             "Sabellida Genus", "Sagitta sp.", "Siphonophorae Genus", 
-             "Spionida Genus", "Syndiniales Family", "Syndinium Genus", 
-             "Teleostei Genus", "Thalassionema sp.", "Veneroida Genus", 
-             "d  Eukaryota Kingdom", "uncultured eukaryote", "uncultured marine",
-             "uncultured metazoan", "uncultured Skeletonema", 
-             "Haplosporidian parasite"))
+  filter(is_species_label(Species))
 
 #Remove non-species from Leray
 Leray_species_NMDS <- Leray_species_NMDS %>%
-  filter(!Species %in% 
-           c("Acartia Genus", "Annelida Phylum", "Aphragmophora Order", 
-             "Arachnida Class", "Arthropoda Phylum", "Bivalvia Class", 
-             "Bougainvillia Genus", "Calanoida Order", "Capitella Genus", 
-             "Clausia Genus", "Corambe Genus", "Corycaeidae Family", 
-             "Ctenostomatida Order", "Cyclopoida Order", "Decapoda Order",
-             "Dinophyceae Class", "Echinodermata Phylum", 
-             "Ectinosomatidae Family", "Edwardsia Genus", "Edwardsiidae Family",
-             "Enteropneusta Class", "Eumida Genus", "Gastropoda Class", 
-             "Hematodinium Genus", "Hemioniscus Genus", "Heptacarpus Genus",
-             "Hexanauplia Class", "Hydrozoa Class", "Isopoda Order", 
-             "Leotiomycetes Class", "Leptogorgia Genus", "Leptothecata Order",
-             "Leuconidae Family", "Lichenoporidae Family", "Loxosomella Genus",
-             "Malacostraca Class", "Membranipora Genus", "Metazoa Kingdom",
-             "Microsetella Genus", "Mollusca Phylum", "Monostilifera Order",
-             "Nemertea Phylum", "Nicolea Genus", "Nitzschia Genus", 
-             "Ophiuroidea Class", "Ostrea Genus", "Ostreidae Family",
-             "Paracalanus Genus", "Pentamera Genus", "Phoronida Phylum", 
-             "Phoronis Genus", "Phoronopsis Genus", "Phyllodocidae Family",
-             "Pinnotheridae Family", "Poecilostomatoida Order", 
-             "Polychaeta Class", "Polycladida Order", "Polynoidae Family",
-             "Pontellidae Family", "Pseudoceros Genus", "Pseudocerotidae Family",
-             "Rhabditida Order", "Sabellariidae Family", "Solidobalanus Genus", 
-             "Spiochaetopterus Genus", "Tubulanus Genus", "Unassigned Kingdom",
-             "Carcinonemertes Genus"))
+  filter(is_species_label(Species))
 
 
 
@@ -11719,45 +12071,37 @@ nmds = metaMDS(m_com, distance = "bray")
 
     ## Square root transformation
     ## Wisconsin double standardization
-    ## Run 0 stress 0.1039427 
-    ## Run 1 stress 0.1037483 
+    ## Run 0 stress 0.0880552 
+    ## Run 1 stress 0.09231401 
+    ## Run 2 stress 0.08805512 
     ## ... New best solution
-    ## ... Procrustes: rmse 0.01448894  max resid 0.07326886 
-    ## Run 2 stress 0.1039361 
-    ## ... Procrustes: rmse 0.01478815  max resid 0.07387797 
-    ## Run 3 stress 0.1038635 
-    ## ... Procrustes: rmse 0.006009239  max resid 0.0401985 
-    ## Run 4 stress 0.1037483 
+    ## ... Procrustes: rmse 0.0001042926  max resid 0.0004145118 
+    ## ... Similar to previous best
+    ## Run 3 stress 0.09159955 
+    ## Run 4 stress 0.08963327 
+    ## Run 5 stress 0.08883008 
+    ## Run 6 stress 0.09002183 
+    ## Run 7 stress 0.08885205 
+    ## Run 8 stress 0.08858691 
+    ## Run 9 stress 0.09238324 
+    ## Run 10 stress 0.08892737 
+    ## Run 11 stress 0.09149477 
+    ## Run 12 stress 0.08815954 
+    ## ... Procrustes: rmse 0.02799523  max resid 0.190949 
+    ## Run 13 stress 0.08795508 
     ## ... New best solution
-    ## ... Procrustes: rmse 1.554911e-05  max resid 0.0001019786 
+    ## ... Procrustes: rmse 0.009008149  max resid 0.060442 
+    ## Run 14 stress 0.08852041 
+    ## Run 15 stress 0.08885169 
+    ## Run 16 stress 0.08815869 
+    ## ... Procrustes: rmse 0.02927815  max resid 0.1906417 
+    ## Run 17 stress 0.09008819 
+    ## Run 18 stress 0.08795532 
+    ## ... Procrustes: rmse 0.0001333638  max resid 0.0006947364 
     ## ... Similar to previous best
-    ## Run 5 stress 0.1037483 
-    ## ... Procrustes: rmse 1.125971e-05  max resid 5.205993e-05 
-    ## ... Similar to previous best
-    ## Run 6 stress 0.1112223 
-    ## Run 7 stress 0.103979 
-    ## ... Procrustes: rmse 0.007325274  max resid 0.04207214 
-    ## Run 8 stress 0.1111721 
-    ## Run 9 stress 0.1116852 
-    ## Run 10 stress 0.1039149 
-    ## ... Procrustes: rmse 0.007504546  max resid 0.04712517 
-    ## Run 11 stress 0.1112704 
-    ## Run 12 stress 0.1037888 
-    ## ... Procrustes: rmse 0.01805536  max resid 0.07729216 
-    ## Run 13 stress 0.104034 
-    ## ... Procrustes: rmse 0.008488026  max resid 0.04786917 
-    ## Run 14 stress 0.1111721 
-    ## Run 15 stress 0.1040007 
-    ## ... Procrustes: rmse 0.01371709  max resid 0.07334108 
-    ## Run 16 stress 0.1040384 
-    ## ... Procrustes: rmse 0.008590248  max resid 0.04791472 
-    ## Run 17 stress 0.1094932 
-    ## Run 18 stress 0.1038269 
-    ## ... Procrustes: rmse 0.002664362  max resid 0.01390112 
-    ## Run 19 stress 0.1037906 
-    ## ... Procrustes: rmse 0.01825622  max resid 0.07707395 
-    ## Run 20 stress 0.1101185 
-    ## *** Best solution repeated 2 times
+    ## Run 19 stress 0.09177387 
+    ## Run 20 stress 0.08873554 
+    ## *** Best solution repeated 1 times
 
 ``` r
 nmds
@@ -11773,10 +12117,10 @@ nmds
     ## Distance: bray 
     ## 
     ## Dimensions: 2 
-    ## Stress:     0.1037483 
+    ## Stress:     0.08795508 
     ## Stress type 1, weak ties
-    ## Best solution was repeated 2 times in 20 tries
-    ## The best solution was from try 4 (random start)
+    ## Best solution was repeated 1 time in 20 tries
+    ## The best solution was from try 13 (random start)
     ## Scaling: centring, PC rotation, halfchange scaling 
     ## Species: expanded scores based on 'wisconsin(sqrt(m_com))'
 
@@ -11804,13 +12148,13 @@ data.scores$Sample_number = marker_all_combined_species_wide$Sample_number
 head(data.scores)
 ```
 
-    ##         NMDS1      NMDS2 marker    Tank Sample_number
-    ## 1 -0.17956323  0.7337359    SSU Tank 57             1
-    ## 2 -0.05423969 -1.2269414 all18S Tank 57             1
-    ## 3 -0.11472890 -1.2024312 all18S Tank 57             2
-    ## 4 -0.89048053  0.9561473    SSU Tank 57             2
-    ## 5  1.27286342  0.4064840  Leray Tank 57             2
-    ## 6 -0.71876388  0.6007043    SSU Tank 57             3
+    ##        NMDS1      NMDS2 marker    Tank Sample_number
+    ## 1 -0.9547684  1.1381063 all18S Tank 57             1
+    ## 2 -0.8856353 -1.4107382    SSU Tank 57             1
+    ## 3 -0.1810460 -0.1903038 all18S Tank 57             2
+    ## 4 -1.4347717 -0.6085583    SSU Tank 57             2
+    ## 5  1.9141929 -0.8296233  Leray Tank 57             2
+    ## 6 -0.4688945  0.4945550 all18S Tank 57             3
 
 ``` r
 #Now plot the NMDS in ggplot2
@@ -11860,9 +12204,9 @@ adonis_result_species_all
     ## 
     ## adonis2(formula = m_com ~ marker, data = marker_all_combined_species_wide, method = "bray")
     ##          Df SumOfSqs      R2      F Pr(>F)    
-    ## Model     2  10.7737 0.58692 36.232  0.001 ***
-    ## Residual 51   7.5825 0.41308                  
-    ## Total    53  18.3562 1.00000                  
+    ## Model     2   8.6119 0.52008 27.633  0.001 ***
+    ## Residual 51   7.9471 0.47992                  
+    ## Total    53  16.5590 1.00000                  
     ## ---
     ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
@@ -12648,91 +12992,28 @@ Leray_species <- Leray_rare_ASV %>%
 ``` r
 #Remove 'Unassigned Kingdom' and similar, since these can't be accurately compared across datasets
 species_all18S_filt <- all18S_species %>%
-  filter(!Species %in% 
-           c("uncultured eukaryote", "uncultured marine")) 
+  filter(is_species_label(Species)) 
 
 species_SSU_filt <- SSU_species %>%
-  filter(!Species %in% 
-           c("d  Eukaryota Kingdom", "uncultured eukaryote", "uncultured marine",
-             "uncultured metazoan"))
+  filter(is_species_label(Species))
 
 species_Leray_filt <- Leray_species %>%
-  filter(!Species %in% 
-           c("Unassigned Kingdom"))
+  filter(is_species_label(Species))
 
 
 
 #Remove non species level assignments from the dataset
 #Remove non-species from all18S
 species_all18S_filt <- species_all18S_filt %>%
-  filter(!Species %in% 
-           c("Actiniaria Genus", "Anthoathecata Genus", "Aphragmophora Genus",
-             "Bivalvia Class", "Caenogastropoda Genus", "Calanoida Genus",
-             "Capitella sp.", "Capitellida Genus", "Chaetoceros Genus", 
-             "Clausia sp.", "Cyclopoida Genus", "Cylindrostoma cf.", 
-             "Dinophyceae Class", "Doris sp.", "Echinoidea Genus", 
-             "Enterogona Genus", "Eucarida Genus", "Eunicida Genus", 
-             "Gymnolaemata Class", "Heterobranchia Genus", "Holothuroidea Genus",
-             "Hydrozoa Class", "Labyrinthulomycetes Order", "Leptothecata Genus",
-             "Loxosomatidae Genus", "Macrostomida Genus", "Maxillopoda Class", 
-             "Monostilifera Genus", "Nemertean sp.", "Ochetostoma sp.",
-             "Ophiuroidea Genus", "Ostreoida Genus", "Palaeonemertea Genus", 
-             "Paleanotus sp.", "Peracarida Genus", "Phascolosomatiformes Genus", 
-             "Phyllochaetopterus sp.", "Phyllodocida Genus", 
-             "Poecilostomatoida Genus", "Polychaeta Class", "Polycladida Genus",
-             "Sabellida Genus", "Sabelliphilidae sp.", "Sagitta sp.", 
-             "Sessilia Genus", "Siphonophorae Genus", "Siphonostomatoida Genus",
-             "Spionida Genus", "Teleostei Genus", "Thalassionema Genus", 
-             "Veneroida Genus")) 
+  filter(is_species_label(Species)) 
 
 #Remove non-species from SSU
 species_SSU_filt <- species_SSU_filt %>%
-  filter(!Species %in% 
-           c("Acanthometra sp.", "Actiniaria Genus", "Alcyonacea Genus", 
-             "Anthoathecata Genus", "Aspergillus Genus", 
-             "Bacillariophyceae Family", "Caenogastropoda Genus", 
-             "Calanoida Genus", "Catiniidae sp.", "Chaetoceros Genus",
-             "Chaetoceros sp.", "Coscinodiscus sp.", "Cyclopoida Genus",
-             "Diatomea Phylum", "Echiuroinea Genus", "Eucarida Genus", 
-             "Facetotecta sp.", "Gymnodoris sp.", "Harpacticoida Genus",
-             "Heterobranchia Genus", "Holothuroidea Genus", 
-             "Lecanoromycetes Class", "Lissomyema sp.", "Maxillopoda Class", 
-             "Mediophyceae Family", "Mediophyceae Genus", "Monostilifera Genus",
-             "Nematozoa Phylum", "Nemertean sp.", "Neoloricata Genus", 
-             "Ophiuroidea Genus", "Orbiniidae Genus", "Palaeonemertea Genus",
-             "Paleanotus sp.", "Phoroniformea Genus", "Phyllodocida Genus",
-             "Poecilostomatoida Genus", "Ptychoderidae Genus", 
-             "Sabellida Genus", "Sagitta sp.", "Siphonophorae Genus", 
-             "Spionida Genus", "Syndiniales Family", "Syndinium Genus", 
-             "Teleostei Genus", "Thalassionema sp.", "Veneroida Genus",
-             "uncultured Skeletonema", "Haplosporidian parasite"))
+  filter(is_species_label(Species))
 
 #Remove non-species from Leray
 species_Leray_filt <- species_Leray_filt %>%
-  filter(!Species %in% 
-           c("Acartia Genus", "Annelida Phylum", "Aphragmophora Order", 
-             "Arachnida Class", "Arthropoda Phylum", "Bivalvia Class", 
-             "Bougainvillia Genus", "Calanoida Order", "Capitella Genus", 
-             "Clausia Genus", "Corambe Genus", "Corycaeidae Family", 
-             "Ctenostomatida Order", "Cyclopoida Order", "Decapoda Order",
-             "Dinophyceae Class", "Echinodermata Phylum", 
-             "Ectinosomatidae Family", "Edwardsia Genus", "Edwardsiidae Family",
-             "Enteropneusta Class", "Eumida Genus", "Gastropoda Class", 
-             "Hematodinium Genus", "Hemioniscus Genus", "Heptacarpus Genus",
-             "Hexanauplia Class", "Hydrozoa Class", "Isopoda Order", 
-             "Leotiomycetes Class", "Leptogorgia Genus", "Leptothecata Order",
-             "Leuconidae Family", "Lichenoporidae Family", "Loxosomella Genus",
-             "Malacostraca Class", "Membranipora Genus", "Metazoa Kingdom",
-             "Microsetella Genus", "Mollusca Phylum", "Monostilifera Order",
-             "Nemertea Phylum", "Nicolea Genus", "Nitzschia Genus", 
-             "Ophiuroidea Class", "Ostrea Genus", "Ostreidae Family",
-             "Paracalanus Genus", "Pentamera Genus", "Phoronida Phylum", 
-             "Phoronis Genus", "Phoronopsis Genus", "Phyllodocidae Family",
-             "Pinnotheridae Family", "Poecilostomatoida Order", 
-             "Polychaeta Class", "Polycladida Order", "Polynoidae Family",
-             "Pontellidae Family", "Pseudoceros Genus", "Pseudocerotidae Family",
-             "Rhabditida Order", "Sabellariidae Family", "Solidobalanus Genus", 
-             "Spiochaetopterus Genus", "Tubulanus Genus", "Carcinonemertes Genus"))
+  filter(is_species_label(Species))
 ```
 
 ## 13.1 Proportion of ASVs with a species-level assignment
@@ -12762,7 +13043,7 @@ knitr::kable(asv_assignment,
   kableExtra::kable_styling("striped")
 ```
 
-<table class="table table-striped" style="color: black; margin-left: auto; margin-right: auto;">
+<table class="table table-striped" style="margin-left: auto; margin-right: auto;">
 
 <caption>
 
@@ -12808,17 +13089,17 @@ all18S
 
 <td style="text-align:right;">
 
-1165
+324
 </td>
 
 <td style="text-align:right;">
 
-207
+91
 </td>
 
 <td style="text-align:right;">
 
-17.8
+28.1
 </td>
 
 </tr>
@@ -12986,7 +13267,7 @@ knitr::kable(table_S3, caption = "Table S3. Non-native species-level assignments
 
 <div style="border: 1px solid #ddd; padding: 5px; overflow-x: scroll; width:100%; ">
 
-<table class="table table-striped" style="color: black; margin-left: auto; margin-right: auto;">
+<table class="table table-striped" style="margin-left: auto; margin-right: auto;">
 
 <caption>
 
@@ -14992,229 +15273,37 @@ all18S
 
 <td style="text-align:left;">
 
-Arthropoda
+Annelida
 </td>
 
 <td style="text-align:left;">
 
-Maxillopoda
+Polychaeta
 </td>
 
 <td style="text-align:left;">
 
-Sessilia
+Phyllodocida
 </td>
 
 <td style="text-align:left;">
 
-Sessilia
+Phyllodocida
 </td>
 
 <td style="text-align:left;">
 
-Sessilia
+Phyllodocida
 </td>
 
 <td style="text-align:left;">
 
-Amphibalanus amphitrite
+Alitta succinea
 </td>
 
 <td style="text-align:left;">
 
-38a06d840bfcbac279d356fdff027ee5
-</td>
-
-<td style="text-align:right;">
-
-0.891
-</td>
-
-<td style="text-align:right;">
-
-3
-</td>
-
-<td style="text-align:right;">
-
-5
-</td>
-
-<td style="text-align:right;">
-
-1
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-all18S
-</td>
-
-<td style="text-align:left;">
-
-Arthropoda
-</td>
-
-<td style="text-align:left;">
-
-Maxillopoda
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Pseudodiaptomus marinus
-</td>
-
-<td style="text-align:left;">
-
-f3f9979a4cf7c7900d8822c1e5958dc1
-</td>
-
-<td style="text-align:right;">
-
-0.999
-</td>
-
-<td style="text-align:right;">
-
-140
-</td>
-
-<td style="text-align:right;">
-
-483
-</td>
-
-<td style="text-align:right;">
-
-1
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-all18S
-</td>
-
-<td style="text-align:left;">
-
-Arthropoda
-</td>
-
-<td style="text-align:left;">
-
-Maxillopoda
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Pseudodiaptomus marinus
-</td>
-
-<td style="text-align:left;">
-
-9e91f29a96632e07fd12c696465f7bf8
-</td>
-
-<td style="text-align:right;">
-
-0.999
-</td>
-
-<td style="text-align:right;">
-
-119
-</td>
-
-<td style="text-align:right;">
-
-265
-</td>
-
-<td style="text-align:right;">
-
-1
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-all18S
-</td>
-
-<td style="text-align:left;">
-
-Arthropoda
-</td>
-
-<td style="text-align:left;">
-
-Maxillopoda
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Pseudodiaptomus marinus
-</td>
-
-<td style="text-align:left;">
-
-0652e2623724bc806b6f743103992cb3
+c6425fc413c29acdec890311299a3163
 </td>
 
 <td style="text-align:right;">
@@ -15224,12 +15313,12 @@ Pseudodiaptomus marinus
 
 <td style="text-align:right;">
 
-73
+1
 </td>
 
 <td style="text-align:right;">
 
-243
+4
 </td>
 
 <td style="text-align:right;">
@@ -15248,1642 +15337,47 @@ all18S
 
 <td style="text-align:left;">
 
-Arthropoda
+Annelida
 </td>
 
 <td style="text-align:left;">
 
-Maxillopoda
+Polychaeta
 </td>
 
 <td style="text-align:left;">
 
-Calanoida
+Spionida
 </td>
 
 <td style="text-align:left;">
 
-Calanoida
+Spionida
 </td>
 
 <td style="text-align:left;">
 
-Calanoida
+Spionida
 </td>
 
 <td style="text-align:left;">
 
-Pseudodiaptomus marinus
+Boccardiella ligerica
 </td>
 
 <td style="text-align:left;">
 
-f887af34f5cb52d9fa5a7f6c3aa25fc1
+82335539ae280396d8ac9030e987eb9a
 </td>
 
 <td style="text-align:right;">
 
-0.995
+0.970
 </td>
 
 <td style="text-align:right;">
 
-65
-</td>
-
-<td style="text-align:right;">
-
-272
-</td>
-
-<td style="text-align:right;">
-
-1
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-all18S
-</td>
-
-<td style="text-align:left;">
-
-Arthropoda
-</td>
-
-<td style="text-align:left;">
-
-Maxillopoda
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Pseudodiaptomus marinus
-</td>
-
-<td style="text-align:left;">
-
-0180b2135d01de964e5691b79cb3dafb
-</td>
-
-<td style="text-align:right;">
-
-0.999
-</td>
-
-<td style="text-align:right;">
-
-64
-</td>
-
-<td style="text-align:right;">
-
-243
-</td>
-
-<td style="text-align:right;">
-
-1
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-all18S
-</td>
-
-<td style="text-align:left;">
-
-Arthropoda
-</td>
-
-<td style="text-align:left;">
-
-Maxillopoda
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Pseudodiaptomus marinus
-</td>
-
-<td style="text-align:left;">
-
-a9bf7838eb06da648280f22a68d47be5
-</td>
-
-<td style="text-align:right;">
-
-0.999
-</td>
-
-<td style="text-align:right;">
-
-60
-</td>
-
-<td style="text-align:right;">
-
-182
-</td>
-
-<td style="text-align:right;">
-
-1
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-all18S
-</td>
-
-<td style="text-align:left;">
-
-Arthropoda
-</td>
-
-<td style="text-align:left;">
-
-Maxillopoda
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Pseudodiaptomus marinus
-</td>
-
-<td style="text-align:left;">
-
-aece0f5b019fbb9e53e3d0c458f4047f
-</td>
-
-<td style="text-align:right;">
-
-0.999
-</td>
-
-<td style="text-align:right;">
-
-58
-</td>
-
-<td style="text-align:right;">
-
-265
-</td>
-
-<td style="text-align:right;">
-
-1
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-all18S
-</td>
-
-<td style="text-align:left;">
-
-Arthropoda
-</td>
-
-<td style="text-align:left;">
-
-Maxillopoda
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Pseudodiaptomus marinus
-</td>
-
-<td style="text-align:left;">
-
-4546db6d3ecf316f050397023a9e2277
-</td>
-
-<td style="text-align:right;">
-
-0.999
-</td>
-
-<td style="text-align:right;">
-
-53
-</td>
-
-<td style="text-align:right;">
-
-185
-</td>
-
-<td style="text-align:right;">
-
-1
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-all18S
-</td>
-
-<td style="text-align:left;">
-
-Arthropoda
-</td>
-
-<td style="text-align:left;">
-
-Maxillopoda
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Pseudodiaptomus marinus
-</td>
-
-<td style="text-align:left;">
-
-f19b2acd3136f993f45374553d0f3b10
-</td>
-
-<td style="text-align:right;">
-
-0.999
-</td>
-
-<td style="text-align:right;">
-
-47
-</td>
-
-<td style="text-align:right;">
-
-105
-</td>
-
-<td style="text-align:right;">
-
-1
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-all18S
-</td>
-
-<td style="text-align:left;">
-
-Arthropoda
-</td>
-
-<td style="text-align:left;">
-
-Maxillopoda
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Pseudodiaptomus marinus
-</td>
-
-<td style="text-align:left;">
-
-2979f27477eb633bf37d112fa88e1208
-</td>
-
-<td style="text-align:right;">
-
-0.995
-</td>
-
-<td style="text-align:right;">
-
-43
-</td>
-
-<td style="text-align:right;">
-
-164
-</td>
-
-<td style="text-align:right;">
-
-1
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-all18S
-</td>
-
-<td style="text-align:left;">
-
-Arthropoda
-</td>
-
-<td style="text-align:left;">
-
-Maxillopoda
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Pseudodiaptomus marinus
-</td>
-
-<td style="text-align:left;">
-
-9ca1f7ff55ad68b001195a483308b341
-</td>
-
-<td style="text-align:right;">
-
-1.000
-</td>
-
-<td style="text-align:right;">
-
-43
-</td>
-
-<td style="text-align:right;">
-
-89
-</td>
-
-<td style="text-align:right;">
-
-1
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-all18S
-</td>
-
-<td style="text-align:left;">
-
-Arthropoda
-</td>
-
-<td style="text-align:left;">
-
-Maxillopoda
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Pseudodiaptomus marinus
-</td>
-
-<td style="text-align:left;">
-
-a91356030345b9ec76f5e7cfb70b274d
-</td>
-
-<td style="text-align:right;">
-
-0.995
-</td>
-
-<td style="text-align:right;">
-
-41
-</td>
-
-<td style="text-align:right;">
-
-160
-</td>
-
-<td style="text-align:right;">
-
-1
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-all18S
-</td>
-
-<td style="text-align:left;">
-
-Arthropoda
-</td>
-
-<td style="text-align:left;">
-
-Maxillopoda
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Pseudodiaptomus marinus
-</td>
-
-<td style="text-align:left;">
-
-f4d783161ccddc511cd4b226fbdce65d
-</td>
-
-<td style="text-align:right;">
-
-0.996
-</td>
-
-<td style="text-align:right;">
-
-41
-</td>
-
-<td style="text-align:right;">
-
-102
-</td>
-
-<td style="text-align:right;">
-
-1
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-all18S
-</td>
-
-<td style="text-align:left;">
-
-Arthropoda
-</td>
-
-<td style="text-align:left;">
-
-Maxillopoda
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Pseudodiaptomus marinus
-</td>
-
-<td style="text-align:left;">
-
-2e457db0b38f1fed24c32e157a735d81
-</td>
-
-<td style="text-align:right;">
-
-0.995
-</td>
-
-<td style="text-align:right;">
-
-40
-</td>
-
-<td style="text-align:right;">
-
-100
-</td>
-
-<td style="text-align:right;">
-
-1
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-all18S
-</td>
-
-<td style="text-align:left;">
-
-Arthropoda
-</td>
-
-<td style="text-align:left;">
-
-Maxillopoda
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Pseudodiaptomus marinus
-</td>
-
-<td style="text-align:left;">
-
-29dcc432ddf53f81f37de3cfe6c7e8cf
-</td>
-
-<td style="text-align:right;">
-
-0.979
-</td>
-
-<td style="text-align:right;">
-
-36
-</td>
-
-<td style="text-align:right;">
-
-118
-</td>
-
-<td style="text-align:right;">
-
-1
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-all18S
-</td>
-
-<td style="text-align:left;">
-
-Arthropoda
-</td>
-
-<td style="text-align:left;">
-
-Maxillopoda
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Pseudodiaptomus marinus
-</td>
-
-<td style="text-align:left;">
-
-335a57eead236ad08abc6a44a1ddf880
-</td>
-
-<td style="text-align:right;">
-
-0.998
-</td>
-
-<td style="text-align:right;">
-
-36
-</td>
-
-<td style="text-align:right;">
-
-96
-</td>
-
-<td style="text-align:right;">
-
-1
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-all18S
-</td>
-
-<td style="text-align:left;">
-
-Arthropoda
-</td>
-
-<td style="text-align:left;">
-
-Maxillopoda
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Pseudodiaptomus marinus
-</td>
-
-<td style="text-align:left;">
-
-f73965f5bce9b7260e29537bd1b010d1
-</td>
-
-<td style="text-align:right;">
-
-0.999
-</td>
-
-<td style="text-align:right;">
-
-36
-</td>
-
-<td style="text-align:right;">
-
-129
-</td>
-
-<td style="text-align:right;">
-
-1
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-all18S
-</td>
-
-<td style="text-align:left;">
-
-Arthropoda
-</td>
-
-<td style="text-align:left;">
-
-Maxillopoda
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Pseudodiaptomus marinus
-</td>
-
-<td style="text-align:left;">
-
-e44092ebf1f0d1a4ed90f0fc90d12136
-</td>
-
-<td style="text-align:right;">
-
-0.999
-</td>
-
-<td style="text-align:right;">
-
-34
-</td>
-
-<td style="text-align:right;">
-
-184
-</td>
-
-<td style="text-align:right;">
-
-1
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-all18S
-</td>
-
-<td style="text-align:left;">
-
-Arthropoda
-</td>
-
-<td style="text-align:left;">
-
-Maxillopoda
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Pseudodiaptomus marinus
-</td>
-
-<td style="text-align:left;">
-
-eeac049acaffaedbb0d8ee1b6325dca7
-</td>
-
-<td style="text-align:right;">
-
-0.999
-</td>
-
-<td style="text-align:right;">
-
-33
-</td>
-
-<td style="text-align:right;">
-
-116
-</td>
-
-<td style="text-align:right;">
-
-1
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-all18S
-</td>
-
-<td style="text-align:left;">
-
-Arthropoda
-</td>
-
-<td style="text-align:left;">
-
-Maxillopoda
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Pseudodiaptomus marinus
-</td>
-
-<td style="text-align:left;">
-
-fb544fb32abbe5a5e24512e259a37b4c
-</td>
-
-<td style="text-align:right;">
-
-0.998
-</td>
-
-<td style="text-align:right;">
-
-30
-</td>
-
-<td style="text-align:right;">
-
-59
-</td>
-
-<td style="text-align:right;">
-
-1
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-all18S
-</td>
-
-<td style="text-align:left;">
-
-Arthropoda
-</td>
-
-<td style="text-align:left;">
-
-Maxillopoda
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Pseudodiaptomus marinus
-</td>
-
-<td style="text-align:left;">
-
-8e385c77f19c659b6616b2aa2b78b80b
-</td>
-
-<td style="text-align:right;">
-
-0.995
-</td>
-
-<td style="text-align:right;">
-
-29
-</td>
-
-<td style="text-align:right;">
-
-70
-</td>
-
-<td style="text-align:right;">
-
-1
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-all18S
-</td>
-
-<td style="text-align:left;">
-
-Arthropoda
-</td>
-
-<td style="text-align:left;">
-
-Maxillopoda
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Pseudodiaptomus marinus
-</td>
-
-<td style="text-align:left;">
-
-87c3c333e402a85dd54d108e1bf60c48
-</td>
-
-<td style="text-align:right;">
-
-0.999
-</td>
-
-<td style="text-align:right;">
-
-28
-</td>
-
-<td style="text-align:right;">
-
-87
-</td>
-
-<td style="text-align:right;">
-
-1
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-all18S
-</td>
-
-<td style="text-align:left;">
-
-Arthropoda
-</td>
-
-<td style="text-align:left;">
-
-Maxillopoda
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Pseudodiaptomus marinus
-</td>
-
-<td style="text-align:left;">
-
-3ccc553f6b0d67cc064f02162e33f83a
-</td>
-
-<td style="text-align:right;">
-
-0.999
-</td>
-
-<td style="text-align:right;">
-
-27
-</td>
-
-<td style="text-align:right;">
-
-82
-</td>
-
-<td style="text-align:right;">
-
-1
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-all18S
-</td>
-
-<td style="text-align:left;">
-
-Arthropoda
-</td>
-
-<td style="text-align:left;">
-
-Maxillopoda
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Pseudodiaptomus marinus
-</td>
-
-<td style="text-align:left;">
-
-c573c0d0c540b19f42e4b19aeb73a752
-</td>
-
-<td style="text-align:right;">
-
-0.999
-</td>
-
-<td style="text-align:right;">
-
-27
-</td>
-
-<td style="text-align:right;">
-
-106
-</td>
-
-<td style="text-align:right;">
-
-1
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-all18S
-</td>
-
-<td style="text-align:left;">
-
-Arthropoda
-</td>
-
-<td style="text-align:left;">
-
-Maxillopoda
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Pseudodiaptomus marinus
-</td>
-
-<td style="text-align:left;">
-
-565e81d4d38da8a44c3fa47dd7941a62
-</td>
-
-<td style="text-align:right;">
-
-0.999
-</td>
-
-<td style="text-align:right;">
-
-25
-</td>
-
-<td style="text-align:right;">
-
-84
-</td>
-
-<td style="text-align:right;">
-
-1
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-all18S
-</td>
-
-<td style="text-align:left;">
-
-Arthropoda
-</td>
-
-<td style="text-align:left;">
-
-Maxillopoda
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Pseudodiaptomus marinus
-</td>
-
-<td style="text-align:left;">
-
-63c608a831c64b5279e607cdfeee09c4
-</td>
-
-<td style="text-align:right;">
-
-0.996
-</td>
-
-<td style="text-align:right;">
-
-24
-</td>
-
-<td style="text-align:right;">
-
-62
-</td>
-
-<td style="text-align:right;">
-
-1
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-all18S
-</td>
-
-<td style="text-align:left;">
-
-Arthropoda
-</td>
-
-<td style="text-align:left;">
-
-Maxillopoda
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Pseudodiaptomus marinus
-</td>
-
-<td style="text-align:left;">
-
-cfb2af6aba7dc9d07c4c3fe090a028cc
-</td>
-
-<td style="text-align:right;">
-
-0.996
-</td>
-
-<td style="text-align:right;">
-
-21
-</td>
-
-<td style="text-align:right;">
-
-45
-</td>
-
-<td style="text-align:right;">
-
-1
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-all18S
-</td>
-
-<td style="text-align:left;">
-
-Arthropoda
-</td>
-
-<td style="text-align:left;">
-
-Maxillopoda
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Pseudodiaptomus marinus
-</td>
-
-<td style="text-align:left;">
-
-2b33a3a7845f38169e2bc8d70031907d
-</td>
-
-<td style="text-align:right;">
-
-0.996
-</td>
-
-<td style="text-align:right;">
-
-19
-</td>
-
-<td style="text-align:right;">
-
-91
-</td>
-
-<td style="text-align:right;">
-
-1
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-all18S
-</td>
-
-<td style="text-align:left;">
-
-Arthropoda
-</td>
-
-<td style="text-align:left;">
-
-Maxillopoda
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Pseudodiaptomus marinus
-</td>
-
-<td style="text-align:left;">
-
-cf283decc12ea8e6124ea6eaed05fbb4
-</td>
-
-<td style="text-align:right;">
-
-0.999
+7
 </td>
 
 <td style="text-align:right;">
@@ -16893,11 +15387,6 @@ cf283decc12ea8e6124ea6eaed05fbb4
 
 <td style="text-align:right;">
 
-62
-</td>
-
-<td style="text-align:right;">
-
 1
 </td>
 
@@ -16942,27 +15431,27 @@ Pseudodiaptomus marinus
 
 <td style="text-align:left;">
 
-b3c1abd4aee19c7d207bf87bf38dc8b0
+4e8872d7a9ff460dd4d6a877d94ce5b0
 </td>
 
 <td style="text-align:right;">
 
-0.985
+1.000
 </td>
 
 <td style="text-align:right;">
 
-15
+967
 </td>
 
 <td style="text-align:right;">
 
-44
+3721
 </td>
 
 <td style="text-align:right;">
 
-1
+19
 </td>
 
 </tr>
@@ -17006,27 +15495,27 @@ Pseudodiaptomus marinus
 
 <td style="text-align:left;">
 
-39566213331888538ddc5459d613ac9d
+dd58485362481c6d79884ca52da59c24
 </td>
 
 <td style="text-align:right;">
 
-0.999
+1.000
 </td>
 
 <td style="text-align:right;">
 
-13
+486
 </td>
 
 <td style="text-align:right;">
 
-33
+1852
 </td>
 
 <td style="text-align:right;">
 
-1
+17
 </td>
 
 </tr>
@@ -17070,12 +15559,22 @@ Pseudodiaptomus marinus
 
 <td style="text-align:left;">
 
-1e50d92d032c2d145dae37b8773f64b0
+30a8573fa531914747aa524d6dd95da8
 </td>
 
 <td style="text-align:right;">
 
-0.984
+1.000
+</td>
+
+<td style="text-align:right;">
+
+193
+</td>
+
+<td style="text-align:right;">
+
+674
 </td>
 
 <td style="text-align:right;">
@@ -17083,14 +15582,68 @@ Pseudodiaptomus marinus
 10
 </td>
 
-<td style="text-align:right;">
+</tr>
 
-45
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:left;">
+
+Bryozoa
+</td>
+
+<td style="text-align:left;">
+
+Gymnolaemata
+</td>
+
+<td style="text-align:left;">
+
+Ctenostomatida
+</td>
+
+<td style="text-align:left;">
+
+Ctenostomatida
+</td>
+
+<td style="text-align:left;">
+
+Ctenostomatida
+</td>
+
+<td style="text-align:left;">
+
+Anguinella palmata
+</td>
+
+<td style="text-align:left;">
+
+626c3d8711ba94345133c2c350ecf6a5
 </td>
 
 <td style="text-align:right;">
 
-1
+0.752
+</td>
+
+<td style="text-align:right;">
+
+6
+</td>
+
+<td style="text-align:right;">
+
+22
+</td>
+
+<td style="text-align:right;">
+
+2
 </td>
 
 </tr>
@@ -17104,249 +15657,57 @@ all18S
 
 <td style="text-align:left;">
 
-Arthropoda
+Chordata
 </td>
 
 <td style="text-align:left;">
 
-Maxillopoda
+Ascidiacea
 </td>
 
 <td style="text-align:left;">
 
-Calanoida
+Enterogona
 </td>
 
 <td style="text-align:left;">
 
-Calanoida
+Enterogona
 </td>
 
 <td style="text-align:left;">
 
-Calanoida
+Enterogona
 </td>
 
 <td style="text-align:left;">
 
-Pseudodiaptomus marinus
+Ciona intestinalis
 </td>
 
 <td style="text-align:left;">
 
-9e865ba5700a5defff8a860c01ebed17
+18d4176af67f063b92551d75142badaa
 </td>
 
 <td style="text-align:right;">
 
-0.999
+0.849
 </td>
 
 <td style="text-align:right;">
 
-9
+46
 </td>
 
 <td style="text-align:right;">
 
-30
+132
 </td>
 
 <td style="text-align:right;">
 
-1
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-all18S
-</td>
-
-<td style="text-align:left;">
-
-Arthropoda
-</td>
-
-<td style="text-align:left;">
-
-Maxillopoda
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Pseudodiaptomus marinus
-</td>
-
-<td style="text-align:left;">
-
-939632f0297b2ecb7b494c93a6c0c15a
-</td>
-
-<td style="text-align:right;">
-
-0.995
-</td>
-
-<td style="text-align:right;">
-
-8
-</td>
-
-<td style="text-align:right;">
-
-32
-</td>
-
-<td style="text-align:right;">
-
-1
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-all18S
-</td>
-
-<td style="text-align:left;">
-
-Arthropoda
-</td>
-
-<td style="text-align:left;">
-
-Maxillopoda
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Pseudodiaptomus marinus
-</td>
-
-<td style="text-align:left;">
-
-a4393809a9476fc5282976dcb9a34cec
-</td>
-
-<td style="text-align:right;">
-
-0.985
-</td>
-
-<td style="text-align:right;">
-
-8
-</td>
-
-<td style="text-align:right;">
-
-30
-</td>
-
-<td style="text-align:right;">
-
-1
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-all18S
-</td>
-
-<td style="text-align:left;">
-
-Arthropoda
-</td>
-
-<td style="text-align:left;">
-
-Maxillopoda
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Calanoida
-</td>
-
-<td style="text-align:left;">
-
-Pseudodiaptomus marinus
-</td>
-
-<td style="text-align:left;">
-
-e34e4ca60b439356157d3cd121337c5f
-</td>
-
-<td style="text-align:right;">
-
-0.996
-</td>
-
-<td style="text-align:right;">
-
-8
-</td>
-
-<td style="text-align:right;">
-
-53
-</td>
-
-<td style="text-align:right;">
-
-1
+3
 </td>
 
 </tr>
@@ -17376,7 +15737,7 @@ knitr::kable(table_S3_species, caption = "Non-native species per marker (basis f
   kableExtra::kable_styling("striped")
 ```
 
-<table class="table table-striped" style="color: black; margin-left: auto; margin-right: auto;">
+<table class="table table-striped" style="margin-left: auto; margin-right: auto;">
 
 <caption>
 
@@ -18133,12 +16494,12 @@ all18S
 
 <td style="text-align:left;">
 
-Arthropoda
+Annelida
 </td>
 
 <td style="text-align:left;">
 
-Amphibalanus amphitrite
+Alitta succinea
 </td>
 
 <td style="text-align:right;">
@@ -18148,22 +16509,71 @@ Amphibalanus amphitrite
 
 <td style="text-align:right;">
 
-0.891
+1.000
 </td>
 
 <td style="text-align:right;">
 
-0.891
+1.000
 </td>
 
 <td style="text-align:right;">
 
-3
+1
 </td>
 
 <td style="text-align:right;">
 
-5
+4
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:left;">
+
+Annelida
+</td>
+
+<td style="text-align:left;">
+
+Boccardiella ligerica
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+<td style="text-align:right;">
+
+0.970
+</td>
+
+<td style="text-align:right;">
+
+0.970
+</td>
+
+<td style="text-align:right;">
+
+7
+</td>
+
+<td style="text-align:right;">
+
+17
 </td>
 
 <td style="text-align:right;">
@@ -18192,12 +16602,7 @@ Pseudodiaptomus marinus
 
 <td style="text-align:right;">
 
-36
-</td>
-
-<td style="text-align:right;">
-
-0.979
+3
 </td>
 
 <td style="text-align:right;">
@@ -18207,17 +16612,120 @@ Pseudodiaptomus marinus
 
 <td style="text-align:right;">
 
-1380
+1.000
 </td>
 
 <td style="text-align:right;">
 
-4516
+1646
+</td>
+
+<td style="text-align:right;">
+
+6247
+</td>
+
+<td style="text-align:right;">
+
+19
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:left;">
+
+Bryozoa
+</td>
+
+<td style="text-align:left;">
+
+Anguinella palmata
 </td>
 
 <td style="text-align:right;">
 
 1
+</td>
+
+<td style="text-align:right;">
+
+0.752
+</td>
+
+<td style="text-align:right;">
+
+0.752
+</td>
+
+<td style="text-align:right;">
+
+6
+</td>
+
+<td style="text-align:right;">
+
+22
+</td>
+
+<td style="text-align:right;">
+
+2
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+all18S
+</td>
+
+<td style="text-align:left;">
+
+Chordata
+</td>
+
+<td style="text-align:left;">
+
+Ciona intestinalis
+</td>
+
+<td style="text-align:right;">
+
+1
+</td>
+
+<td style="text-align:right;">
+
+0.849
+</td>
+
+<td style="text-align:right;">
+
+0.849
+</td>
+
+<td style="text-align:right;">
+
+46
+</td>
+
+<td style="text-align:right;">
+
+132
+</td>
+
+<td style="text-align:right;">
+
+3
 </td>
 
 </tr>
@@ -18241,12 +16749,12 @@ cat("Table 5 (recomputed):
 
     ## Table 5 (recomputed):
 
-    ##       Phylum COI SSU all18S
-    ## 1   Annelida   3   0      0
-    ## 2 Arthropoda   3   1      2
-    ## 3    Bryozoa   1   1      0
-    ## 4   Chordata   1   1      0
-    ## 5   Mollusca   2   1      0
+    ##       Phylum COI all18S SSU
+    ## 1   Annelida   3      2   0
+    ## 2 Arthropoda   3      1   1
+    ## 3    Bryozoa   1      1   1
+    ## 4   Chordata   1      1   1
+    ## 5   Mollusca   2      0   1
 
 ``` r
 cat("
@@ -18266,7 +16774,7 @@ print(table_S3_species %>% dplyr::count(Marker, name = "Species"))
     ##   <chr>    <int>
     ## 1 COI         10
     ## 2 SSU          4
-    ## 3 all18S       2
+    ## 3 all18S       5
 
 ``` r
 cat("
@@ -18276,7 +16784,7 @@ Unique non-native species across all markers:",
 ```
 
     ## 
-    ## Unique non-native species across all markers: 13
+    ## Unique non-native species across all markers: 15
 
 ``` r
 cat("Species detected by more than one marker:
@@ -18289,11 +16797,12 @@ cat("Species detected by more than one marker:
 print(table_S3_species %>% dplyr::count(Species, name = "n_markers") %>% dplyr::filter(n_markers > 1))
 ```
 
-    ## # A tibble: 2 × 2
+    ## # A tibble: 3 × 2
     ##   Species                 n_markers
     ##   <chr>                       <int>
-    ## 1 Amphibalanus amphitrite         2
-    ## 2 Pseudodiaptomus marinus         3
+    ## 1 Anguinella palmata              2
+    ## 2 Ciona intestinalis              2
+    ## 3 Pseudodiaptomus marinus         3
 
 # 16 Table 4
 
@@ -18370,7 +16879,7 @@ knitr::kable(table4,
   kableExtra::kable_styling("striped")
 ```
 
-<table class="table table-striped" style="color: black; margin-left: auto; margin-right: auto;">
+<table class="table table-striped" style="margin-left: auto; margin-right: auto;">
 
 <caption>
 
@@ -18438,7 +16947,7 @@ Amoebozoa
 
     <td style="text-align:left;">
 
-    7
+    19
     </td>
 
     <td style="text-align:left;">
@@ -18462,7 +16971,7 @@ Amoebozoa
 
     <td style="text-align:left;">
 
-    11
+    21
     </td>
 
     <td style="text-align:left;">
@@ -18531,7 +17040,7 @@ Amoebozoa
 
           <td style="text-align:left;">
 
-          1
+          0
           </td>
 
           <td style="text-align:left;">
@@ -18553,7 +17062,7 @@ Amoebozoa
 
               <td style="text-align:left;">
 
-              1
+              2
               </td>
 
               <td style="text-align:left;">
@@ -18577,7 +17086,7 @@ Amoebozoa
 
               <td style="text-align:left;">
 
-              2
+              1
               </td>
 
               <td style="text-align:left;">
@@ -18624,7 +17133,7 @@ Amoebozoa
 
                 <td style="text-align:left;">
 
-                0
+                2
                 </td>
 
                 <td style="text-align:left;">
@@ -18643,7 +17152,7 @@ Amoebozoa
 
                 <td style="text-align:left;">
 
-                Cnidaria
+                Ciliophora
                 </td>
 
                 <td style="text-align:left;">
@@ -18653,35 +17162,35 @@ Amoebozoa
 
                 <td style="text-align:left;">
 
-                2
-                </td>
-
-                <td style="text-align:left;">
-
-                5
-                </td>
-
-                </tr>
-
-                <tr>
-
-                <td style="text-align:left;">
-
-                Diatomea
-                </td>
-
-                <td style="text-align:left;">
-
                 - </td>
 
                   <td style="text-align:left;">
 
-                  0
-                  </td>
-
-                  <td style="text-align:left;">
-
                   - </td>
+
+                    </tr>
+
+                    <tr>
+
+                    <td style="text-align:left;">
+
+                    Cnidaria
+                    </td>
+
+                    <td style="text-align:left;">
+
+                    3
+                    </td>
+
+                    <td style="text-align:left;">
+
+                    2
+                    </td>
+
+                    <td style="text-align:left;">
+
+                    5
+                    </td>
 
                     </tr>
 
@@ -18694,7 +17203,7 @@ Amoebozoa
 
                     <td style="text-align:left;">
 
-                    0
+                    1
                     </td>
 
                     <td style="text-align:left;">
@@ -18765,6 +17274,54 @@ Amoebozoa
 
                       <td style="text-align:left;">
 
+                      1
+                      </td>
+
+                      <td style="text-align:left;">
+
+                      0
+                      </td>
+
+                      <td style="text-align:left;">
+
+                      0
+                      </td>
+
+                      </tr>
+
+                      <tr>
+
+                      <td style="text-align:left;">
+
+                      Heterokontophyta
+                      </td>
+
+                      <td style="text-align:left;">
+
+                      10
+                      </td>
+
+                      <td style="text-align:left;">
+
+                      7
+                      </td>
+
+                      <td style="text-align:left;">
+
+                      4
+                      </td>
+
+                      </tr>
+
+                      <tr>
+
+                      <td style="text-align:left;">
+
+                      Holozoa
+                      </td>
+
+                      <td style="text-align:left;">
+
                       - </td>
 
                         <td style="text-align:left;">
@@ -18774,45 +17331,16 @@ Amoebozoa
 
                         <td style="text-align:left;">
 
-                        0
-                        </td>
-
-                        </tr>
-
-                        <tr>
-
-                        <td style="text-align:left;">
-
-                        Heterokontophyta
-                        </td>
-
-                        <td style="text-align:left;">
-
-                        9
-                        </td>
-
-                        <td style="text-align:left;">
-
-                        7
-                        </td>
-
-                        <td style="text-align:left;">
-
-                        4
-                        </td>
-
-                        </tr>
-
-                        <tr>
-
-                        <td style="text-align:left;">
-
-                        Holozoa
-                        </td>
-
-                        <td style="text-align:left;">
-
                         - </td>
+
+                          </tr>
+
+                          <tr>
+
+                          <td style="text-align:left;">
+
+                          Labyrinthulomycetes
+                          </td>
 
                           <td style="text-align:left;">
 
@@ -18823,50 +17351,127 @@ Amoebozoa
 
                           - </td>
 
-                            </tr>
-
-                            <tr>
-
-                            <td style="text-align:left;">
-
-                            Labyrinthulomycetes
-                            </td>
-
-                            <td style="text-align:left;">
-
-                            0
-                            </td>
-
                             <td style="text-align:left;">
 
                             - </td>
+
+                              </tr>
+
+                              <tr>
+
+                              <td style="text-align:left;">
+
+                              Mollusca
+                              </td>
+
+                              <td style="text-align:left;">
+
+                              8
+                              </td>
+
+                              <td style="text-align:left;">
+
+                              12
+                              </td>
+
+                              <td style="text-align:left;">
+
+                              33
+                              </td>
+
+                              </tr>
+
+                              <tr>
+
+                              <td style="text-align:left;">
+
+                              Myzozoa
+                              </td>
+
+                              <td style="text-align:left;">
+
+                              2
+                              </td>
+
+                              <td style="text-align:left;">
+
+                              1
+                              </td>
+
+                              <td style="text-align:left;">
+
+                              0
+                              </td>
+
+                              </tr>
+
+                              <tr>
+
+                              <td style="text-align:left;">
+
+                              Nematoda
+                              </td>
+
+                              <td style="text-align:left;">
+
+                              1
+                              </td>
+
+                              <td style="text-align:left;">
+
+                              0
+                              </td>
+
+                              <td style="text-align:left;">
+
+                              0
+                              </td>
+
+                              </tr>
+
+                              <tr>
+
+                              <td style="text-align:left;">
+
+                              Nemertea
+                              </td>
+
+                              <td style="text-align:left;">
+
+                              2
+                              </td>
+
+                              <td style="text-align:left;">
+
+                              1
+                              </td>
+
+                              <td style="text-align:left;">
+
+                              1
+                              </td>
+
+                              </tr>
+
+                              <tr>
+
+                              <td style="text-align:left;">
+
+                              Ochrophyta
+                              </td>
 
                               <td style="text-align:left;">
 
                               - </td>
 
-                                </tr>
-
-                                <tr>
-
                                 <td style="text-align:left;">
 
-                                Mollusca
+                                1
                                 </td>
 
                                 <td style="text-align:left;">
 
-                                5
-                                </td>
-
-                                <td style="text-align:left;">
-
-                                12
-                                </td>
-
-                                <td style="text-align:left;">
-
-                                33
+                                1
                                 </td>
 
                                 </tr>
@@ -18875,79 +17480,12 @@ Amoebozoa
 
                                 <td style="text-align:left;">
 
-                                Myzozoa
+                                Oomycota
                                 </td>
 
                                 <td style="text-align:left;">
 
                                 0
-                                </td>
-
-                                <td style="text-align:left;">
-
-                                1
-                                </td>
-
-                                <td style="text-align:left;">
-
-                                0
-                                </td>
-
-                                </tr>
-
-                                <tr>
-
-                                <td style="text-align:left;">
-
-                                Nematoda
-                                </td>
-
-                                <td style="text-align:left;">
-
-                                1
-                                </td>
-
-                                <td style="text-align:left;">
-
-                                0
-                                </td>
-
-                                <td style="text-align:left;">
-
-                                0
-                                </td>
-
-                                </tr>
-
-                                <tr>
-
-                                <td style="text-align:left;">
-
-                                Nemertea
-                                </td>
-
-                                <td style="text-align:left;">
-
-                                1
-                                </td>
-
-                                <td style="text-align:left;">
-
-                                1
-                                </td>
-
-                                <td style="text-align:left;">
-
-                                1
-                                </td>
-
-                                </tr>
-
-                                <tr>
-
-                                <td style="text-align:left;">
-
-                                Ochrophyta
                                 </td>
 
                                 <td style="text-align:left;">
@@ -18956,26 +17494,21 @@ Amoebozoa
 
                                   <td style="text-align:left;">
 
-                                  1
-                                  </td>
-
-                                  <td style="text-align:left;">
-
-                                  1
-                                  </td>
-
-                                  </tr>
-
-                                  <tr>
-
-                                  <td style="text-align:left;">
-
-                                  Phoronida
-                                  </td>
-
-                                  <td style="text-align:left;">
-
                                   - </td>
+
+                                    </tr>
+
+                                    <tr>
+
+                                    <td style="text-align:left;">
+
+                                    Phoronida
+                                    </td>
+
+                                    <td style="text-align:left;">
+
+                                    0
+                                    </td>
 
                                     <td style="text-align:left;">
 
@@ -18998,7 +17531,7 @@ Amoebozoa
 
                                     <td style="text-align:left;">
 
-                                    2
+                                    3
                                     </td>
 
                                     <td style="text-align:left;">
@@ -19022,25 +17555,30 @@ Amoebozoa
 
                                     <td style="text-align:left;">
 
+                                    0
+                                    </td>
+
+                                    <td style="text-align:left;">
+
+                                    0
+                                    </td>
+
+                                    <td style="text-align:left;">
+
                                     - </td>
+
+                                      </tr>
+
+                                      <tr>
 
                                       <td style="text-align:left;">
 
-                                      0
+                                      Rhodophyta
                                       </td>
 
                                       <td style="text-align:left;">
 
                                       - </td>
-
-                                        </tr>
-
-                                        <tr>
-
-                                        <td style="text-align:left;">
-
-                                        Rhodophyta
-                                        </td>
 
                                         <td style="text-align:left;">
 
@@ -19048,42 +17586,38 @@ Amoebozoa
 
                                           <td style="text-align:left;">
 
-                                          - </td>
+                                          1
+                                          </td>
 
-                                            <td style="text-align:left;">
+                                          </tr>
 
-                                            1
-                                            </td>
+                                          <tr>
 
-                                            </tr>
+                                          <td style="text-align:left;">
 
-                                            <tr>
+                                          Total
+                                          </td>
 
-                                            <td style="text-align:left;">
+                                          <td style="text-align:left;">
 
-                                            Total
-                                            </td>
+                                          77
+                                          </td>
 
-                                            <td style="text-align:left;">
+                                          <td style="text-align:left;">
 
-                                            41
-                                            </td>
+                                          61
+                                          </td>
 
-                                            <td style="text-align:left;">
+                                          <td style="text-align:left;">
 
-                                            61
-                                            </td>
+                                          107
+                                          </td>
 
-                                            <td style="text-align:left;">
+                                          </tr>
 
-                                            107
-                                            </td>
+                                          </tbody>
 
-                                            </tr>
-
-                                            </tbody>
-
-                                            </table>
+                                          </table>
 
 ``` r
 write.csv(table4, "R output/table4_species_per_phylum.csv", row.names = FALSE)
@@ -19094,7 +17628,7 @@ cat("\nPhyla in table:", nrow(table4_wide), "\n")
 ```
 
     ## 
-    ## Phyla in table: 28
+    ## Phyla in table: 29
 
 ``` r
 cat("Per-marker totals:\n")
@@ -19107,7 +17641,7 @@ print(as.data.frame(table4_totals))
 ```
 
     ##   COI SSU all18S Phylum
-    ## 1 107  61     41  Total
+    ## 1 107  61     77  Total
 
 ``` r
 cat("\nUnique species across markers (union):",
@@ -19117,7 +17651,7 @@ cat("\nUnique species across markers (union):",
 ```
 
     ## 
-    ## Unique species across markers (union): 183
+    ## Unique species across markers (union): 212
 
 ``` r
 cat("Species shared by all three markers:",
@@ -19261,7 +17795,7 @@ the README.
 cat("Knit:", format(Sys.time(), "%Y-%m-%d %H:%M:%S %Z"), "\n")
 ```
 
-    ## Knit: 2026-11-03 11:57:46 EST
+    ## Knit: 2026-12-24 12:08:08 EST
 
 ``` r
 sessionInfo()

@@ -13,5 +13,8 @@
 "SSU","Bryozoa","Anguinella palmata",2,1,1,11,42,3
 "SSU","Chordata","Ciona intestinalis",1,0.805,0.805,24,33,2
 "SSU","Mollusca","Argopecten irradians",1,0.76,0.76,12,23,2
-"all18S","Arthropoda","Amphibalanus amphitrite",1,0.891,0.891,3,5,1
-"all18S","Arthropoda","Pseudodiaptomus marinus",36,0.979,1,1380,4516,1
+"all18S","Annelida","Alitta succinea",1,1,1,1,4,1
+"all18S","Annelida","Boccardiella ligerica",1,0.97,0.97,7,17,1
+"all18S","Arthropoda","Pseudodiaptomus marinus",3,1,1,1646,6247,19
+"all18S","Bryozoa","Anguinella palmata",1,0.752,0.752,6,22,2
+"all18S","Chordata","Ciona intestinalis",1,0.849,0.849,46,132,3

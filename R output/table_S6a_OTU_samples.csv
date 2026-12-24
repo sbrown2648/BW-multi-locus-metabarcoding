@@ -1,13 +1,13 @@
 "Locus","Coverage","Samples_exact","Samples","Method","Observed_n","Uncertain"
-"all18S","50%",7.2855870441721,7,"Rarefaction",19,FALSE
+"all18S","50%",1,1,"Rarefaction",19,FALSE
 "SSU","50%",1,1,"Rarefaction",20,FALSE
 "COI","50%",1,1,"Rarefaction",15,FALSE
-"all18S","90%",20.4404228404081,20,"Extrapolation",19,FALSE
+"all18S","90%",6.18964029129204,6,"Rarefaction",19,FALSE
 "SSU","90%",14.7073213502205,15,"Rarefaction",20,FALSE
 "COI","90%",19.5574714265928,20,"Extrapolation",15,FALSE
-"all18S","95%",24.8222004832955,25,"Extrapolation",19,FALSE
+"all18S","95%",16.0273604028857,16,"Rarefaction",19,FALSE
 "SSU","95%",38.6565314987472,39,"Extrapolation",20,FALSE
 "COI","95%",35.3047732630784,35,"Extrapolation",15,TRUE
-"all18S","99%",34.9963730978652,35,"Extrapolation",19,FALSE
+"all18S","99%",49.2834255407385,49,"Extrapolation",19,TRUE
 "SSU","99%",95.5195416912338,96,"Extrapolation",20,TRUE
 "COI","99%",71.8688758158856,72,"Extrapolation",15,TRUE

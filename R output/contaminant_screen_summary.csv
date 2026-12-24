@@ -1,0 +1,16 @@
+"Marker","Group","ASVs","Reads","Percent_reads"
+"all18S","Mammals",0,0,0
+"all18S","Birds",0,0,0
+"all18S","Land plants",0,0,0
+"all18S","Fungi",1,2,2e-04
+"all18S","Vertebrates other than ray-finned fish",0,0,0
+"SSU","Mammals",0,0,0
+"SSU","Birds",0,0,0
+"SSU","Land plants",0,0,0
+"SSU","Fungi",3,11,0.0022
+"SSU","Vertebrates other than ray-finned fish",0,0,0
+"COI","Mammals",0,0,0
+"COI","Birds",0,0,0
+"COI","Land plants",0,0,0
+"COI","Fungi",2,9,0.0027
+"COI","Vertebrates other than ray-finned fish",0,0,0

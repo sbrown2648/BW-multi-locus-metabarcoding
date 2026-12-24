@@ -49,6 +49,8 @@ and 18S regions.
 | `R output/` | Every figure, table, and summary CSV written by the analysis. |
 | `Cached objects/` | Cached 97% OTU clusterings (see *Caching*). |
 | `BW-Oversampling-Analysis.Rproj` | RStudio project file. |
+| `BW-oversampling-QIIME2-code.ipynb` | QIIME2 processing of the raw reads, upstream of the R analysis. |
+| `BW-oversampling-custom-database-creation.ipynb` | Construction of the custom COI reference database. |
 
 ### Input files
 
@@ -74,8 +76,11 @@ Raw sequence data are deposited in the NCBI Sequence Read Archive under accessio
 Open the `.Rproj` file and knit `QIIME2-multi-locus-analysis-R.Rmd`. It expects to run
 from the repository root, since all paths are relative to it.
 
-Upstream processing was done in **QIIME2 version 2023.7**; the parameters used at each
-step are recorded inside the QIIME2 artifacts themselves.
+Upstream processing was done in **QIIME2 version 2023.7**, except for the `all18S` marker,
+which was processed in **QIIME2 2023.5** after removing primers and adapter read-through
+with cutadapt. The parameters used at each step are recorded inside the QIIME2 artifacts
+themselves. The `all18S` taxonomy `.qzv` has not yet been regenerated and reflects the
+earlier processing.
 
 ### Package versions
 
